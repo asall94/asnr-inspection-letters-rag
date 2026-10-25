@@ -1,0 +1,81 @@
+REPRODUIRE L'ÉTAT ACTUEL (étapes et commandes)
+==============================================
+
+PRÉREQUIS : Windows, Python 3.12, Azure CLI (`winget install Microsoft.AzureCLI`), un abonnement Azure.
+
+
+A. AZURE (dev)
+--------------
+1. PORTAIL (ai.azure.com), une seule fois :
+     - Créer une ressource Foundry `foundry-asnr-rag-dev` (type AIServices, S0, France Central),
+       avec un nouveau groupe de ressources `rg-asnr-rag-dev`, et son projet `asnr-rag-dev`.
+     - Catalogue de modèles > Déployer (type Standard global), avec ces noms exacts :
+         text-embedding-3-small   (embeddings)
+         gpt-6-luna               (génération et grader)
+       Un nom de déploiement ne peut plus être changé : en prod, recréer les mêmes noms.
+     - Portail Azure > rg-asnr-rag-dev > Budgets : 20 à 30 EUR, alerte à 80 %.
+
+2. TERMINAL (tout copier-coller, aucune clé : authentification par rôle) :
+     az login
+     az group update -n rg-asnr-rag-dev --tags project=asnr-rag env=dev
+     az search service create -g rg-asnr-rag-dev -n search-asnr-rag-dev --sku free -l francecentral
+     $me   = az ad signed-in-user show --query id -o tsv
+     $srch = az search service show -g rg-asnr-rag-dev -n search-asnr-rag-dev --query id -o tsv
+     $fdry = az cognitiveservices account show -g rg-asnr-rag-dev -n foundry-asnr-rag-dev --query id -o tsv
+     az role assignment create --assignee-object-id $me --assignee-principal-type User --role "Search Index Data Contributor" --scope $srch
+     az role assignment create --assignee-object-id $me --assignee-principal-type User --role "Search Service Contributor"   --scope $srch
+     az role assignment create --assignee-object-id $me --assignee-principal-type User --role "Cognitive Services OpenAI User" --scope $fdry
+     $proj = az rest --method get --url "https://management.azure.com$fdry/projects/asnr-rag-dev?api-version=2025-06-01" --query identity.principalId -o tsv
+     az role assignment create --assignee-object-id $proj --assignee-principal-type ServicePrincipal --role "Search Index Data Reader"     --scope $srch
+     az role assignment create --assignee-object-id $proj --assignee-principal-type ServicePrincipal --role "Search Service Contributor"   --scope $srch
+   Le niveau Gratuit d'AI Search suffit (hybride et reranker inclus) ; pas de réseau privé.
+   Les rôles mettent jusqu'à 5 minutes à s'appliquer.
+   Les deux derniers rôles sont pour le projet Foundry lui-même (son identité managée) : sans eux,
+   l'agent Foundry reçoit une erreur 403 en interrogeant l'index.
+
+3. LIAISON FOUNDRY <-> LLM <-> AI SEARCH (portail ai.azure.com, projet asnr-rag-dev) :
+     - LLM : rien à relier. Les déploiements (gpt-6-luna, text-embedding-3-small) appartiennent à la
+       ressource Foundry ; le projet les voit directement et l'agent les propose dans sa liste de modèles.
+     - AI Search : Gestion (ou Centre de gestion) > Ressources connectées > Nouvelle connexion
+       > Azure AI Search > choisir `search-asnr-rag-dev` > Type d'authentification : « Identité managée
+       de projet » > Se connecter. Résultat : connexion `searchasnrragdev6n4kuv` (catégorie CognitiveSearch).
+     - Traçage : une connexion Application Insights (`foundry-asnr-rag-dev-appinsights`) est créée
+       automatiquement avec le projet ; les traces apparaissent dans l'onglet Traces de l'agent.
+     - Agent : Agents > Nouvel agent > modèle `gpt-6-luna`, Instructions (citer, refuser sans preuve)
+       > Outils > Ajouter > Azure AI Search > connexion + index (ici `asnr-letters-request`)
+       > Enregistrer (chaque enregistrement crée une version).
+     - Vérifier : onglet Playground, poser une question sur une demande précise, contrôler la citation.
+     - Retirer l'outil « Recherche Web » (facturé en plus, hors conformité Azure).
+
+
+B. DÉPÔT LOCAL
+--------------
+1. Installer les dépendances :
+     pip install -r requirements.txt
+2. Télécharger les 125 lettres (environ 20 min, pause de 10 s imposée par asnr.fr) :
+     python scripts\build_corpus.py --download
+   Résultat : data\corpus.csv (versionné) et data\raw\*.pdf (jamais versionnés).
+3. Vérifier le code :
+     python -m pytest tests -q
+   Résultat attendu : 33 tests OK (aucun appel Azure).
+4. Copier .env.example en .env (les adresses sont déjà celles de dev).
+5. Ingestion dans AI Search (embeddings + index + chargement) :
+     python scripts\ingest.py --dry-run      (découpage seul, sans appel Azure)
+     python scripts\ingest.py                (index asnr-letters-request)
+   Résultat attendu (request) : 1165 documents, environ 457 000 tokens d'embeddings (quelques centimes), 1 minute.
+   Ne pas lancer `--mode fixed` sur le niveau Gratuit avec l'index request : 2 424 chunks de plus
+   dépasseraient les 50 Mo. Supprimer d'abord l'autre index, ou passer au niveau Basic.
+
+   Retrouver les adresses du .env (nouveau projet) :
+     az cognitiveservices account show -g <rg> -n <foundry> --query properties.endpoints   -> ligne "OpenAI Language Model Instance API"
+     adresse du projet = https://<foundry>.services.ai.azure.com/api/projects/<nom du projet>
+     adresse AI Search = https://<nom du service>.search.windows.net
+
+6. Poser des questions (recherche hybride + reranking + CRAG) :
+     python scripts\ask.py                          (session interactive : l'authentification est payée une fois)
+     python scripts\ask.py "Quelles demandes concernent la surveillance des sous-traitants du fabricant ?"
+     python scripts\ask.py "..." --no-crag            (sans CRAG)
+     python scripts\ask.py "..." --mode keyword --no-rerank   (variante, pour comparer)
+   Affiche la réponse, les citations [lettre, demande], puis durée et tokens de chaque étape.
+   L'authentification à froid coûte environ 15 s au lancement ; ensuite 0,5 à 6 s par question.
+

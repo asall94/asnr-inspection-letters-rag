@@ -1,0 +1,19 @@
+# Behaviour switches for the ablation study (see docs/adr). Resource names come from env vars, never from here.
+chunking_mode: request      # fixed | request
+retrieval_mode: hybrid      # keyword | vector | hybrid
+semantic_reranker: true     # semantic ranker on top; needs a text query (keyword or hybrid)
+crag_enabled: true          # grade retrieved chunks, one rewrite max, else refuse
+top_k: 8                    # chunks sent to the generator
+candidates: 20              # chunks fetched before the per-letter cap
+max_chunks_per_letter: 4    # keeps comparison questions from being filled by a single letter
+min_reranker_score: 1.5     # CRAG pre-filter on the best reranker score (0-4); calibrate on the dev set
+embedding_dimensions: 1024  # keeps the index well under the 50 MB Free tier
+reasoning_effort:           # gpt-6-luna: none | low | medium | ... (latency/cost lever)
+  grader: low
+  rewriter: low
+  generator: low
+models:
+  embedding: text-embedding-3-small   # deployment names as created in Foundry (immutable once deployed)
+  generator: gpt-6-luna
+  grader: gpt-6-luna
+  judge: TODO-second-model            # must differ from the generator (e.g. a GPT-6 Sol deployment)

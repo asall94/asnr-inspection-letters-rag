@@ -1,0 +1,46 @@
+"""Chat completions through the Foundry OpenAI endpoint, authenticated with Entra ID (no API key)."""
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+
+from azure.identity import get_bearer_token_provider
+from openai import AzureOpenAI
+
+CHAT_API_VERSION = "2025-04-01-preview"
+_SCOPE = "https://cognitiveservices.azure.com/.default"
+
+
+def make_client(endpoint: str, api_version: str, credential) -> AzureOpenAI:
+    token = get_bearer_token_provider(credential, _SCOPE)
+    return AzureOpenAI(azure_endpoint=endpoint, api_version=api_version, azure_ad_token_provider=token)
+
+
+@dataclass(frozen=True)
+class LlmResult:
+    text: str
+    prompt_tokens: int
+    completion_tokens: int
+    seconds: float
+
+
+class Chat:
+    def __init__(self, endpoint: str, credential) -> None:
+        self._client = make_client(endpoint, CHAT_API_VERSION, credential)
+
+    def complete(self, model: str, system: str, user: str, *, effort: str, max_tokens: int = 2000) -> LlmResult:
+        """JSON-mode completion. gpt-6 models reject `temperature`; `reasoning_effort` is the latency lever."""
+        start = time.perf_counter()
+        resp = self._client.chat.completions.create(
+            model=model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            response_format={"type": "json_object"},
+            max_completion_tokens=max_tokens,
+            extra_body={"reasoning_effort": effort},
+        )
+        return LlmResult(
+            text=resp.choices[0].message.content or "",
+            prompt_tokens=resp.usage.prompt_tokens,
+            completion_tokens=resp.usage.completion_tokens,
+            seconds=time.perf_counter() - start,
+        )

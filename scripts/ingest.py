@@ -8,31 +8,19 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import csv
 import dataclasses
 import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from asnr_rag.chunking import Chunk, LetterMeta, chunk_letter, keep_latest_versions  # noqa: E402
 from asnr_rag.config import env, load_settings  # noqa: E402
-
-RAW = ROOT / "data" / "raw"
-MANIFEST = ROOT / "data" / "corpus.csv"
+from asnr_rag.corpus import load_chunks  # noqa: E402
 
 
-def load_chunks(mode: str) -> list[dict]:
-    chunks: list[Chunk] = []
-    for row in csv.DictReader(MANIFEST.open(encoding="utf-8")):
-        pdf = RAW / f"{row['doc_id']}.pdf"
-        if not pdf.exists():
-            raise FileNotFoundError(f"{pdf} missing: run scripts/build_corpus.py --download")
-        meta = LetterMeta(**{f.name: row[f.name] for f in dataclasses.fields(LetterMeta)})
-        chunks += chunk_letter(pdf, meta, mode)
-    chunks, dropped = keep_latest_versions(chunks)
+def chunk_dicts(mode: str) -> list[dict]:
+    chunks, dropped = load_chunks(mode)
     if dropped:
         print(f"older versions of a republished letter dropped: doc_id {', '.join(dropped)}")
     return [c.to_dict() for c in chunks]
@@ -48,7 +36,7 @@ def main() -> None:
     if args.mode:
         settings = dataclasses.replace(settings, chunking_mode=args.mode)
 
-    chunks = load_chunks(settings.chunking_mode)
+    chunks = chunk_dicts(settings.chunking_mode)
     print(f"{len(chunks)} chunks ({settings.chunking_mode}) -> index {settings.index_name}")
     if args.dry_run:
         return

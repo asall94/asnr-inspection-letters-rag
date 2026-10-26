@@ -93,6 +93,31 @@ def test_numbered_constat_heading_is_not_an_item():
     assert len(items) == 1 and "Traçabilité" in items[0].content
 
 
+def test_several_demandes_in_one_pdf_block_become_one_chunk_each():
+    chunks = chunk_by_request(
+        blocks(
+            "SYNTHESE DE L’INSPECTION",
+            "Texte.",
+            "II. AUTRES DEMANDES",
+            "Demande II.1 : Veiller à la traçabilité des actions. Demande II.2 Tirer le retour d’expérience. "
+            "Demande II.3 : Préciser les dispositions.",
+        ),
+        META,
+    )
+    items = {c.item_id: c.content for c in chunks if c.item_id}
+    assert list(items) == ["II.1", "II.2", "II.3"]
+    assert "retour d’expérience" in items["II.2"] and "traçabilité" not in items["II.2"]
+
+
+def test_a_demande_quoted_in_running_text_is_not_split():
+    chunks = chunk_by_request(
+        blocks("SYNTHESE DE L’INSPECTION", "Texte.", "II. AUTRES DEMANDES",
+               "Demande II.1 : Répondre à la demande II.2 de la lettre précédente et à la Demande II.3 mentionnée plus haut."),
+        META,
+    )
+    assert [c.item_id for c in chunks if c.item_id] == ["II.1"]
+
+
 def test_unstructured_letter_falls_back_to_free_text():
     body = [Block(1, f"Paragraphe {i} " + "x" * 500) for i in range(12)]
     chunks = chunk_by_request(body, META)

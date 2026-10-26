@@ -31,6 +31,7 @@ END_RE = re.compile(
 )
 NO_CONTENT_RE = re.compile(r"^(?:sans objet|néant|/)\.?$", re.IGNORECASE)
 SENTENCE_END_RE = re.compile(r"[.;:?!)»]\s*$")
+_SENTENCE_ENDS = ".;:?!)»"
 MAX_FREE_TEXT_CHARS = 1800
 MAX_CONTEXT_CHARS = 2500
 FIXED_SIZE, FIXED_OVERLAP = 1000, 150
@@ -126,6 +127,23 @@ def _is_section_heading(text: str) -> re.Match | None:
     return None
 
 
+def split_inline_items(blocks: list[Block]) -> list[Block]:
+    """A PDF block can hold several demandes ("... définies. Demande II.2 Tirer ..."): one block per item."""
+    out: list[Block] = []
+    for b in blocks:
+        cuts = [
+            m.start()
+            for m in ITEM_RE.finditer(b.text)
+            if m.start() > 0
+            and b.text[m.start()].isupper()
+            and b.text[:m.start()].rstrip()[-1:] in _SENTENCE_ENDS
+            and (not m.group("id").isdigit() or m.group("colon"))
+        ]
+        bounds = [0, *cuts, len(b.text)]
+        out.extend(Block(b.page, b.text[a:z].strip()) for a, z in zip(bounds, bounds[1:]))
+    return out
+
+
 class _Builder:
     def __init__(self, meta: LetterMeta, ref: str) -> None:
         self.meta, self.ref, self.chunks = meta, ref, []
@@ -156,6 +174,7 @@ class _Builder:
 
 def chunk_by_request(blocks: list[Block], meta: LetterMeta) -> list[Chunk]:
     out = _Builder(meta, detect_letter_ref(blocks, meta.letter_ref))
+    blocks = split_inline_items(blocks)
     section, started = "synthese", False
     pending: list[Block] = []
 

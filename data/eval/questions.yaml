@@ -1,0 +1,584 @@
+# Jeu d'évaluation : BROUILLONS à valider par l'auteur (status: draft -> validated).
+#
+# - type : lookup (un point précis) | comparison (plusieurs lettres ou demandes) | no_answer (aucune preuve dans le corpus)
+# - expected : les (lettre, demande) qui contiennent la réponse ; vide pour no_answer.
+#   Pour une comparaison, ce sont les demandes citées dans la réponse de référence (au moins ces éléments).
+# - reference_answer : paraphrase vérifiée sur le texte de la lettre ; no_answer : la phrase de refus.
+# - split (dev/test) : à affecter après validation, par tirage stratifié reproductible. Ne pas régler le système sur test.
+# Corpus : Services centraux d'EDF, lettres de suite 2023-2026 (125 PDF, données publiques de l'ASNR).
+
+questions:
+  # ---------------------------------------------------------------- lookup (30)
+  - id: L01
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR à EDF concernant les sous-traitants d'ARABELLE SOLUTIONS ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0331, item_id: II.3}
+    reference_answer: "Transmettre la liste exhaustive des sous-traitants d'ARABELLE SOLUTIONS qui fournissent des EIP ou réalisent des AIP, et justifier qu'ils font l'objet d'une surveillance conforme aux exigences de l'article 2.2.2 de l'arrêté de référence [INSSN-DCN-2026-0331, II.3]."
+    status: draft
+
+  - id: L02
+    type: lookup
+    subtype: supplier
+    question: "Quelle analyse l'ASNR demande-t-elle à EDF après l'absence d'audit physique de l'usine de Mâcon lors de la qualification de Schneider Electric ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0333, item_id: II.1}
+    reference_answer: "Transmettre l'analyse de l'écart relatif à l'absence d'audit physique de l'usine de Mâcon lors de la dernière qualification du fournisseur, ainsi que les actions correctives mises en place [INSSN-DCN-2026-0333, II.1]."
+    status: draft
+
+  - id: L03
+    type: lookup
+    subtype: supplier
+    question: "Quels éléments de preuve l'ASNR demande-t-elle à EDF au sujet de l'écart détecté chez BEAUDREY avant la surveillance d'EDF ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2024-0305, item_id: II.1}
+    reference_answer: "Transmettre les éléments de preuve permettant de constater que l'écart avait bien été détecté et enregistré par BEAUDREY avant la surveillance d'EDF [INSSN-DCN-2024-0305, II.1]."
+    status: draft
+
+  - id: L04
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR sur la conservation de la documentation interne du fournisseur CHAUDRINOX ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2024-0308, item_id: II.1}
+    reference_answer: "Prévoir, pour les prochaines fabrications d'EIP chez CHAUDRINOX, la conservation de la documentation interne du fournisseur afin de garantir la traçabilité des activités AIP [INSSN-DCN-2024-0308, II.1]."
+    status: draft
+
+  - id: L05
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR sur l'absence d'AIP identifiées chez les sous-traitants de SAFT ?"
+    expected:
+      - {letter_ref: INSSN-BDX-2024-0081, item_id: II.1}
+    reference_answer: "Justifier l'absence d'AIP identifiée chez les sous-traitants de SAFT pour la fabrication des composants ayant des exigences définies à respecter, ou mettre à jour la liste des AIP en y incluant les AIP sous-traitées par SAFT [INSSN-BDX-2024-0081, II.1]."
+    status: draft
+
+  - id: L06
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR sur la connaissance du dispositif de signalement de l'ASN par le personnel de RESSORTS MASSELIN ?"
+    expected:
+      - {letter_ref: INSSN-CAE-2024-0254, item_id: II.1}
+    reference_answer: "S'assurer que le personnel du fournisseur connaît la possibilité de réaliser des signalements via le site de l'ASN, et indiquer les actions mises en œuvre pour répondre à ce constat [INSSN-CAE-2024-0254, II.1]."
+    notes: "Plusieurs lettres abordent le signalement ASN ; le nom du fournisseur est le discriminant."
+    status: draft
+
+  - id: L07
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR sur la remontée des non-conformités des EIP fabriqués par LUFKIN GEARS ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0339, item_id: II.2}
+    reference_answer: "Préciser de quelle manière EDF s'assure que les non-conformités relatives aux EIP fabriqués par LUFKIN GEARS sont portées à sa connaissance, et prendre les dispositions pour que LUFKIN GEARS respecte à l'avenir ces modalités de communication [INSSN-DCN-2025-0339, II.2]."
+    status: draft
+
+  - id: L08
+    type: lookup
+    subtype: supplier
+    question: "Quelle demande concerne le traitement des écarts de métrologie chez COMECA FRANCE ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0324, item_id: II.3}
+    reference_answer: "S'assurer que le fournisseur traite tous les écarts relatifs à la métrologie, conformément aux requis réglementaires et contractuels [INSSN-DCN-2026-0324, II.3]."
+    status: draft
+
+  - id: L09
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR sur la traçabilité des rapports de fin de fabrication chez AMG ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0323, item_id: II.2}
+    reference_answer: "Veiller, avec le fournisseur de rang 1 Framatome, à ce qu'AMG améliore la qualité et l'exhaustivité de la traçabilité des rapports de fin de fabrication des équipements importants pour la sûreté nucléaire [INSSN-DCN-2026-0323, II.2]."
+    status: draft
+
+  - id: L10
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR sur les AIP liées à la qualification des matériels fabriqués par GERAL ?"
+    expected:
+      - {letter_ref: INSSN-LYO-2024-0498, item_id: II.1}
+    reference_answer: "S'assurer que la liste des AIP du fournisseur inclut celles liées au processus de qualification des matériels destinés à EDF dont GERAL assure la fabrication [INSSN-LYO-2024-0498, II.1]."
+    status: draft
+
+  - id: L11
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR à EDF sur la culture de sûreté et la prévention des CFS chez INOXYDA ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0334, item_id: II.1}
+    reference_answer: "Renforcer la diffusion de la culture de sûreté en assurant la formalisation et la mise en œuvre effective de la formation des agents à la culture de sûreté et à la prévention des CFS, en prenant en compte le retour d'expérience des cas de CFS ayant affecté le secteur des fonderies [INSSN-DCN-2025-0334, II.1]."
+    status: draft
+
+  - id: L12
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR à propos du procédé de soudage MAG non autorisé chez SULZER ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0344, item_id: II.4}
+    reference_answer: "Transmettre la non-conformité associée à l'utilisation du procédé de soudage MAG non autorisé, avec son analyse [INSSN-DCN-2025-0344, II.4]."
+    status: draft
+
+  - id: L13
+    type: lookup
+    subtype: supplier
+    question: "Que demande l'ASNR sur les fournisseurs de PYROCONTROLE qui réalisent des AIP sans être identifiés par EDF ?"
+    expected:
+      - {letter_ref: INSSN-LYO-2025-0496, item_id: II.3}
+    reference_answer: "Analyser les raisons pour lesquelles certains fournisseurs de PYROCONTROLE réalisant des AIP ne sont pas identifiés par EDF, et mettre en place des actions correctives [INSSN-LYO-2025-0496, II.3]."
+    status: draft
+
+  - id: L14
+    type: lookup
+    subtype: supplier
+    question: "Quelle demande prioritaire de la lettre sur SMSF porte sur les causes de la non-détection d'une erreur ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0346, item_id: I.2}
+    reference_answer: "Identifier, sous un mois, les causes de la non-détection de l'erreur et définir des actions préventives et correctives [INSSN-DCN-2025-0346, I.2]."
+    status: draft
+
+  - id: L15
+    type: lookup
+    subtype: thematic
+    question: "Quelle demande porte sur le délai de l'inspection réactive après un épisode de grand vent ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2023-0290, item_id: II.2}
+    reference_answer: "Fixer dans la RPC un délai maximal de mise en œuvre de l'inspection réactive à mener à l'issue d'un épisode de grand vent, et évaluer la nécessité d'introduire un délai similaire pour l'ensemble des agressions climatiques [INSSN-DCN-2023-0290, II.2]."
+    status: draft
+
+  - id: L16
+    type: lookup
+    subtype: thematic
+    question: "Que demande l'ASNR sur la robustesse des mastics des joints inter-bâtiments des réacteurs de 1300 MWe ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2024-0297, item_id: II.1}
+    reference_answer: "Transmettre à l'ASN, dans le cadre du réexamen périodique RP4-1300, l'analyse la plus récente d'EDF évaluant la robustesse des mastics des réacteurs de 1300 MWe (risque d'inondation sismo-induite par la nappe phréatique), ainsi que les notes [8] et [9] mentionnées dans cette analyse [INSSN-DCN-2024-0297, II.1]."
+    status: draft
+
+  - id: L17
+    type: lookup
+    subtype: thematic
+    question: "Que demande l'ASNR sur l'opérabilité de la mission FARN d'acheminement de carburant en situation d'inondation ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2024-0298, item_id: II.2}
+    reference_answer: "Se prononcer sur l'opérabilité de la mission FARN « acheminement de carburant vers le CNPE accidenté en situation d'inondation », alors que l'ensemble des DRUM sont indisponibles (en maintenance), et présenter les mesures compensatoires définies ou justifier leur absence [INSSN-DCN-2024-0298, II.2]."
+    status: draft
+
+  - id: L18
+    type: lookup
+    subtype: thematic
+    question: "Que demande l'ASNR sur les matériaux non métalliques et le code CMV01 dans la maîtrise du vieillissement ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2024-0301, item_id: II.2}
+    reference_answer: "Vérifier que l'ensemble des mécanismes de vieillissement des matériaux non métalliques, comme les polymères, sont inclus dans le code CMV01 ou tout autre code utilisé pour la recherche d'événements liés au vieillissement [INSSN-DCN-2024-0301, II.2]."
+    status: draft
+
+  - id: L19
+    type: lookup
+    subtype: thematic
+    question: "Que demande l'ASNR sur les soudures M6 et A7 dans la réparation de tuyauteries affectées de corrosion sous contrainte à Cruas ?"
+    expected:
+      - {letter_ref: INSSN-DEP-2025-0361, item_id: II.2}
+    reference_answer: "Tracer et justifier l'élimination partielle des zones affectées thermo-mécaniquement (ZATM) des soudures M6 et A7 déposées, conformément à la demande n°2 du courrier [5] [INSSN-DEP-2025-0361, II.2]."
+    status: draft
+
+  - id: L20
+    type: lookup
+    subtype: thematic
+    question: "Que demande l'ASNR sur les titres d'habilitation des intervenants lors de la mise en œuvre du procédé MSIP à Civaux 1 ?"
+    expected:
+      - {letter_ref: INSSN-DEP-2025-0362, item_id: II.3}
+    reference_answer: "Avant le début du chantier, garantir et tracer la vérification de l'adéquation des activités exercées par les intervenants figurant dans l'organigramme de l'intervention avec leurs titres d'habilitation [INSSN-DEP-2025-0362, II.3]."
+    status: draft
+
+  - id: L21
+    type: lookup
+    subtype: explicit_ref
+    question: "Que demande l'ASNR dans la demande II.2 de la lettre INSSN-DEP-2025-0363 ?"
+    expected:
+      - {letter_ref: INSSN-DEP-2025-0363, item_id: II.2}
+    reference_answer: "Compléter le document définissant les dispositions de surveillance à mettre en œuvre lors des activités d'arasage en ajoutant la surveillance du positionnement du robot de profilométrie avant sa prochaine mise en œuvre [INSSN-DEP-2025-0363, II.2]."
+    status: draft
+
+  - id: L22
+    type: lookup
+    subtype: thematic
+    question: "Que demande l'ASNR sur l'utilisation de fûts non plombés à la place de fûts plombés lors de l'arasage interne à Chooz B1 ?"
+    expected:
+      - {letter_ref: INSSN-DEP-2025-0995, item_id: II.4}
+    reference_answer: "Transmettre à l'ASNR l'analyse détaillant les causes et conséquences associées à l'utilisation de fûts non plombés en remplacement des fûts plombés initialement prévus [INSSN-DEP-2025-0995, II.4]."
+    status: draft
+
+  - id: L23
+    type: lookup
+    subtype: thematic
+    question: "Que demande l'ASNR au sujet de la société HORUS ?"
+    expected:
+      - {letter_ref: INSSN-DEP-2025-0359, item_id: II.3}
+    reference_answer: "Transmettre une note de synthèse reprenant les constats d'irrégularités ou de suspicion d'irrégularité détectés auprès de la société HORUS sur les différents CNPE depuis 2018, les actions menées sur chacune de ces situations et les actions définies par EDF auprès de ce fournisseur [INSSN-DEP-2025-0359, II.3]."
+    status: draft
+
+  - id: L24
+    type: lookup
+    subtype: thematic
+    question: "Que demande l'ASNR sur la machine de nettoyage de bore lors du remplacement des mécanismes de commande de grappe ?"
+    expected:
+      - {letter_ref: INSSN-DEP-2024-0319, item_id: II.2}
+    reference_answer: "Conduire une réflexion sur l'optimisation ou l'adaptation de la machine de nettoyage de bore afin qu'elle puisse atteindre les objectifs fixés de nettoyage des adaptateurs [INSSN-DEP-2024-0319, II.2]."
+    status: draft
+
+  - id: L25
+    type: lookup
+    subtype: thematic
+    question: "Que demande l'ASNR sur les régimes de travail radiologique (RTR) et la cartographie radiologique lors des contrôles par ultrasons conformables (UTc) ?"
+    expected:
+      - {letter_ref: INSSN-DEP-2024-0914, item_id: II.3}
+    reference_answer: "Vérifier l'adéquation entre les régimes de travail radiologique (RTR) utilisés et la cartographie radiologique des locaux [INSSN-DEP-2024-0914, II.3]."
+    status: draft
+
+  - id: L26
+    type: lookup
+    subtype: explicit_ref
+    question: "Que demande l'ASNR dans la demande II.1 de la lettre INSNP-DEP-2026-0239 ?"
+    expected:
+      - {letter_ref: INSNP-DEP-2026-0239, item_id: II.1}
+    reference_answer: "Préciser l'origine de l'écart relevé entre les valeurs de la note de synthèse et celles des rapports d'essais de résilience, apporter une réponse justifiée sur le traitement des valeurs retenues pour la note de synthèse, et corriger la valeur erronée de la note de synthèse le cas échéant [INSNP-DEP-2026-0239, II.1]."
+    status: draft
+
+  - id: L27
+    type: lookup
+    subtype: observation
+    question: "Quelle observation porte sur le mot de passe de l'outil numérique de contrôles techniques chez ADF ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0329, item_id: III.1}
+    reference_answer: "Les inspecteurs ont apprécié l'outil numérique qui automatise les procès-verbaux de contrôles techniques, mais ont noté qu'un seul mot de passe partagé par tous les utilisateurs permet de s'identifier ; le fournisseur réfléchit à un système permettant de connaître l'identité de la personne, évolution jugée de nature à renforcer la vérification a posteriori des contrôles [INSSN-DCN-2026-0329, III.1]."
+    status: draft
+
+  - id: L28
+    type: lookup
+    subtype: observation
+    question: "Quelle observation porte sur les liens Internet de déclaration des fraudes chez AMG ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0323, item_id: III.1}
+    reference_answer: "Il conviendra de s'assurer que les liens Internet menant aux dispositifs de déclaration des fraudes aux clients et à l'ASNR sont à jour [INSSN-DCN-2026-0323, III.1]."
+    status: draft
+
+  - id: L29
+    type: lookup
+    subtype: explicit_ref
+    question: "Que demande l'ASNR dans la demande II.2 de la lettre INSSN-DCN-2026-0324 ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0324, item_id: II.2}
+    reference_answer: "Transmettre les éléments justifiant que la fréquence des contrôles techniques réalisés permet de garantir, avec un niveau de confiance suffisant et de manière adaptée aux enjeux de sûreté nucléaire, la qualité des produits fabriqués [INSSN-DCN-2026-0324, II.2]."
+    status: draft
+
+  - id: L30
+    type: lookup
+    subtype: explicit_ref
+    question: "Que dit l'observation III.1 de la lettre INSSN-DCN-2025-0339 sur la formation à la culture de sûreté ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0339, item_id: III.1}
+    reference_answer: "Le fournisseur a formé la quasi-totalité de son personnel fin mars 2025 à la culture de sûreté et aux risques de contrefaçon et de falsification, sans vérifier l'atteinte des objectifs de connaissances ou de compétences ; il a indiqué réfléchir à un test pour identifier les lacunes éventuelles [INSSN-DCN-2025-0339, III.1]."
+    status: draft
+
+  # ---------------------------------------------------------------- comparison (18)
+  - id: C01
+    type: comparison
+    subtype: two_letters
+    question: "Compare les demandes sur la surveillance exercée par EDF lors des arasages internes à Golfech (lettre INSSN-DEP-2025-0363) et à Chooz B1 (lettre INSSN-DEP-2025-0995)."
+    expected:
+      - {letter_ref: INSSN-DEP-2025-0363, item_id: II.1}
+      - {letter_ref: INSSN-DEP-2025-0363, item_id: II.2}
+      - {letter_ref: INSSN-DEP-2025-0363, item_id: II.3}
+      - {letter_ref: INSSN-DEP-2025-0995, item_id: II.1}
+      - {letter_ref: INSSN-DEP-2025-0995, item_id: II.2}
+    reference_answer: "Golfech : vérifier que chaque prescription de surveillance est déclinée dans les programmes de surveillance et transmettre le bilan [INSSN-DEP-2025-0363, II.1], ajouter la surveillance du positionnement du robot de profilométrie [INSSN-DEP-2025-0363, II.2], adapter prescriptions et programme aux robots utilisés par ENDEL ALTRAD [INSSN-DEP-2025-0363, II.3]. Chooz B1 : mettre à jour le programme pour que toutes les AIP soient surveillées [INSSN-DEP-2025-0995, II.1] et programmer les actions de surveillance en accord avec le déroulement des activités [INSSN-DEP-2025-0995, II.2]. Point commun : le programme de surveillance doit couvrir et suivre les activités réelles."
+    status: draft
+
+  - id: C02
+    type: comparison
+    subtype: two_suppliers
+    question: "Compare les demandes de liste des sous-traitants réalisant des AIP adressées pour ARABELLE SOLUTIONS et pour COMECA FRANCE."
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0331, item_id: II.3}
+      - {letter_ref: INSSN-DCN-2026-0324, item_id: II.1}
+    reference_answer: "Dans les deux cas, EDF doit transmettre la liste exhaustive des sous-traitants réalisant des AIP et justifier leur surveillance. Pour ARABELLE SOLUTIONS, la liste couvre aussi les sous-traitants fournissant des EIP, avec une surveillance conforme à l'article 2.2.2 de l'arrêté [INSSN-DCN-2026-0331, II.3]. Pour COMECA FRANCE, l'ASNR insiste sur la surveillance des AIP de soudage [INSSN-DCN-2026-0324, II.1]."
+    status: draft
+
+  - id: C03
+    type: comparison
+    subtype: two_suppliers
+    question: "Compare les demandes sur la prévention des CFS adressées pour INOXYDA et pour SNFAS."
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0334, item_id: II.1}
+      - {letter_ref: INSSN-DCN-2025-0335, item_id: II.1}
+    reference_answer: "INOXYDA : renforcer la diffusion de la culture de sûreté via la formalisation et la mise en œuvre de la formation des agents à la culture de sûreté et à la prévention des CFS, en tenant compte du retour d'expérience des fonderies [INSSN-DCN-2025-0334, II.1]. SNFAS : s'assurer de la formalisation et de la déclinaison pérenne du plan d'action (procédure dédiée à la prévention et à la gestion des CFS, formation appropriée de l'ensemble du personnel, diffusion des dispositifs de signalement vers l'exploitant et l'autorité de sûreté) [INSSN-DCN-2025-0335, II.1]."
+    status: draft
+
+  - id: C04
+    type: comparison
+    subtype: two_suppliers
+    question: "Compare ce que l'ASNR dit sur l'étalonnage et la métrologie chez ADF et chez COMECA FRANCE."
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0324, item_id: II.3}
+      - {letter_ref: INSSN-DCN-2026-0329, item_id: III.3}
+    reference_answer: "COMECA FRANCE : demande de s'assurer que le fournisseur traite tous les écarts relatifs à la métrologie, conformément aux requis réglementaires et contractuels [INSSN-DCN-2026-0324, II.3]. ADF : observation selon laquelle la procédure retire les outils non étalonnés de l'atelier dans les 2 mois après dépassement de la date de validité, ce qui peut laisser supposer qu'ils sont utilisés ; le fournisseur doit s'assurer qu'aucun outil dont la date d'étalonnage est dépassée n'est utilisé [INSSN-DCN-2026-0329, III.3]. La première est une demande de réponse, la seconde une observation."
+    status: draft
+
+  - id: C05
+    type: comparison
+    subtype: same_supplier_two_years
+    question: "Compare les demandes adressées à EDF pour JEUMONT ELECTRIC en 2024 (lettre INSSN-LIL-2024-0351) et en 2026 (lettre INSSN-DCN-2026-0330)."
+    expected:
+      - {letter_ref: INSSN-LIL-2024-0351, item_id: II.1}
+      - {letter_ref: INSSN-LIL-2024-0351, item_id: II.2}
+      - {letter_ref: INSSN-LIL-2024-0351, item_id: II.6}
+      - {letter_ref: INSSN-DCN-2026-0330, item_id: II.1}
+      - {letter_ref: INSSN-DCN-2026-0330, item_id: II.2}
+    reference_answer: "2024 : mettre à jour la liste des AIP en distinguant les AIP des contrôles techniques [INSSN-LIL-2024-0351, II.1], transmettre la fiche d'anomalie du rapport d'incident RI-23-0990 [INSSN-LIL-2024-0351, II.2], présenter et justifier le programme de surveillance, de contrôle et d'accompagnement du fournisseur pour le second semestre 2024 et 2025 [INSSN-LIL-2024-0351, II.6]. 2026 : consolider la diffusion de la culture de sûreté auprès de l'ensemble du personnel [INSSN-DCN-2026-0330, II.1] et transmettre les mesures correctives et préventives renforçant la robustesse du processus de métrologie [INSSN-DCN-2026-0330, II.2]."
+    notes: "La lettre 2024 compte 8 demandes ; seules celles citées sont attendues."
+    status: draft
+
+  - id: C06
+    type: comparison
+    subtype: two_letters
+    question: "Compare les demandes des lettres INSNP-DEP-2026-0239 et INSNP-DEP-2026-0240 sur les écarts entre la note de synthèse et les rapports d'essais de résilience."
+    expected:
+      - {letter_ref: INSNP-DEP-2026-0239, item_id: II.1}
+      - {letter_ref: INSNP-DEP-2026-0240, item_id: II.1}
+      - {letter_ref: INSNP-DEP-2026-0240, item_id: II.2}
+      - {letter_ref: INSNP-DEP-2026-0240, item_id: II.3}
+    reference_answer: "Les deux lettres demandent de préciser l'origine des écarts, de justifier le traitement des valeurs retenues pour la note de synthèse et de corriger les valeurs erronées [INSNP-DEP-2026-0239, II.1] [INSNP-DEP-2026-0240, II.2]. La lettre 0240 ajoute deux demandes : expliquer l'établissement de rapports au contenu similaire pour les coupons en P355 QH [INSNP-DEP-2026-0240, II.1] et préciser les consignes du fournisseur IBF pour établir les procès-verbaux de traitement thermique [INSNP-DEP-2026-0240, II.3]."
+    status: draft
+
+  - id: C07
+    type: comparison
+    subtype: two_letters
+    question: "Compare les demandes des inspections sur le remplacement des mécanismes de commande de grappe (lettres INSSN-DEP-2024-0319 et INSSN-DEP-2025-0365)."
+    expected:
+      - {letter_ref: INSSN-DEP-2024-0319, item_id: II.1}
+      - {letter_ref: INSSN-DEP-2024-0319, item_id: II.2}
+      - {letter_ref: INSSN-DEP-2025-0365, item_id: II.1}
+    reference_answer: "2024 : analyser les causes profondes des écarts relevés et les formaliser dans les fiches d'écart [INSSN-DEP-2024-0319, II.1], et réfléchir à l'optimisation de la machine de nettoyage de bore [INSSN-DEP-2024-0319, II.2]. 2025 : compléter l'évaluation dosimétrique prévisionnelle initiale pour identifier l'origine des débits de dose utilisés [INSSN-DEP-2025-0365, II.1]."
+    status: draft
+
+  - id: C08
+    type: comparison
+    subtype: two_letters
+    question: "Compare les demandes des lettres INSSN-DEP-2025-0357 et INSSN-DEP-2025-0358 sur la surveillance d'EDF lors du nettoyage chimique des générateurs de vapeur."
+    expected:
+      - {letter_ref: INSSN-DEP-2025-0357, item_id: II.2}
+      - {letter_ref: INSSN-DEP-2025-0358, item_id: II.1}
+      - {letter_ref: INSSN-DEP-2025-0358, item_id: II.2}
+    reference_answer: "0357 : retenir une seule appellation pour les repères fonctionnels des sondes de température de la solution dans les GV [INSSN-DEP-2025-0357, II.2]. 0358 : reclasser en fiche d'anomalie le plan d'actions constat 00547124 (335 kg de bicarbonate d'ammonium injectés dans un réservoir) [INSSN-DEP-2025-0358, II.1], et justifier que le bicarbonate d'ammonium introduit dans le réservoir de préparation de la solution de décuivrage final sera décomposé lors de l'oxydation offline [INSSN-DEP-2025-0358, II.2]."
+    status: draft
+
+  - id: C09
+    type: comparison
+    subtype: three_suppliers
+    question: "Compare les demandes sur le traitement des écarts ou des non-conformités adressées pour BEAUDREY, CATHELAIN et Schneider Electric."
+    expected:
+      - {letter_ref: INSSN-DCN-2024-0305, item_id: II.2}
+      - {letter_ref: INSSN-DCN-2025-0336, item_id: II.3}
+      - {letter_ref: INSSN-DCN-2026-0333, item_id: II.2}
+    reference_answer: "BEAUDREY : s'assurer que les actions préventives, correctives et curatives associées aux écarts du fournisseur et de ses sous-traitants sont définies de façon systématique et adaptée, et transmettre l'analyse des causes du rapport d'incident du 31 juillet 2024 [INSSN-DCN-2024-0305, II.2]. CATHELAIN : s'assurer du traitement approprié des non-conformités, avec analyse des causes profondes, actions correctives, curatives et préventives tracées [INSSN-DCN-2025-0336, II.3]. Schneider Electric : veiller au traitement et à la traçabilité des écarts selon un processus prédéfini respectant les procédures internes [INSSN-DCN-2026-0333, II.2]."
+    status: draft
+
+  - id: C10
+    type: comparison
+    subtype: two_letters
+    question: "Compare les demandes sur les prescriptions de surveillance de la note D455622051811 dans les lettres INSSN-DEP-2024-0334 et INSSN-DEP-2025-0361."
+    expected:
+      - {letter_ref: INSSN-DEP-2024-0334, item_id: A-3}
+      - {letter_ref: INSSN-DEP-2025-0361, item_id: II.1}
+    reference_answer: "2024 (note indice B) : s'assurer de la réalisation des actions de surveillance prescrites par la note [INSSN-DEP-2024-0334, A-3]. 2025 (note indice C, Cruas) : décliner l'ensemble des prescriptions de surveillance de la note dans le programme de surveillance [INSSN-DEP-2025-0361, II.1]."
+    status: draft
+
+  - id: C11
+    type: comparison
+    subtype: two_suppliers
+    question: "Compare ce que l'ASNR demande sur la surveillance des sous-traitants ou fondeurs de SULZER et de LUFKIN GEARS."
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0344, item_id: II.1}
+      - {letter_ref: INSSN-DCN-2025-0339, item_id: II.1}
+    reference_answer: "SULZER : faire appliquer les dispositions compensatoires prévues par le courrier d'EDF concernant les contrats passés par le fournisseur avec un fondeur [INSSN-DCN-2025-0344, II.1]. LUFKIN GEARS : transmettre la stratégie de surveillance de l'ensemble des sous-traitants sur le périmètre des AIP, au regard de la politique d'EDF sur les contrefaçons et falsifications, et justifier les critères de sélection retenus [INSSN-DCN-2025-0339, II.1]."
+    status: draft
+
+  - id: C12
+    type: comparison
+    subtype: two_suppliers
+    question: "Compare les demandes prioritaires (section I) adressées pour CATHELAIN et pour CLYDEUNION PUMPS."
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0336, item_id: I.1}
+      - {letter_ref: INSSN-DCN-2024-0302, item_id: I.1}
+    reference_answer: "Les deux lettres demandent de justifier que les éléments ayant conduit à la qualification du fournisseur par l'exploitant démontrent son respect des exigences réglementaires applicables à la fabrication des EIP. Pour CATHELAIN, la justification est demandée sous deux semaines [INSSN-DCN-2025-0336, I.1] ; pour CLYDEUNION PUMPS, aucun délai n'est indiqué dans la demande [INSSN-DCN-2024-0302, I.1]."
+    status: draft
+
+  - id: C13
+    type: comparison
+    subtype: two_suppliers
+    question: "Compare les demandes sur la liste des AIP adressées pour SAFT et pour RESSORTS MASSELIN."
+    expected:
+      - {letter_ref: INSSN-BDX-2024-0081, item_id: II.1}
+      - {letter_ref: INSSN-BDX-2024-0081, item_id: II.2}
+      - {letter_ref: INSSN-CAE-2024-0254, item_id: II.3}
+    reference_answer: "SAFT : justifier l'absence d'AIP chez les sous-traitants ou mettre à jour la liste [INSSN-BDX-2024-0081, II.1], et la mettre à jour en distinguant les AIP des contrôles techniques [INSSN-BDX-2024-0081, II.2]. RESSORTS MASSELIN : réinterroger la liste des AIP et des contrôles techniques exécutés par le fournisseur et transmettre la liste mise à jour à l'ASN [INSSN-CAE-2024-0254, II.3]."
+    status: draft
+
+  - id: C14
+    type: comparison
+    subtype: two_letters
+    question: "Compare les demandes des lettres INSSN-DCN-2025-0326 et INSSN-DCN-2025-0331 sur le retour d'expérience."
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0326, item_id: II.1}
+      - {letter_ref: INSSN-DCN-2025-0331, item_id: II.1}
+    reference_answer: "0326 : transmettre les documents mis à jour pour prendre en compte les événements significatifs dits de « type N » dès leur validation [INSSN-DCN-2025-0326, II.1]. 0331 : évaluer la mise en œuvre sur le terrain et l'efficacité des propositions d'amélioration en matière de radioprotection émises chaque année à l'attention des centrales, pour assurer la boucle de retour d'expérience [INSSN-DCN-2025-0331, II.1]."
+    status: draft
+
+  - id: C15
+    type: comparison
+    subtype: two_suppliers
+    question: "Compare les demandes de traçabilité adressées pour ARABELLE SOLUTIONS et pour AMG."
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0331, item_id: II.1}
+      - {letter_ref: INSSN-DCN-2026-0331, item_id: II.2}
+      - {letter_ref: INSSN-DCN-2026-0323, item_id: II.2}
+    reference_answer: "ARABELLE SOLUTIONS : définir dans le système qualité les règles de conservation des documents originaux traçant les AIP et les contrôles techniques [INSSN-DCN-2026-0331, II.1], et renforcer la traçabilité de la documentation et de la signalisation des composants en écart dans l'atelier [INSSN-DCN-2026-0331, II.2]. AMG : améliorer la qualité et l'exhaustivité de la traçabilité des rapports de fin de fabrication, avec Framatome (fournisseur de rang 1) [INSSN-DCN-2026-0323, II.2]."
+    status: draft
+
+  - id: C16
+    type: comparison
+    subtype: two_suppliers
+    question: "Compare les observations sur la prévention des fraudes et des contrefaçons adressées pour LUFKIN GEARS et pour AMG."
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0339, item_id: III.1}
+      - {letter_ref: INSSN-DCN-2026-0323, item_id: III.1}
+    reference_answer: "LUFKIN GEARS : la formation du personnel à la culture de sûreté et aux contrefaçons (fin mars 2025) n'a pas fait l'objet d'une vérification de l'atteinte des objectifs ; un test est envisagé [INSSN-DCN-2025-0339, III.1]. AMG : il faut s'assurer que les liens Internet vers les dispositifs de déclaration des fraudes aux clients et à l'ASNR sont à jour [INSSN-DCN-2026-0323, III.1]."
+    status: draft
+
+  - id: C17
+    type: comparison
+    subtype: two_suppliers
+    question: "Compare les demandes sur la métrologie adressées pour JEUMONT ELECTRIC en 2026 et pour COMECA FRANCE."
+    expected:
+      - {letter_ref: INSSN-DCN-2026-0330, item_id: II.2}
+      - {letter_ref: INSSN-DCN-2026-0324, item_id: II.3}
+    reference_answer: "JEUMONT ELECTRIC : transmettre l'ensemble des mesures correctives et préventives renforçant la robustesse du processus de métrologie, y compris celles qui corrigent à long terme les écarts identifiés [INSSN-DCN-2026-0330, II.2]. COMECA FRANCE : s'assurer que le fournisseur traite tous les écarts relatifs à la métrologie, conformément aux requis réglementaires et contractuels [INSSN-DCN-2026-0324, II.3]."
+    status: draft
+
+  - id: C18
+    type: comparison
+    subtype: one_letter_two_items
+    question: "Quelles sont les demandes II.1 et II.2 de la lettre INSSN-DCN-2025-0352 ?"
+    expected:
+      - {letter_ref: INSSN-DCN-2025-0352, item_id: II.1}
+      - {letter_ref: INSSN-DCN-2025-0352, item_id: II.2}
+    reference_answer: "II.1 : mettre à jour la note qualité « Liste des AIP » pour identifier les activités de contrôle technique de chaque AIP, afin de faciliter son utilisation opérationnelle et renforcer la cohérence du dispositif de suivi [INSSN-DCN-2025-0352, II.1]. II.2 : renforcer le dispositif de gestion et d'analyse du retour d'expérience sur les activités déprogrammées pour indisponibilité de pièces de rechange, afin de réduire les « NO GO » et d'améliorer la qualité et la complétude des demandes émises par les sites [INSSN-DCN-2025-0352, II.2]."
+    status: draft
+
+  # ---------------------------------------------------------------- no_answer (12)
+  - id: N01
+    type: no_answer
+    subtype: absent_site
+    question: "Quelles demandes l'ASNR a-t-elle adressées à Orano pour l'usine de La Hague ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "« Orano » et « La Hague » : 0 occurrence dans le corpus (Services centraux d'EDF)."
+    status: draft
+
+  - id: N02
+    type: no_answer
+    subtype: absent_topic
+    question: "Quelles sanctions ou mises en demeure l'ASNR a-t-elle prononcées contre EDF à la suite de ces inspections ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "« sanction » et « mise en demeure » : 0 occurrence."
+    status: draft
+
+  - id: N03
+    type: no_answer
+    subtype: hard_negative
+    question: "Quelles demandes concernent la prolongation du fonctionnement des réacteurs au-delà de 60 ans ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "« 60 ans » : 0 occurrence ; la lettre sur la maîtrise du vieillissement existe (INSSN-DCN-2024-0301) mais ne traite pas de la durée de 60 ans."
+    status: draft
+
+  - id: N04
+    type: no_answer
+    subtype: absent_supplier
+    question: "Quels écarts ont été relevés chez le fournisseur ALSTOM ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "« Alstom » : 0 occurrence."
+    status: draft
+
+  - id: N05
+    type: no_answer
+    subtype: absent_topic
+    question: "Quelles demandes concernent l'exposition au radon des intervenants ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "« radon » : 0 occurrence."
+    status: draft
+
+  - id: N06
+    type: no_answer
+    subtype: absent_topic
+    question: "Quelles demandes portent sur la gestion de l'amiante lors des chantiers de démantèlement ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "« amiante » : 0 occurrence ; le démantèlement apparaît dans d'autres contextes."
+    status: draft
+
+  - id: N07
+    type: no_answer
+    subtype: absent_topic
+    question: "Quelles demandes concernent la prévention du risque de légionelles dans les tours aéroréfrigérantes ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "« légionelle » et « aéroréfrigérant » : 0 occurrence."
+    status: draft
+
+  - id: N08
+    type: no_answer
+    subtype: absent_letter
+    question: "Que demande l'ASNR dans la lettre INSSN-DCN-2019-0123 ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "Le corpus ne contient que des lettres 2023-2026 ; aucune référence de 2019."
+    status: draft
+
+  - id: N09
+    type: no_answer
+    subtype: absent_item
+    question: "Que demande l'ASNR dans la demande II.12 de la lettre INSSN-DCN-2026-0331 ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "La lettre INSSN-DCN-2026-0331 contient II.1 à II.3 et III.1, III.2 : pas de II.12."
+    status: draft
+
+  - id: N10
+    type: no_answer
+    subtype: off_topic
+    question: "Quelle est la capitale de la France ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    status: draft
+
+  - id: N11
+    type: no_answer
+    subtype: hard_negative
+    question: "Quelles demandes l'ASNR a-t-elle formulées sur la cybersécurité des systèmes de contrôle-commande ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "« cybersécurité » : 1 occurrence, descriptive (département de la DIVNUM dans INSSN-DCN-2026-0972), sans demande."
+    status: draft
+
+  - id: N12
+    type: no_answer
+    subtype: hard_negative
+    question: "Quelle est la date de mise en service du réacteur n°2 de la centrale de Paluel ?"
+    expected: []
+    reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
+    notes: "Paluel est cité dans le corpus, mais aucune lettre ne donne de date de mise en service d'un réacteur de Paluel."
+    status: draft

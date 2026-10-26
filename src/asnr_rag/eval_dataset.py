@@ -20,7 +20,6 @@ REFUSAL = "Je n'ai pas trouvé d'élément dans les lettres."
 class Question:
     id: str
     type: str
-    subtype: str
     question: str
     expected: tuple[tuple[str, str], ...]  # (letter_ref, item_id)
     reference_answer: str
@@ -35,7 +34,6 @@ def load_questions(path: Path = QUESTIONS) -> list[Question]:
         Question(
             id=q["id"],
             type=q["type"],
-            subtype=q.get("subtype", ""),
             question=q["question"].strip(),
             expected=tuple((e["letter_ref"], str(e["item_id"])) for e in q.get("expected") or []),
             reference_answer=q["reference_answer"].strip(),

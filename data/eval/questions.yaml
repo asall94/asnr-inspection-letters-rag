@@ -4,6 +4,7 @@
 # - expected : les (lettre, demande) qui contiennent la réponse ; vide pour no_answer.
 #   Pour une comparaison, ce sont les demandes citées dans la réponse de référence (au moins ces éléments).
 # - reference_answer : paraphrase vérifiée sur le texte de la lettre ; no_answer : la phrase de refus.
+# - notes : optionnel, justifie l'absence de preuve ou signale un piège.
 # - split (dev/test) : à affecter après validation, par tirage stratifié reproductible. Ne pas régler le système sur test.
 # Corpus : Services centraux d'EDF, lettres de suite 2023-2026 (125 PDF, données publiques de l'ASNR).
 
@@ -11,7 +12,6 @@ questions:
   # ---------------------------------------------------------------- lookup (30)
   - id: L01
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR à EDF concernant les sous-traitants d'ARABELLE SOLUTIONS ?"
     expected:
       - {letter_ref: INSSN-DCN-2026-0331, item_id: II.3}
@@ -20,7 +20,6 @@ questions:
 
   - id: L02
     type: lookup
-    subtype: supplier
     question: "Quelle analyse l'ASNR demande-t-elle à EDF après l'absence d'audit physique de l'usine de Mâcon lors de la qualification de Schneider Electric ?"
     expected:
       - {letter_ref: INSSN-DCN-2026-0333, item_id: II.1}
@@ -29,7 +28,6 @@ questions:
 
   - id: L03
     type: lookup
-    subtype: supplier
     question: "Quels éléments de preuve l'ASNR demande-t-elle à EDF au sujet de l'écart détecté chez BEAUDREY avant la surveillance d'EDF ?"
     expected:
       - {letter_ref: INSSN-DCN-2024-0305, item_id: II.1}
@@ -38,7 +36,6 @@ questions:
 
   - id: L04
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR sur la conservation de la documentation interne du fournisseur CHAUDRINOX ?"
     expected:
       - {letter_ref: INSSN-DCN-2024-0308, item_id: II.1}
@@ -47,7 +44,6 @@ questions:
 
   - id: L05
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR sur l'absence d'AIP identifiées chez les sous-traitants de SAFT ?"
     expected:
       - {letter_ref: INSSN-BDX-2024-0081, item_id: II.1}
@@ -56,7 +52,6 @@ questions:
 
   - id: L06
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR sur la connaissance du dispositif de signalement de l'ASN par le personnel de RESSORTS MASSELIN ?"
     expected:
       - {letter_ref: INSSN-CAE-2024-0254, item_id: II.1}
@@ -66,7 +61,6 @@ questions:
 
   - id: L07
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR sur la remontée des non-conformités des EIP fabriqués par LUFKIN GEARS ?"
     expected:
       - {letter_ref: INSSN-DCN-2025-0339, item_id: II.2}
@@ -75,7 +69,6 @@ questions:
 
   - id: L08
     type: lookup
-    subtype: supplier
     question: "Quelle demande concerne le traitement des écarts de métrologie chez COMECA FRANCE ?"
     expected:
       - {letter_ref: INSSN-DCN-2026-0324, item_id: II.3}
@@ -84,7 +77,6 @@ questions:
 
   - id: L09
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR sur la traçabilité des rapports de fin de fabrication chez AMG ?"
     expected:
       - {letter_ref: INSSN-DCN-2026-0323, item_id: II.2}
@@ -93,7 +85,6 @@ questions:
 
   - id: L10
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR sur les AIP liées à la qualification des matériels fabriqués par GERAL ?"
     expected:
       - {letter_ref: INSSN-LYO-2024-0498, item_id: II.1}
@@ -102,7 +93,6 @@ questions:
 
   - id: L11
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR à EDF sur la culture de sûreté et la prévention des CFS chez INOXYDA ?"
     expected:
       - {letter_ref: INSSN-DCN-2025-0334, item_id: II.1}
@@ -111,7 +101,6 @@ questions:
 
   - id: L12
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR à propos du procédé de soudage MAG non autorisé chez SULZER ?"
     expected:
       - {letter_ref: INSSN-DCN-2025-0344, item_id: II.4}
@@ -120,7 +109,6 @@ questions:
 
   - id: L13
     type: lookup
-    subtype: supplier
     question: "Que demande l'ASNR sur les fournisseurs de PYROCONTROLE qui réalisent des AIP sans être identifiés par EDF ?"
     expected:
       - {letter_ref: INSSN-LYO-2025-0496, item_id: II.3}
@@ -129,7 +117,6 @@ questions:
 
   - id: L14
     type: lookup
-    subtype: supplier
     question: "Quelle demande prioritaire de la lettre sur SMSF porte sur les causes de la non-détection d'une erreur ?"
     expected:
       - {letter_ref: INSSN-DCN-2025-0346, item_id: I.2}
@@ -138,7 +125,6 @@ questions:
 
   - id: L15
     type: lookup
-    subtype: thematic
     question: "Quelle demande porte sur le délai de l'inspection réactive après un épisode de grand vent ?"
     expected:
       - {letter_ref: INSSN-DCN-2023-0290, item_id: II.2}
@@ -147,7 +133,6 @@ questions:
 
   - id: L16
     type: lookup
-    subtype: thematic
     question: "Que demande l'ASNR sur la robustesse des mastics des joints inter-bâtiments des réacteurs de 1300 MWe ?"
     expected:
       - {letter_ref: INSSN-DCN-2024-0297, item_id: II.1}
@@ -156,7 +141,6 @@ questions:
 
   - id: L17
     type: lookup
-    subtype: thematic
     question: "Que demande l'ASNR sur l'opérabilité de la mission FARN d'acheminement de carburant en situation d'inondation ?"
     expected:
       - {letter_ref: INSSN-DCN-2024-0298, item_id: II.2}
@@ -165,7 +149,6 @@ questions:
 
   - id: L18
     type: lookup
-    subtype: thematic
     question: "Que demande l'ASNR sur les matériaux non métalliques et le code CMV01 dans la maîtrise du vieillissement ?"
     expected:
       - {letter_ref: INSSN-DCN-2024-0301, item_id: II.2}
@@ -174,7 +157,6 @@ questions:
 
   - id: L19
     type: lookup
-    subtype: thematic
     question: "Que demande l'ASNR sur les soudures M6 et A7 dans la réparation de tuyauteries affectées de corrosion sous contrainte à Cruas ?"
     expected:
       - {letter_ref: INSSN-DEP-2025-0361, item_id: II.2}
@@ -183,7 +165,6 @@ questions:
 
   - id: L20
     type: lookup
-    subtype: thematic
     question: "Que demande l'ASNR sur les titres d'habilitation des intervenants lors de la mise en œuvre du procédé MSIP à Civaux 1 ?"
     expected:
       - {letter_ref: INSSN-DEP-2025-0362, item_id: II.3}
@@ -192,7 +173,6 @@ questions:
 
   - id: L21
     type: lookup
-    subtype: explicit_ref
     question: "Que demande l'ASNR dans la demande II.2 de la lettre INSSN-DEP-2025-0363 ?"
     expected:
       - {letter_ref: INSSN-DEP-2025-0363, item_id: II.2}
@@ -201,7 +181,6 @@ questions:
 
   - id: L22
     type: lookup
-    subtype: thematic
     question: "Que demande l'ASNR sur l'utilisation de fûts non plombés à la place de fûts plombés lors de l'arasage interne à Chooz B1 ?"
     expected:
       - {letter_ref: INSSN-DEP-2025-0995, item_id: II.4}
@@ -210,7 +189,6 @@ questions:
 
   - id: L23
     type: lookup
-    subtype: thematic
     question: "Que demande l'ASNR au sujet de la société HORUS ?"
     expected:
       - {letter_ref: INSSN-DEP-2025-0359, item_id: II.3}
@@ -219,7 +197,6 @@ questions:
 
   - id: L24
     type: lookup
-    subtype: thematic
     question: "Que demande l'ASNR sur la machine de nettoyage de bore lors du remplacement des mécanismes de commande de grappe ?"
     expected:
       - {letter_ref: INSSN-DEP-2024-0319, item_id: II.2}
@@ -228,7 +205,6 @@ questions:
 
   - id: L25
     type: lookup
-    subtype: thematic
     question: "Que demande l'ASNR sur les régimes de travail radiologique (RTR) et la cartographie radiologique lors des contrôles par ultrasons conformables (UTc) ?"
     expected:
       - {letter_ref: INSSN-DEP-2024-0914, item_id: II.3}
@@ -237,7 +213,6 @@ questions:
 
   - id: L26
     type: lookup
-    subtype: explicit_ref
     question: "Que demande l'ASNR dans la demande II.1 de la lettre INSNP-DEP-2026-0239 ?"
     expected:
       - {letter_ref: INSNP-DEP-2026-0239, item_id: II.1}
@@ -246,7 +221,6 @@ questions:
 
   - id: L27
     type: lookup
-    subtype: observation
     question: "Quelle observation porte sur le mot de passe de l'outil numérique de contrôles techniques chez ADF ?"
     expected:
       - {letter_ref: INSSN-DCN-2026-0329, item_id: III.1}
@@ -255,7 +229,6 @@ questions:
 
   - id: L28
     type: lookup
-    subtype: observation
     question: "Quelle observation porte sur les liens Internet de déclaration des fraudes chez AMG ?"
     expected:
       - {letter_ref: INSSN-DCN-2026-0323, item_id: III.1}
@@ -264,7 +237,6 @@ questions:
 
   - id: L29
     type: lookup
-    subtype: explicit_ref
     question: "Que demande l'ASNR dans la demande II.2 de la lettre INSSN-DCN-2026-0324 ?"
     expected:
       - {letter_ref: INSSN-DCN-2026-0324, item_id: II.2}
@@ -273,7 +245,6 @@ questions:
 
   - id: L30
     type: lookup
-    subtype: explicit_ref
     question: "Que dit l'observation III.1 de la lettre INSSN-DCN-2025-0339 sur la formation à la culture de sûreté ?"
     expected:
       - {letter_ref: INSSN-DCN-2025-0339, item_id: III.1}
@@ -283,7 +254,6 @@ questions:
   # ---------------------------------------------------------------- comparison (18)
   - id: C01
     type: comparison
-    subtype: two_letters
     question: "Compare les demandes sur la surveillance exercée par EDF lors des arasages internes à Golfech (lettre INSSN-DEP-2025-0363) et à Chooz B1 (lettre INSSN-DEP-2025-0995)."
     expected:
       - {letter_ref: INSSN-DEP-2025-0363, item_id: II.1}
@@ -291,22 +261,20 @@ questions:
       - {letter_ref: INSSN-DEP-2025-0363, item_id: II.3}
       - {letter_ref: INSSN-DEP-2025-0995, item_id: II.1}
       - {letter_ref: INSSN-DEP-2025-0995, item_id: II.2}
-    reference_answer: "Golfech : vérifier que chaque prescription de surveillance est déclinée dans les programmes de surveillance et transmettre le bilan [INSSN-DEP-2025-0363, II.1], ajouter la surveillance du positionnement du robot de profilométrie [INSSN-DEP-2025-0363, II.2], adapter prescriptions et programme aux robots utilisés par ENDEL ALTRAD [INSSN-DEP-2025-0363, II.3]. Chooz B1 : mettre à jour le programme pour que toutes les AIP soient surveillées [INSSN-DEP-2025-0995, II.1] et programmer les actions de surveillance en accord avec le déroulement des activités [INSSN-DEP-2025-0995, II.2]. Point commun : le programme de surveillance doit couvrir et suivre les activités réelles."
+    reference_answer: "Golfech : vérifier que chaque prescription de surveillance est déclinée dans les programmes de surveillance et transmettre le bilan [INSSN-DEP-2025-0363, II.1], ajouter la surveillance du positionnement du robot de profilométrie [INSSN-DEP-2025-0363, II.2], adapter prescriptions et programme aux robots utilisés par ENDEL ALTRAD [INSSN-DEP-2025-0363, II.3]. Chooz B1 : mettre à jour le programme pour que toutes les AIP soient surveillées [INSSN-DEP-2025-0995, II.1] et programmer les actions de surveillance en accord avec le déroulement des activités [INSSN-DEP-2025-0995, II.2]."
     status: draft
 
   - id: C02
     type: comparison
-    subtype: two_suppliers
     question: "Compare les demandes de liste des sous-traitants réalisant des AIP adressées pour ARABELLE SOLUTIONS et pour COMECA FRANCE."
     expected:
       - {letter_ref: INSSN-DCN-2026-0331, item_id: II.3}
       - {letter_ref: INSSN-DCN-2026-0324, item_id: II.1}
-    reference_answer: "Dans les deux cas, EDF doit transmettre la liste exhaustive des sous-traitants réalisant des AIP et justifier leur surveillance. Pour ARABELLE SOLUTIONS, la liste couvre aussi les sous-traitants fournissant des EIP, avec une surveillance conforme à l'article 2.2.2 de l'arrêté [INSSN-DCN-2026-0331, II.3]. Pour COMECA FRANCE, l'ASNR insiste sur la surveillance des AIP de soudage [INSSN-DCN-2026-0324, II.1]."
+    reference_answer: "Dans les deux cas, EDF doit transmettre la liste exhaustive des sous-traitants réalisant des AIP et justifier leur surveillance. Pour ARABELLE SOLUTIONS, la liste vise les sous-traitants fournissant des EIP ou réalisant des AIP, avec une surveillance conforme aux exigences de l'article 2.2.2 de l'arrêté [INSSN-DCN-2026-0331, II.3]. Pour COMECA FRANCE, il faut s'assurer que les AIP de soudage font bien l'objet d'une surveillance [INSSN-DCN-2026-0324, II.1]."
     status: draft
 
   - id: C03
     type: comparison
-    subtype: two_suppliers
     question: "Compare les demandes sur la prévention des CFS adressées pour INOXYDA et pour SNFAS."
     expected:
       - {letter_ref: INSSN-DCN-2025-0334, item_id: II.1}
@@ -316,17 +284,15 @@ questions:
 
   - id: C04
     type: comparison
-    subtype: two_suppliers
     question: "Compare ce que l'ASNR dit sur l'étalonnage et la métrologie chez ADF et chez COMECA FRANCE."
     expected:
       - {letter_ref: INSSN-DCN-2026-0324, item_id: II.3}
       - {letter_ref: INSSN-DCN-2026-0329, item_id: III.3}
-    reference_answer: "COMECA FRANCE : demande de s'assurer que le fournisseur traite tous les écarts relatifs à la métrologie, conformément aux requis réglementaires et contractuels [INSSN-DCN-2026-0324, II.3]. ADF : observation selon laquelle la procédure retire les outils non étalonnés de l'atelier dans les 2 mois après dépassement de la date de validité, ce qui peut laisser supposer qu'ils sont utilisés ; le fournisseur doit s'assurer qu'aucun outil dont la date d'étalonnage est dépassée n'est utilisé [INSSN-DCN-2026-0329, III.3]. La première est une demande de réponse, la seconde une observation."
+    reference_answer: "COMECA FRANCE : demande de s'assurer que le fournisseur traite tous les écarts relatifs à la métrologie, conformément aux requis réglementaires et contractuels [INSSN-DCN-2026-0324, II.3]. ADF : observation selon laquelle la procédure retire les outils non étalonnés de l'atelier dans les 2 mois maximum après dépassement de la date de validité, ce qui peut laisser supposer que des matériels non étalonnés peuvent être utilisés ; les inspecteurs ont précisé que le fournisseur doit s'assurer qu'aucun outil dont la date d'étalonnage a été dépassée n'est encore présent dans l'atelier [INSSN-DCN-2026-0329, III.3]. La première est une demande, la seconde une observation."
     status: draft
 
   - id: C05
     type: comparison
-    subtype: same_supplier_two_years
     question: "Compare les demandes adressées à EDF pour JEUMONT ELECTRIC en 2024 (lettre INSSN-LIL-2024-0351) et en 2026 (lettre INSSN-DCN-2026-0330)."
     expected:
       - {letter_ref: INSSN-LIL-2024-0351, item_id: II.1}
@@ -334,13 +300,12 @@ questions:
       - {letter_ref: INSSN-LIL-2024-0351, item_id: II.6}
       - {letter_ref: INSSN-DCN-2026-0330, item_id: II.1}
       - {letter_ref: INSSN-DCN-2026-0330, item_id: II.2}
-    reference_answer: "2024 : mettre à jour la liste des AIP en distinguant les AIP des contrôles techniques [INSSN-LIL-2024-0351, II.1], transmettre la fiche d'anomalie du rapport d'incident RI-23-0990 [INSSN-LIL-2024-0351, II.2], présenter et justifier le programme de surveillance, de contrôle et d'accompagnement du fournisseur pour le second semestre 2024 et 2025 [INSSN-LIL-2024-0351, II.6]. 2026 : consolider la diffusion de la culture de sûreté auprès de l'ensemble du personnel [INSSN-DCN-2026-0330, II.1] et transmettre les mesures correctives et préventives renforçant la robustesse du processus de métrologie [INSSN-DCN-2026-0330, II.2]."
+    reference_answer: "2024 : mettre à jour la liste des AIP en distinguant les AIP des contrôles techniques [INSSN-LIL-2024-0351, II.1], transmettre la fiche d'anomalie du rapport d'incident RI-23-0990 [INSSN-LIL-2024-0351, II.2], présenter et justifier le programme de surveillance, de contrôle et d'accompagnement du fournisseur pour le second semestre de 2024 et l'année 2025 [INSSN-LIL-2024-0351, II.6]. 2026 : consolider la diffusion de la culture de sûreté auprès de l'ensemble du personnel [INSSN-DCN-2026-0330, II.1] et transmettre les mesures correctives et préventives renforçant la robustesse du processus de métrologie [INSSN-DCN-2026-0330, II.2]."
     notes: "La lettre 2024 compte 8 demandes ; seules celles citées sont attendues."
     status: draft
 
   - id: C06
     type: comparison
-    subtype: two_letters
     question: "Compare les demandes des lettres INSNP-DEP-2026-0239 et INSNP-DEP-2026-0240 sur les écarts entre la note de synthèse et les rapports d'essais de résilience."
     expected:
       - {letter_ref: INSNP-DEP-2026-0239, item_id: II.1}
@@ -352,7 +317,6 @@ questions:
 
   - id: C07
     type: comparison
-    subtype: two_letters
     question: "Compare les demandes des inspections sur le remplacement des mécanismes de commande de grappe (lettres INSSN-DEP-2024-0319 et INSSN-DEP-2025-0365)."
     expected:
       - {letter_ref: INSSN-DEP-2024-0319, item_id: II.1}
@@ -363,7 +327,6 @@ questions:
 
   - id: C08
     type: comparison
-    subtype: two_letters
     question: "Compare les demandes des lettres INSSN-DEP-2025-0357 et INSSN-DEP-2025-0358 sur la surveillance d'EDF lors du nettoyage chimique des générateurs de vapeur."
     expected:
       - {letter_ref: INSSN-DEP-2025-0357, item_id: II.2}
@@ -374,7 +337,6 @@ questions:
 
   - id: C09
     type: comparison
-    subtype: three_suppliers
     question: "Compare les demandes sur le traitement des écarts ou des non-conformités adressées pour BEAUDREY, CATHELAIN et Schneider Electric."
     expected:
       - {letter_ref: INSSN-DCN-2024-0305, item_id: II.2}
@@ -385,7 +347,6 @@ questions:
 
   - id: C10
     type: comparison
-    subtype: two_letters
     question: "Compare les demandes sur les prescriptions de surveillance de la note D455622051811 dans les lettres INSSN-DEP-2024-0334 et INSSN-DEP-2025-0361."
     expected:
       - {letter_ref: INSSN-DEP-2024-0334, item_id: A-3}
@@ -395,7 +356,6 @@ questions:
 
   - id: C11
     type: comparison
-    subtype: two_suppliers
     question: "Compare ce que l'ASNR demande sur la surveillance des sous-traitants ou fondeurs de SULZER et de LUFKIN GEARS."
     expected:
       - {letter_ref: INSSN-DCN-2025-0344, item_id: II.1}
@@ -405,17 +365,15 @@ questions:
 
   - id: C12
     type: comparison
-    subtype: two_suppliers
     question: "Compare les demandes prioritaires (section I) adressées pour CATHELAIN et pour CLYDEUNION PUMPS."
     expected:
       - {letter_ref: INSSN-DCN-2025-0336, item_id: I.1}
       - {letter_ref: INSSN-DCN-2024-0302, item_id: I.1}
-    reference_answer: "Les deux lettres demandent de justifier que les éléments ayant conduit à la qualification du fournisseur par l'exploitant démontrent son respect des exigences réglementaires applicables à la fabrication des EIP. Pour CATHELAIN, la justification est demandée sous deux semaines [INSSN-DCN-2025-0336, I.1] ; pour CLYDEUNION PUMPS, aucun délai n'est indiqué dans la demande [INSSN-DCN-2024-0302, I.1]."
+    reference_answer: "Les deux lettres demandent de justifier que les éléments ayant conduit à la qualification du fournisseur par l'exploitant démontrent son respect des exigences réglementaires applicables à la fabrication des EIP [INSSN-DCN-2025-0336, I.1] [INSSN-DCN-2024-0302, I.1]. Pour CATHELAIN, la justification est demandée sous deux semaines."
     status: draft
 
   - id: C13
     type: comparison
-    subtype: two_suppliers
     question: "Compare les demandes sur la liste des AIP adressées pour SAFT et pour RESSORTS MASSELIN."
     expected:
       - {letter_ref: INSSN-BDX-2024-0081, item_id: II.1}
@@ -426,7 +384,6 @@ questions:
 
   - id: C14
     type: comparison
-    subtype: two_letters
     question: "Compare les demandes des lettres INSSN-DCN-2025-0326 et INSSN-DCN-2025-0331 sur le retour d'expérience."
     expected:
       - {letter_ref: INSSN-DCN-2025-0326, item_id: II.1}
@@ -436,7 +393,6 @@ questions:
 
   - id: C15
     type: comparison
-    subtype: two_suppliers
     question: "Compare les demandes de traçabilité adressées pour ARABELLE SOLUTIONS et pour AMG."
     expected:
       - {letter_ref: INSSN-DCN-2026-0331, item_id: II.1}
@@ -447,17 +403,15 @@ questions:
 
   - id: C16
     type: comparison
-    subtype: two_suppliers
     question: "Compare les observations sur la prévention des fraudes et des contrefaçons adressées pour LUFKIN GEARS et pour AMG."
     expected:
       - {letter_ref: INSSN-DCN-2025-0339, item_id: III.1}
       - {letter_ref: INSSN-DCN-2026-0323, item_id: III.1}
-    reference_answer: "LUFKIN GEARS : la formation du personnel à la culture de sûreté et aux contrefaçons (fin mars 2025) n'a pas fait l'objet d'une vérification de l'atteinte des objectifs ; un test est envisagé [INSSN-DCN-2025-0339, III.1]. AMG : il faut s'assurer que les liens Internet vers les dispositifs de déclaration des fraudes aux clients et à l'ASNR sont à jour [INSSN-DCN-2026-0323, III.1]."
+    reference_answer: "LUFKIN GEARS : la formation du personnel à la culture de sûreté et aux contrefaçons (fin mars 2025) n'a pas fait l'objet d'une vérification de l'atteinte des objectifs ; le fournisseur réfléchit à un test [INSSN-DCN-2025-0339, III.1]. AMG : il faut s'assurer que les liens Internet vers les dispositifs de déclaration des fraudes aux clients et à l'ASNR sont à jour [INSSN-DCN-2026-0323, III.1]."
     status: draft
 
   - id: C17
     type: comparison
-    subtype: two_suppliers
     question: "Compare les demandes sur la métrologie adressées pour JEUMONT ELECTRIC en 2026 et pour COMECA FRANCE."
     expected:
       - {letter_ref: INSSN-DCN-2026-0330, item_id: II.2}
@@ -467,7 +421,6 @@ questions:
 
   - id: C18
     type: comparison
-    subtype: one_letter_two_items
     question: "Quelles sont les demandes II.1 et II.2 de la lettre INSSN-DCN-2025-0352 ?"
     expected:
       - {letter_ref: INSSN-DCN-2025-0352, item_id: II.1}
@@ -478,7 +431,6 @@ questions:
   # ---------------------------------------------------------------- no_answer (12)
   - id: N01
     type: no_answer
-    subtype: absent_site
     question: "Quelles demandes l'ASNR a-t-elle adressées à Orano pour l'usine de La Hague ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -487,7 +439,6 @@ questions:
 
   - id: N02
     type: no_answer
-    subtype: absent_topic
     question: "Quelles sanctions ou mises en demeure l'ASNR a-t-elle prononcées contre EDF à la suite de ces inspections ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -496,7 +447,6 @@ questions:
 
   - id: N03
     type: no_answer
-    subtype: hard_negative
     question: "Quelles demandes concernent la prolongation du fonctionnement des réacteurs au-delà de 60 ans ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -505,7 +455,6 @@ questions:
 
   - id: N04
     type: no_answer
-    subtype: absent_supplier
     question: "Quels écarts ont été relevés chez le fournisseur ALSTOM ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -514,7 +463,6 @@ questions:
 
   - id: N05
     type: no_answer
-    subtype: absent_topic
     question: "Quelles demandes concernent l'exposition au radon des intervenants ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -523,7 +471,6 @@ questions:
 
   - id: N06
     type: no_answer
-    subtype: absent_topic
     question: "Quelles demandes portent sur la gestion de l'amiante lors des chantiers de démantèlement ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -532,7 +479,6 @@ questions:
 
   - id: N07
     type: no_answer
-    subtype: absent_topic
     question: "Quelles demandes concernent la prévention du risque de légionelles dans les tours aéroréfrigérantes ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -541,7 +487,6 @@ questions:
 
   - id: N08
     type: no_answer
-    subtype: absent_letter
     question: "Que demande l'ASNR dans la lettre INSSN-DCN-2019-0123 ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -550,7 +495,6 @@ questions:
 
   - id: N09
     type: no_answer
-    subtype: absent_item
     question: "Que demande l'ASNR dans la demande II.12 de la lettre INSSN-DCN-2026-0331 ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -559,7 +503,6 @@ questions:
 
   - id: N10
     type: no_answer
-    subtype: off_topic
     question: "Quelle est la capitale de la France ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -567,7 +510,6 @@ questions:
 
   - id: N11
     type: no_answer
-    subtype: hard_negative
     question: "Quelles demandes l'ASNR a-t-elle formulées sur la cybersécurité des systèmes de contrôle-commande ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."
@@ -576,7 +518,6 @@ questions:
 
   - id: N12
     type: no_answer
-    subtype: hard_negative
     question: "Quelle est la date de mise en service du réacteur n°2 de la centrale de Paluel ?"
     expected: []
     reference_answer: "Je n'ai pas trouvé d'élément dans les lettres."

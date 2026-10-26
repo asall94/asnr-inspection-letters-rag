@@ -16,12 +16,12 @@ def test_dataset_shape():
 
 
 def test_check_reports_problems():
-    q = Question("X", "lookup", "", "q", (("A", "II.1"), ("B", "II.1")), "réponse", "draft")
+    q = Question("X", "lookup", "q", (("A", "II.1"), ("B", "II.1")), "réponse", "draft")
     problems = check([q, q])
     assert any("duplicate id" in p for p in problems)
     assert any("exactly one" in p for p in problems)
     assert any("not cited" in p for p in problems)
-    bad = Question("Y", "no_answer", "", "q2", (("A", "II.1"),), "autre", "draft")
+    bad = Question("Y", "no_answer", "q2", (("A", "II.1"),), "autre", "draft")
     assert len(check([bad])) == 2
 
 

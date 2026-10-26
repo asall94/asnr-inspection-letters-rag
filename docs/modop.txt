@@ -57,12 +57,12 @@ B. DÉPÔT LOCAL
    Résultat : data\corpus.csv (versionné) et data\raw\*.pdf (jamais versionnés).
 3. Vérifier le code :
      python -m pytest tests -q
-   Résultat attendu : 33 tests OK (aucun appel Azure).
+   Résultat attendu : 38 tests OK (aucun appel Azure ; le test des références du jeu d'évaluation exige les PDF).
 4. Copier .env.example en .env (les adresses sont déjà celles de dev).
 5. Ingestion dans AI Search (embeddings + index + chargement) :
      python scripts\ingest.py --dry-run      (découpage seul, sans appel Azure)
      python scripts\ingest.py                (index asnr-letters-request)
-   Résultat attendu (request) : 1165 documents, environ 457 000 tokens d'embeddings (quelques centimes), 1 minute.
+   Résultat attendu (request) : 1296 documents, environ 463 000 tokens d'embeddings (quelques centimes), 1 à 2 minutes.
    Ne pas lancer `--mode fixed` sur le niveau Gratuit avec l'index request : 2 424 chunks de plus
    dépasseraient les 50 Mo. Supprimer d'abord l'autre index, ou passer au niveau Basic.
 
@@ -78,4 +78,12 @@ B. DÉPÔT LOCAL
      python scripts\ask.py "..." --mode keyword --no-rerank   (variante, pour comparer)
    Affiche la réponse, les citations [lettre, demande], puis durée et tokens de chaque étape.
    L'authentification à froid coûte environ 15 s au lancement ; ensuite 0,5 à 6 s par question.
+
+7. Jeu d'évaluation (données publiques, versionné) : data\eval\questions.yaml
+   60 brouillons : 30 recherches d'un point, 18 comparaisons, 12 sans réponse. Chaque question a ses
+   références attendues (lettre + demande) et une réponse de référence rédigée depuis le texte de la lettre.
+   Procédure : relire chaque ligne contre la lettre, corriger ou supprimer, passer status: draft -> validated,
+   garder 50 questions (25 / 15 / 10), puis affecter dev/test (30 / 20) par tirage reproductible.
+   Contrôle automatique (références existantes, citations de la réponse de référence, structure) :
+     python -m pytest tests\test_eval_dataset.py -q
 

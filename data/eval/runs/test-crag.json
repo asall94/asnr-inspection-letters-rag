@@ -1,9 +1,13 @@
 {
  "variant": "crag",
  "split": "test",
- "commit": "0430359",
- "date": "2026-10-27T08:42:46+00:00",
- "wall_seconds": 93.9,
+ "commit": "eb34f14",
+ "date": "2026-10-27T22:42:22+00:00",
+ "wall_seconds": 84.3,
+ "judge": {
+  "model": "gpt-6-sol",
+  "cost_usd": 0.1505
+ },
  "settings": {
   "chunking_mode": "request",
   "retrieval_mode": "hybrid",
@@ -17,11 +21,13 @@
   "reasoning_effort": {
    "grader": "low",
    "rewriter": "low",
-   "generator": "low"
+   "generator": "low",
+   "judge": "medium"
   },
   "embedding_model": "text-embedding-3-small",
   "generator_model": "gpt-6-luna",
-  "grader_model": "gpt-6-luna"
+  "grader_model": "gpt-6-luna",
+  "judge_model": "gpt-6-sol"
  },
  "summary": {
   "all": {
@@ -40,22 +46,34 @@
    "recall": 0.8833333333333333,
    "letter_hit": 1.0,
    "letter_rr": 1.0,
-   "cite_recall": 0.8625,
+   "cite_recall": 0.83125,
    "cite_recall_ci": [
-    0.7,
-    1.0
+    0.675,
+    0.975
    ],
    "cite_precision": 0.7052083333333333,
+   "coverage": 0.7115079365079365,
+   "coverage_ci": [
+    0.5535218253968254,
+    0.8625
+   ],
    "false_refusal": 0.0625,
+   "correct_full": 0.4375,
+   "contradiction": 0.0625,
+   "faithfulness": 0.951851851851852,
+   "faithfulness_ci": [
+    0.8777777777777778,
+    1.0
+   ],
    "refusal_justified": 1.0,
    "refusal_justified_ci": [
     1.0,
     1.0
    ],
-   "p50_s": 4.083126249992347,
-   "p95_s": 9.934532200000831,
-   "tokens_per_q": 4212.25,
-   "cost_usd_per_q": 0.0005114410000000001,
+   "p50_s": 4.150868650009215,
+   "p95_s": 10.143279900003108,
+   "tokens_per_q": 4169.0,
+   "cost_usd_per_q": 0.0004955679999999999,
    "semantic_requests": 23
   },
   "lookup": {
@@ -79,12 +97,24 @@
     1.0,
     1.0
    ],
-   "cite_precision": 0.825,
+   "cite_precision": 0.875,
+   "coverage": 0.9066666666666666,
+   "coverage_ci": [
+    0.8066666666666666,
+    0.9800000000000001
+   ],
    "false_refusal": 0.0,
-   "p50_s": 3.8048427000030642,
-   "p95_s": 6.3792926000169246,
-   "tokens_per_q": 3263.4,
-   "cost_usd_per_q": 0.000382228,
+   "correct_full": 0.7,
+   "contradiction": 0.0,
+   "faithfulness": 0.95,
+   "faithfulness_ci": [
+    0.85,
+    1.0
+   ],
+   "p50_s": 2.6935349499908625,
+   "p95_s": 10.143279900003108,
+   "tokens_per_q": 3211.6,
+   "cost_usd_per_q": 0.00036304800000000004,
    "semantic_requests": 10
   },
   "comparison": {
@@ -103,17 +133,29 @@
    "recall": 0.6888888888888888,
    "letter_hit": 1.0,
    "letter_rr": 1.0,
-   "cite_recall": 0.6333333333333333,
+   "cite_recall": 0.5499999999999999,
    "cite_recall_ci": [
-    0.3,
-    0.9333333333333332
+    0.25,
+    0.85
    ],
-   "cite_precision": 0.5055555555555555,
+   "cite_precision": 0.4222222222222222,
+   "coverage": 0.3862433862433863,
+   "coverage_ci": [
+    0.19642857142857142,
+    0.5972222222222222
+   ],
    "false_refusal": 0.16666666666666666,
-   "p50_s": 6.245799199998146,
-   "p95_s": 9.934532200000831,
-   "tokens_per_q": 5471.166666666667,
-   "cost_usd_per_q": 0.0007115433333333334,
+   "correct_full": 0.0,
+   "contradiction": 0.16666666666666666,
+   "faithfulness": 0.9555555555555555,
+   "faithfulness_ci": [
+    0.9111111111111111,
+    1.0
+   ],
+   "p50_s": 4.358554899998126,
+   "p95_s": 8.267691799992463,
+   "tokens_per_q": 5612.833333333333,
+   "cost_usd_per_q": 0.0007240433333333333,
    "semantic_requests": 6
   },
   "no_answer": {
@@ -124,10 +166,10 @@
     1.0,
     1.0
    ],
-   "p50_s": 5.360570049990201,
-   "p95_s": 6.238419500004966,
-   "tokens_per_q": 4696.0,
-   "cost_usd_per_q": 0.00053432,
+   "p50_s": 4.681356250002864,
+   "p95_s": 5.55171210001572,
+   "tokens_per_q": 4396.75,
+   "cost_usd_per_q": 0.00048415499999999995,
    "semantic_requests": 7
   }
  },
@@ -135,7 +177,7 @@
   {
    "id": "L02",
    "type": "lookup",
-   "seconds": 6.3792926000169246,
+   "seconds": 10.143279900003108,
    "top_score": 2.749347686767578,
    "hit": true,
    "rr": 1.0,
@@ -153,6 +195,14 @@
    "embed_tokens": 40,
    "semantic_requests": 1,
    "cost_usd": 0.0004768,
+   "context": "[1] Lettre INSSN-DCN-2026-0333 - demande II.1 (Services centraux d'EDF, inspection du 15/04/2026)\nSurveillance de l’exploitant L’article 2.2.2 de l’arrêté en référence [3] dispose « que l’exploitant exerce sur les intervenants extérieurs une surveillance lui permettant de s'assurer qu'ils appliquent sa politique [de protection des intérêts], que les opérations qu'ils réalisent, ou que les biens ou services qu'ils fournissent, respectent les exigences définies et qu'ils respectent les dispositions [nécessaires à l’application du présent arrêté] ». De plus, l’article 2.4.1 de ce même arrêté dispose que « L'exploitant définit et met en œuvre un système de management intégré qui permet d'assurer que les exigences relatives à la protection des intérêts mentionnés à l'article L. 593-1 du code de l'environnement sont systématiquement prises en compte dans toute décision concernant l'installation. » Lors de la préparation de l’inspection, vos représentants ont transmis le dernier compte-rendu de l’audit de qualification du groupe Schneider Electric France réalisé du 30 septembre au 09 octobre 2025. Cependant, l’usine de Mâcon de Schneider Electric Energy France ne fait pas partie des sites audités par EDF. Le dernier audit de qualification réalisé sur ce site par EDF date d’octobre 2006, à l’époque où l’usine appartenait à AREVA. Le processus de qualification d’EDF détaille les conditions dans lesquelles un audit physique est requis, que ce soit pour la qualification initiale d’un fournisseur ou pour son renouvellement. Il est notamment stipulé qu’en l’absence d’audit physique sur un site, le prochain renouvellement de qualification devra impérativement en prévoir un. Vos représentants ont reconnu lors de l’inspection être en écart au processus dans le cas de Schneider Electric Energy France et ont indiqué que l’écart a été détecté lors de la préparation de cette inspection. Un constat de Non-Conformité a été ouvert dans l’outil Caméléon. Une analyse a été réalisée et des actions correctives et préventives ont été identifiées. Toutefois, ces éléments n’ont pas pu être présentés en détail au cours de l’inspection. Demande II.1 : Transmettre l’analyse de l’écart relatif à l’absence d’audit physique de l’usine de Mâcon lors de la dernière qualification de votre fournisseur et les actions correctives mises en place.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 1.0,
+   "contradicted": false,
+   "missing": [],
+   "judge_in": 1113,
+   "judge_out": 377,
    "retrieved": [
     "INSSN-DCN-2026-0333 II.1",
     "INSSN-DCN-2025-0350 II.1",
@@ -166,13 +216,13 @@
    "cited": [
     "INSSN-DCN-2026-0333 II.1"
    ],
-   "answer": "L’ASNR demande à EDF de transmettre l’analyse de l’écart lié à l’absence d’audit physique de l’usine de Mâcon lors de la dernière qualification du fournisseur, ainsi que les actions correctives mises en place. [INSSN-DCN-2026-0333, II.1]",
+   "answer": "L’ASNR demande à EDF de transmettre l’analyse de l’écart concernant l’absence d’audit physique de l’usine de Mâcon lors de la dernière qualification de Schneider Electric, ainsi que les actions correctives mises en place. [INSSN-DCN-2026-0333, II.1]",
    "error": ""
   },
   {
    "id": "L04",
    "type": "lookup",
-   "seconds": 4.075908200000413,
+   "seconds": 2.785731999989366,
    "top_score": 2.975499153137207,
    "hit": true,
    "rr": 1.0,
@@ -186,10 +236,18 @@
    "uncited": false,
    "rewrote": false,
    "llm_in": 3739,
-   "llm_out": 162,
+   "llm_out": 84,
    "embed_tokens": 23,
    "semantic_requests": 1,
-   "cost_usd": 0.00045536000000000003,
+   "cost_usd": 0.00041636,
+   "context": "[1] Lettre INSSN-DCN-2024-0308 - demande II.1 (Services centraux d'EDF, inspection du 10/07/2024)\nTraçabilité des activités importantes pour la protection (AIP) et contrôles techniques L’article 2.5.3 de l’arrêté [3] dispose que « chaque activité importante pour la protection fait l'objet d'un contrôle technique, assurant que l'activité est exercée conformément aux exigences définies pour cette activité et, le cas échéant, pour les éléments importants pour la protection concernés ». Par ailleurs, l’article 2.5.6. ajoute que « les activités importantes pour la protection, leurs contrôles techniques, les actions de vérification et d'évaluation font l'objet d'une documentation et d'une traçabilité permettant de démontrer a priori et de vérifier a posteriori le respect des exigences définies ». Le fournisseur CHAUDRINOX prévoit, au travers de son système qualité, un archivage uniquement numérique des rapports de fin de fabrication. Dans le cadre d’un rapport de fin de fabrication consulté (référencé RFF411888-011), concernant la fabrication de composants à destination d’EDF pour Flamanville 3, il n’a pas été possible de retrouver la documentation interne (hors procès-verbaux), tels que les ordres de fabrication, ce qui ne permet pas d’assurer la traçabilité des activités AIP réalisées. L’archivage de la documentation interne doit permettre de contrôler a posteriori la bonne exécution des activités classées AIP et d’assurer leur traçabilité. Demande II.1 : Prévoir, pour les prochaines fabrications d’EIP chez CHAUDRINOX, la conservation de la documentation interne du fournisseur afin de garantir la traçabilité des activités AIP.\n\n[2] Lettre INSSN-DCN-2024-0308 - synthese (Services centraux d'EDF, inspection du 10/07/2024)\nSYNTHESE DE L’INSPECTION Cette inspection a consisté en un contrôle par sondage, au travers de la documentation interne établie par le fournisseur, des dispositions mises en œuvre par CHAUDRINOX dans son usine de Brignais pour la fabrication de composants EIP pour le compte d’EDF. Les équipements examinés ont été fabriqués avant 2013, car il n’y a pas eu d’autres fabrications d’EIP pour EDF après cette date. L’inspection a également été l’occasion d’examiner des fabrications destinées à d’autres exploitants d’installations nucléaires. Les inspecteurs ont noté favorablement l’accompagnement réalisé par FRAMATOME dans le cadre de la certification à la norme ISO 19 443. Cet accompagnement a notamment favorisé la mise en place de dispositions liées à la diffusion de la culture de sûreté dans l’entreprise ainsi que d’une analyse plus approfondie des causes racines des non conformités. Lors de l’inspection, les inspecteurs ont en particulier consulté la documentation opérationnelle établie par le fournisseur pour des composants EIP qui avaient été fabriqués pour l’EPR de Flamanville 3 entre 2010 et 2012. Il ressort de ce contrôle documentaire que le fournisseur doit garantir la traçabilité et la conservation des opérations réalisées en interne tant pour les activités importantes pour la protection des intérêts (AIP1) que pour les contrôles techniques associés. Cette inspection fait l’objet de deux demandes et de trois observations. 1 Activité importante pour la protection des intérêts mentionnés à l'article L. 593-1 du code de l'environnement (sécurité, santé et salubrité publiques, protection de la nature et de l'environnement), c'est-à-dire activité participant aux dispositions techniques ou d'organisation",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 1.0,
+   "contradicted": false,
+   "missing": [],
+   "judge_in": 1358,
+   "judge_out": 287,
    "retrieved": [
     "INSSN-DCN-2024-0308 II.1",
     "INSSN-DCN-2024-0308 synthese",
@@ -209,7 +267,7 @@
   {
    "id": "L07",
    "type": "lookup",
-   "seconds": 2.6582934000034584,
+   "seconds": 3.082590500009246,
    "top_score": 2.6940505504608154,
    "hit": true,
    "rr": 1.0,
@@ -223,10 +281,18 @@
    "uncited": false,
    "rewrote": false,
    "llm_in": 4025,
-   "llm_out": 119,
+   "llm_out": 104,
    "embed_tokens": 31,
    "semantic_requests": 1,
-   "cost_usd": 0.00046262,
+   "cost_usd": 0.00045512,
+   "context": "[1] Lettre INSSN-DCN-2025-0339 - demande II.2 (Services centraux d'EDF, inspection du 22/05/2025)\n- déterminer ses causes techniques, organisationnelles et humaines ; - définir les actions curatives, préventives et correctives appropriées ; - mettre en œuvre les actions ainsi définies ; - évaluer l'efficacité des actions mises en œuvre.\" Les inspecteurs ont identifié dans le dossier de fabrication n° 0017223, relatif à un équipement classé EIP, dix fiches de non-conformité qui n'ont pas fait l'objet d'une communication ou d’une information à EDF et qui n'ont donc pas été listées dans le Rapport de Fin de Fabrication, a minima pour information de l’exploitant, même en cas de non impact sur le matériel. Ce contrat était couvert par la SGAQ 2013 qui ne précise pas explicitement, contrairement à sa mise à jour de 2021, les dispositions de communication à EDF des écarts relatifs à des EIP. Demande II.2 : Préciser de quelle manière vous vous assurez que les non-conformités relatives aux EIP fabriqués par LUFKIN GEARS sont portées à votre connaissance. Prendre les dispositions nécessaires pour qu'à l'avenir LUFKIN GEARS respecte ces modalités de communication des non-conformités. Les représentants de LUFKIN GEARS ont indiqué que lorsqu’une non-conformité est détectée sur un article, pendant des activités de fabrication, une étiquette est apposée sur l’article non conforme et celui-ci est mis à l’écart en attendant les conclusions de l’analyse. Lors de leur visite de l’atelier, les inspecteurs ont observé la fabrication d’une pompe, non destinée au secteur nucléaire et qui ne fait donc pas directement l’objet de cette inspection, mais dont les processus sont équivalents. L’un des équipements de cette pompe faisait l’objet d’une non-conformité sans qu’une étiquette ne soit apposée sur cet équipement (l’étiquette a été ajoutée dans l’après-midi de l’inspection). L’opérateur a précisé aux inspecteurs que l’équipement avait été monté malgré la non-conformité afin effectuer des essais et qu’il était prévu qu’il soit alors démonté pour être remplacé. Cependant, la nécessité de remplacer l’équipement à l’issue des essais n’était pas formalisée dans l’analyse de la non-conformité. L’absence d’étiquetage approprié et de formalisation des opérations à mener pourrait conduire à fournir à EDF un équipement défectueux.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 1.0,
+   "contradicted": false,
+   "missing": [],
+   "judge_in": 1182,
+   "judge_out": 589,
    "retrieved": [
     "INSSN-DCN-2025-0339 II.2",
     "INSSN-DCN-2025-0339 II.4",
@@ -240,13 +306,13 @@
    "cited": [
     "INSSN-DCN-2025-0339 II.2"
    ],
-   "answer": "L’ASNR demande à EDF de préciser comment il s’assure que les non-conformités concernant les EIP fabriqués par LUFKIN GEARS lui sont signalées, puis de prendre les dispositions nécessaires pour que LUFKIN GEARS respecte ces modalités de communication à l’avenir. Les non-conformités doivent être portées à la connaissance d’EDF, même lorsqu’elles n’ont pas d’impact sur le matériel. [INSSN-DCN-2025-0339, II.2]",
+   "answer": "L’ASNR demande de préciser comment EDF s’assure d’être informé des non-conformités touchant les EIP fabriqués par LUFKIN GEARS, puis de prendre les dispositions nécessaires pour que LUFKIN GEARS communique ces non-conformités à l’avenir, y compris lorsqu’elles n’ont pas d’impact sur le matériel. [INSSN-DCN-2025-0339, II.2]",
    "error": ""
   },
   {
    "id": "L12",
    "type": "lookup",
-   "seconds": 3.6456989999860525,
+   "seconds": 6.722799299983308,
    "top_score": 3.0478107929229736,
    "hit": true,
    "rr": 0.5,
@@ -260,10 +326,18 @@
    "uncited": false,
    "rewrote": false,
    "llm_in": 3158,
-   "llm_out": 200,
+   "llm_out": 209,
    "embed_tokens": 26,
    "semantic_requests": 1,
-   "cost_usd": 0.00041631999999999997,
+   "cost_usd": 0.00042081999999999997,
+   "context": "[1] Lettre INSSN-DCN-2025-0344 - demande II.3 (Services centraux d'EDF, inspection du 08/04/2025)\nDemande II.3 : Assurer la traçabilité des AIP réalisées chez votre fournisseur, de leurs contrôles techniques et des écarts survenant sur ces activités. Détection, traçabilité et analyse des écarts et non-conformités Lors de l’inspection référencée INSSN-DCN-2024-0303 chez l’un des sous-traitants de SULZER, il a été constaté que ce sous-traitant a mis en œuvre un procédé de soudage semi-automatique MAG (Metal Active Gaz) pourtant non autorisé par le code RCC-M. Cet écart n’a pas fait l’objet d’une traçabilité par SULZER ni d’un enregistrement dans les bases de non conformités, malgré les constats relevés par les inspecteurs de l’ASNR lors de l’inspection susmentionnée. Les inspecteurs ont interrogé les représentants de SULZER qui ont essayé de justifier ce constat alors que la procédure indique pourtant bien que les soudures critiques doivent être effectuées selon le code de construction de centrales nucléaires RCC-M. Les inspecteurs ont néanmoins été informés qu’à l’issue de l’inspection, une FNC a été ouverte sur le sujet MAG (N° SAP 200266676 – le 08/04/25 à 16h51).\n\n[2] Lettre INSSN-DCN-2025-0344 - demande II.4 (Services centraux d'EDF, inspection du 08/04/2025)\nDemande II.4 : Transmettre la non-conformité associée à l’utilisation du procédé de soudage MAG non autorisé avec son analyse.\n\n[3] Lettre INSSN-DCN-2025-0344 - demande II.5 (Services centraux d'EDF, inspection du 08/04/2025)\nDemande II.5 : Préciser le nombre de sous-traitants et d’équipements concernés par cette pratique de soudage non autorisée par le code RCC-M.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 1.0,
+   "contradicted": false,
+   "missing": [],
+   "judge_in": 1043,
+   "judge_out": 308,
    "retrieved": [
     "INSSN-DCN-2025-0344 II.3",
     "INSSN-DCN-2025-0344 II.4",
@@ -278,13 +352,13 @@
     "INSSN-DCN-2025-0344 II.4",
     "INSSN-DCN-2025-0344 II.5"
    ],
-   "answer": "L’ASNR demande de transmettre la non-conformité liée à l’utilisation du procédé MAG non autorisé, accompagnée de son analyse, et de préciser le nombre de sous-traitants et d’équipements concernés par cette pratique. [INSSN-DCN-2025-0344, II.4][INSSN-DCN-2025-0344, II.5]",
+   "answer": "L’ASNR demande de transmettre la non-conformité liée à l’utilisation du procédé MAG non autorisé, accompagnée de son analyse, et de préciser le nombre de sous-traitants et d’équipements concernés [INSSN-DCN-2025-0344, II.4][INSSN-DCN-2025-0344, II.5].",
    "error": ""
   },
   {
    "id": "L16",
    "type": "lookup",
-   "seconds": 3.9305186000128742,
+   "seconds": 3.578369599985308,
    "top_score": 3.0166175365448,
    "hit": true,
    "rr": 0.5,
@@ -298,10 +372,21 @@
    "uncited": false,
    "rewrote": false,
    "llm_in": 4204,
-   "llm_out": 239,
+   "llm_out": 216,
    "embed_tokens": 30,
    "semantic_requests": 1,
-   "cost_usd": 0.0005405000000000001,
+   "cost_usd": 0.0005290000000000001,
+   "context": "[1] Lettre INSSN-DCN-2024-0297 - demande II.6 (Services centraux d'EDF, inspection du 25/01/2024)\nLa note d’analyse de robustesse des mastics réalisée en 2023 [7] s’appuie sur une démarche générique prenant en compte les performances minimales des différents types de mastics susceptibles d’être présents sur les réacteurs de 1300 MWe (mastics recensés sur la liste de calfeutrements et joints - LCJ). Cette démarche générique permet de s’affranchir de l’identification précise des types de mastics qui sont installés sur les CNPE à des niveaux en-deçà de la nappe phréatique. En effet les informations portant sur la nature des mastics mis en place sur les réacteurs ne sont pas facilement accessibles, ces derniers pouvant faire l’objet de remplacements lors des opérations de maintenance sans que soit consignée sur un support facilement accessible la nature précise des nouveaux mastics mis en place. Toutefois cette démarche générique trouve des limites lorsque ces performances minimales ne permettent pas de démontrer la robustesse des mastics au regard de leur position effective par rapport à la nappe phréatique ou des déformations maximales qu’ils sont susceptibles de subir en cas de séisme. Des investigations sur les sites sont alors nécessaires pour identifier précisément les types de mastics concernés et ainsi justifier le cas échéant de prendre en compte des performances plus élevées permettant de démontrer leur robustesse, ou au contraire, confirmer le besoin de les remplacer afin d’installer des mastics plus performants. L’ASN juge nécessaire de connaître la nature précise des mastics situés en-deçà de la nappe phréatique lorsque les requis sismiques sur ces derniers seront intégrés au référentiel d’EDF (lors du déploiement du lot B du réexamen RP4-1300), considérant qu’EDF devra alors être en mesure de justifier précisément le respect de ces requis. Demande II.6 : Mettre en place des dispositions d’exploitation permettant, au plus tard lors de l’intégration du lot B RP4-1300, de connaitre facilement et en temps réel la nature et la largeur des mastics mis en place sur les réacteurs et situés en-deçà du niveau de la nappe phréatique.\n\n[2] Lettre INSSN-DCN-2024-0297 - demande II.1 (Services centraux d'EDF, inspection du 25/01/2024)\nAnalyse de robustesse des mastics Vous avez transmis en 2021 deux notes [5][6] permettant de conclure à la robustesse des mastics présents sur les réacteurs de 1300 MWe, en vue de démontrer la suffisance des dispositions prises vis- à-vis du risque d’inondation sismo-induite par la nappe phréatique. Ces analyses de robustesse des mastics s’appuient sur des tests permettant de déterminer les déformations et les colonnes d’eau que peuvent subir ces matériaux sans que leur étanchéité soit remise en cause dans des proportions susceptibles d’impacter la sûreté des installations. Dans le cadre de la préparation de l’inspection, vous avez fourni une nouvelle analyse [7] de la robustesse des mastics présents sur vos réacteurs de 1300 MWe qui remet largement en cause les éléments [5][6] fournis en 2021. Notamment, les essais pris en compte pour évaluer les performances des mastics ne sont plus les mêmes et ne concluent pas aux mêmes résultats [8]. Par ailleurs les déformations causées par les séismes ne sont plus considérées forfaitairement (25 mm) comme indiqué dans la note [5] mais déterminées site par site via un recueil des déplacements différentiels sismiques [9]. Les conclusions de la nouvelle étude [7] sont ainsi sensiblement différentes de celles des études initiales [5][6], sans que l’ASN en ait été officiellement informée par courrier dans le cadre du réexamen périodique RP4-1300. Demande II.1 : Transmettre à l’ASN par courrier dans le cadre du réexamen périodique RP4-1300 l’analyse la plus récente d’EDF [7] évaluant la robustesse des mastics présents sur les réacteurs de 1300 MWe, en vue de démontrer la suffisance des dispositions prises vis-à-vis du risque d’inondation sismo-induite par la nappe phréatique. Transmettre également les notes [8] et [9] mentionnées dans cette analyse.\n\n[3] Lettre INSSN-DCN-2024-0297 - demande II.5 (Services centraux d'EDF, inspection du 25/01/2024)\nLes inspecteurs ont noté que le recueil des déplacements différentiels sismiques [9] intégrait un niveau de séisme dont l’intensité est égale aux deux tiers de celle du séisme noyau dur (SND). Ainsi la prise en compte de ces déplacements différentiels sismiques [9] ne permettrait pas de démontrer la robustesse des mastics au SND. L’ASN rappelle que la démonstration de la suffisance des dispositions prises à l’égard des situations noyau dur est attendue au plus tard pour le lot B du réexamen périodique RP4- 1300. Demande II.5 : Expliciter les dispositions envisagées par EDF pour les réacteurs de 1300 MWe vis- à-vis des risques d’inondation induite par la nappe phréatique dans le cadre des situations noyau dur.\n\n[4] Lettre INSSN-DCN-2024-0297 - demande II.8 (Services centraux d'EDF, inspection du 25/01/2024)\nDemande II.8 : Identifier sur le CNPE de Flamanville les mastics susceptibles d’être soumis à des colonnes d’eau supérieures à trois mètres et justifier leur robustesse sur la base d’essais de performance dont les conditions seront totalement enveloppes des conditions auxquelles ces mastics sont susceptibles d’être soumis. Le cas échéant, prévoir le remplacement de mastics au plus tard lors du déploiement du lot B RP4-1300. Intégrer ces éléments à la mise à jour de la note d’analyse de robustesse des mastics prévue au plus tard d’ici septembre 2024. L’analyse de robustesse des mastics [7] compare les déformations maximales que peuvent subir ces matériaux aux déplacements différentiels sismiques établis spécifiquement pour chaque CNPE sans prendre en compte a priori les tassements des bâtiments dont les effets sont pourtant susceptibles de se cumuler à ceux des déplacements différentiels sismiques. L’ASN juge nécessaire que ce cumul soit pris en compte sauf à ce qu’il soit démontré qu’une fréquence de remplacement des mastics permette de s’affranchir des effets liés aux tassements des bâtiments.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 0.6,
+   "contradicted": false,
+   "missing": [
+    "La demande s’inscrit dans le réexamen périodique RP4-1300.",
+    "L’analyse concerne les mastics des réacteurs de 1300 MWe."
+   ],
+   "judge_in": 2451,
+   "judge_out": 1170,
    "retrieved": [
     "INSSN-DCN-2024-0297 II.6",
     "INSSN-DCN-2024-0297 II.1",
@@ -316,13 +401,13 @@
     "INSSN-DCN-2024-0297 II.5",
     "INSSN-DCN-2024-0297 II.8"
    ],
-   "answer": "L’ASNR demande de transmettre l’analyse la plus récente de la robustesse des mastics, ainsi que les notes d’essais et de déplacements sismiques associées, afin de justifier les dispositions contre l’inondation sismo-induite [INSSN-DCN-2024-0297, II.1]. Elle demande aussi de connaître facilement et en temps réel la nature et la largeur des mastics situés sous la nappe phréatique [INSSN-DCN-2024-0297, II.6], d’expliciter les dispositions prévues face au risque d’inondation en situations « noyau dur » [INSSN-DCN-2024-0297, II.5] et, à Flamanville, d’identifier les mastics exposés à plus de trois mètres d’eau, de justifier leur robustesse par des essais enveloppes et, si nécessaire, de les remplacer au plus tard au lot B RP4-1300 [INSSN-DCN-2024-0297, II.8]. Le cumul des déplacements sismiques et des tassements des bâtiments doit également être pris en compte, sauf justification qu’une fréquence de remplacement permet d’écarter les effets des tassements [INSSN-DCN-2024-0297, II.8].",
+   "answer": "L’ASNR demande à EDF de transmettre l’analyse la plus récente de robustesse des mastics et les notes techniques associées, afin de démontrer la suffisance des dispositions contre l’inondation sismo-induite [INSSN-DCN-2024-0297, II.1]. Elle demande aussi de connaître facilement et en temps réel la nature et la largeur des mastics situés sous la nappe phréatique [INSSN-DCN-2024-0297, II.6], et d’expliciter les dispositions prévues face au risque d’inondation par la nappe dans les situations noyau dur [INSSN-DCN-2024-0297, II.5]. À Flamanville, EDF doit identifier les mastics exposés à des colonnes d’eau de plus de trois mètres, justifier leur robustesse par des essais enveloppes et, si nécessaire, les remplacer ; l’analyse doit également tenir compte du cumul des déplacements sismiques et des tassements des bâtiments, sauf justification d’une fréquence de remplacement adaptée [INSSN-DCN-2024-0297, II.8].",
    "error": ""
   },
   {
    "id": "L17",
    "type": "lookup",
-   "seconds": 5.005725599985453,
+   "seconds": 2.601337899992359,
    "top_score": 2.7216992378234863,
    "hit": true,
    "rr": 1.0,
@@ -336,10 +421,20 @@
    "uncited": false,
    "rewrote": false,
    "llm_in": 2046,
-   "llm_out": 330,
+   "llm_out": 105,
    "embed_tokens": 33,
    "semantic_requests": 1,
-   "cost_usd": 0.00037026,
+   "cost_usd": 0.00025776000000000005,
+   "context": "[1] Lettre INSSN-DCN-2024-0298 - demande II.2 (Services centraux d'EDF, inspection du 16/10/2024)\nLa note EDF « Stockage et colisage des matériels en base nationale FARN » D327618000419 indice 4 du 5 juillet 2024 liste les matériels de la base nationale FARN. Sur cette liste figurent les « DRUM 2 m3 » 1 FMN 441 à 455 BA. Lors de la visite « terrain » du 21 octobre 2024 dans les locaux de la base nationale FARN, les inspecteurs ont constaté que ces DRUM étaient manquants. Vos représentants ont indiqué qu’ils étaient en maintenance chez le constructeur, après avoir été endommagés par une utilisation en eau (au lieu de carburant) lors d’entrainements. Vos représentants ont indiqué que cette maintenance concerne également les DRUM des SR FARN, qui sont donc également indisponibles. Les inspecteurs ont noté que les DRUM ne sont pas mentionnés dans l’outil SIOPS. Les DRUM ne figurent pas non plus explicitement dans la note EDF « Référentiel opérationnel de la FARN des moyens PT36 » D327619000168 indice 1 du 22 mars 2021, qui remplace la note EDF « Doctrine d’opérabilité de la FARN PT 36 » D4008.10.11.140695, indice 2, du 11 février 2019. Dans cette dernière, on lisait : « Les DRUM carburant permettent de réaliser des norias carburant dans les scénarios d’inondation ». Demande II.2 : Vous prononcer sur l’opérabilité de la mission FARN « acheminement de carburant vers le CNPE accidenté en situation d’inondation », compte tenu du fait que l’ensemble des DRUM (ceux de la base nationale FARN et ceux de l’ensemble des SR FARN) sont actuellement indisponibles (en maintenance). Présenter les mesures compensatoires définies ou justifier l’absence de telles mesures.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 0.8,
+   "contradicted": false,
+   "missing": [
+    "Les DRUM sont indisponibles car ils sont en maintenance."
+   ],
+   "judge_in": 1096,
+   "judge_out": 396,
    "retrieved": [
     "INSSN-DCN-2024-0298 II.2",
     "INSSN-DCN-2024-0298 II.1",
@@ -350,13 +445,13 @@
    "cited": [
     "INSSN-DCN-2024-0298 II.2"
    ],
-   "answer": "L’ASNR vous demande de vous prononcer sur l’opérabilité de la mission FARN d’acheminement de carburant vers le CNPE accidenté en situation d’inondation, compte tenu de l’indisponibilité de tous les DRUM. Elle demande également de présenter les mesures compensatoires définies ou de justifier leur absence. [INSSN-DCN-2024-0298, II.2]",
+   "answer": "L’ASNR vous demande de vous prononcer sur l’opérabilité de la mission FARN d’acheminement de carburant vers un CNPE accidenté en situation d’inondation, compte tenu de l’indisponibilité de tous les DRUM. Elle demande également de présenter les mesures compensatoires définies ou de justifier leur absence. [INSSN-DCN-2024-0298, II.2]",
    "error": ""
   },
   {
    "id": "L18",
    "type": "lookup",
-   "seconds": 4.090344299984281,
+   "seconds": 2.3122182999941288,
    "top_score": 2.8727030754089355,
    "hit": true,
    "rr": 1.0,
@@ -374,6 +469,14 @@
    "embed_tokens": 32,
    "semantic_requests": 1,
    "cost_usd": 0.00031974,
+   "context": "[1] Lettre INSSN-DCN-2024-0301 - demande II.2 (Services centraux d'EDF, inspection du 15/03/2024)\nComme mentionné ci-dessus, l’article 2.7.2 de l’arrêté en référence [2] dispose que « l'exploitant prend toute disposition, y compris vis-à-vis des intervenants extérieurs, pour collecter et analyser de manière systématique les informations susceptibles de lui permettre d'améliorer la protection des intérêts mentionnés à l'article L. 593-1 du code de l'environnement » Dans ce cadre, vos représentants ont indiqué que la recherche des événements en lien avec un phénomène lié au vieillissement à intégrer au titre du retour d’expérience s’appuie sur la codification des événements, et plus précisément ceux qui portent la référence CMV01. Les inspecteurs se sont interrogés sur le périmètre de ce code, et notamment comment il incluait les mécanismes de vieillissement des polymères. Vos représentants ne disposaient pas de l’information le jour de l’inspection. Demande II.2. : Vérifier que l’ensemble des mécanismes de vieillissement des matériaux non métalliques comme les polymères sont inclus dans le code CMV01 ou tout autre code utilisé pour la recherche d’événements liés au vieillissement.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 1.0,
+   "contradicted": false,
+   "missing": [],
+   "judge_in": 859,
+   "judge_out": 265,
    "retrieved": [
     "INSSN-DCN-2024-0301 II.2",
     "INSSN-DCN-2024-0301 II.3",
@@ -386,13 +489,13 @@
    "cited": [
     "INSSN-DCN-2024-0301 II.2"
    ],
-   "answer": "L’ASNR demande de vérifier que tous les mécanismes de vieillissement des matériaux non métalliques, notamment des polymères, sont couverts par le code CMV01 ou par un autre code utilisé pour rechercher les événements liés au vieillissement. [INSSN-DCN-2024-0301, II.2]",
+   "answer": "L’ASNR demande de vérifier que tous les mécanismes de vieillissement des matériaux non métalliques, notamment des polymères, sont couverts par le code CMV01 ou par tout autre code utilisé pour rechercher les événements liés au vieillissement. [INSSN-DCN-2024-0301, II.2]",
    "error": ""
   },
   {
    "id": "L19",
    "type": "lookup",
-   "seconds": 3.6791667999932542,
+   "seconds": 2.501960699999472,
    "top_score": 3.1144509315490723,
    "hit": true,
    "rr": 1.0,
@@ -402,14 +505,24 @@
    "refused": false,
    "refusal_reason": "",
    "cite_recall": 1.0,
-   "cite_precision": 0.5,
+   "cite_precision": 1.0,
    "uncited": false,
    "rewrote": false,
-   "llm_in": 2380,
-   "llm_out": 89,
+   "llm_in": 2151,
+   "llm_out": 76,
    "embed_tokens": 37,
    "semantic_requests": 1,
-   "cost_usd": 0.00028324000000000003,
+   "cost_usd": 0.00025384,
+   "context": "[1] Lettre INSSN-DEP-2025-0361 - demande II.2 (Services centraux d'EDF, inspection du 25/02/2025)\nDans les documents de suivi d’intervention, il apparait que les ZATM des soudures M6 et A7 déposées ont été éliminées. Or, les inspecteurs ont constaté, en consultant les procès-verbaux (PV) de contrôles dimensionnels des traçages de coupes et de chanfreins, que ces zones n’ont pu être complètement éliminées pour des raisons techniques recevables. Toutefois, ces PV ne mentionnent pas explicitement que les ZATM de ces soudures n’ont pas été totalement éliminées. Demande II.2 : Tracer et justifier l’élimination partielle des ZATM des soudures M6 et A7 déposées conformément à la demande n°2 du courrier [5].",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 0.6666666666666666,
+   "contradicted": false,
+   "missing": [
+    "La demande s’inscrit dans le cadre de la demande n°2 d’un courrier antérieur."
+   ],
+   "judge_in": 769,
+   "judge_out": 425,
    "retrieved": [
     "INSSN-DEP-2025-0361 II.2",
     "INSSN-DEP-2025-0361 2",
@@ -421,16 +534,15 @@
     "INSSN-DEP-2026-0995 synthese"
    ],
    "cited": [
-    "INSSN-DEP-2025-0361 II.2",
-    "INSSN-DEP-2025-0361 2"
+    "INSSN-DEP-2025-0361 II.2"
    ],
-   "answer": "L’ASNR demande de tracer et de justifier l’élimination partielle des ZATM des soudures M6 et A7 déposées, conformément à sa demande antérieure sur les soudures dont la ZATM n’a pas été totalement éliminée [INSSN-DEP-2025-0361, II.2][INSSN-DEP-2025-0361, 2].",
+   "answer": "L’ASNR demande de tracer et de justifier l’élimination partielle des ZATM des soudures M6 et A7 déposées, conformément à la demande antérieure citée dans l’extrait. [INSSN-DEP-2025-0361, II.2]",
    "error": ""
   },
   {
    "id": "L22",
    "type": "lookup",
-   "seconds": 2.6569192000024486,
+   "seconds": 2.247146999987308,
    "top_score": 3.154151439666748,
    "hit": true,
    "rr": 1.0,
@@ -444,10 +556,18 @@
    "uncited": false,
    "rewrote": false,
    "llm_in": 1916,
-   "llm_out": 79,
+   "llm_out": 80,
    "embed_tokens": 42,
    "semantic_requests": 1,
-   "cost_usd": 0.00023194000000000003,
+   "cost_usd": 0.00023244000000000002,
+   "context": "[1] Lettre INSSN-DEP-2025-0995 - demande II.4 (Services centraux d'EDF, inspection du 10/09/2025 au 11/09/2025)\nLes inspecteurs ont constaté que des moyens de prévention du risque d’exposition aux rayonnements ionisant prévus lors de la préparation de l’intervention n’avaient pas été mis en œuvre. En effet, il était prévu que les déchets de l’opération d’arasage, constitués principalement de copeaux et de poussières métalliques contaminées, soient entreposés dans des fûts plombés. Or, ceux-ci ont été remplacés par des fûts classiques protégés par des matelas de plomb dont l’efficacité est moindre et dont la mise en œuvre induit une exposition supérieure à celle des fûts plombés. Demande II.4 : Transmettre à l’ASNR votre analyse, détaillant les causes et conséquences associées à l’utilisation de fûts non plombés en remplacement des fûts plombés initialement prévus.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 1.0,
+   "contradicted": false,
+   "missing": [],
+   "judge_in": 807,
+   "judge_out": 301,
    "retrieved": [
     "INSSN-DEP-2025-0995 II.4",
     "INSSN-DEP-2025-0995 II.1",
@@ -461,13 +581,13 @@
    "cited": [
     "INSSN-DEP-2025-0995 II.4"
    ],
-   "answer": "L’ASNR demande de transmettre une analyse détaillant les causes et les conséquences de l’utilisation de fûts non plombés à la place des fûts plombés initialement prévus pour les déchets d’arasage. [INSSN-DEP-2025-0995, II.4]",
+   "answer": "L’ASNR demande de transmettre une analyse détaillant les causes et les conséquences de l’utilisation de fûts non plombés à la place des fûts plombés initialement prévus pour les déchets de l’arasage. [INSSN-DEP-2025-0995, II.4]",
    "error": ""
   },
   {
    "id": "L24",
    "type": "lookup",
-   "seconds": 2.6797066000144696,
+   "seconds": 2.197281499989913,
    "top_score": 2.974790096282959,
    "hit": true,
    "rr": 1.0,
@@ -480,31 +600,41 @@
    "cite_precision": 1.0,
    "uncited": false,
    "rewrote": false,
-   "llm_in": 2244,
-   "llm_out": 81,
+   "llm_in": 2305,
+   "llm_out": 75,
    "embed_tokens": 30,
    "semantic_requests": 1,
-   "cost_usd": 0.0002655,
+   "cost_usd": 0.0002686,
+   "context": "[1] Lettre INSSN-DEP-2024-0319 - demande II.2 (Services centraux d'EDF, inspection du 30/09/2024 au 01/10/2024)\nNettoyage de bore Lors de l’inspection, la présentation du chantier a fait état d’une dérive calendaire de l’intervention. Seul un adaptateur disposait d’un niveau de propreté suffisant pour permettre le vissage puis le soudage d’un mécanisme de commande de grappe (MCG). Les 13 adaptateurs ont bien été nettoyés conformément au DRT. Toutefois, tous les adaptateurs ont dû faire l’objet de 4 passages de la machine de nettoyage de bore (MNB), nombre maximal de passage autorisé par le DRT et 4 adaptateurs ne disposaient toujours pas d’un niveau de propreté suffisant. De ce fait, un nettoyage de bore manuel a été décidé. Un retour d’expérience est à réaliser concernant la qualification actuelle de la machine MNB qui ne permet pas aujourd’hui d’atteindre les objectifs attendus en termes de nettoyage. Demande n° II.2 : Conduire une réflexion sur l’optimisation ou l’adaptation de la machine de nettoyage de bore afin qu’elle puisse atteindre les objectifs fixés de nettoyage des adaptateurs.",
+   "faithfulness": 0.5,
+   "unsupported": [
+    "Cette demande concerne le remplacement des mécanismes de commande de grappe."
+   ],
+   "coverage": 1.0,
+   "contradicted": false,
+   "missing": [],
+   "judge_in": 830,
+   "judge_out": 261,
    "retrieved": [
     "INSSN-DEP-2024-0319 II.2",
     "INSSN-DEP-2024-0319 II.8",
     "INSSN-DEP-2025-0365 synthese",
     "INSSN-DEP-2024-0319 section",
     "INSSN-DEP-2024-0319 II.6",
-    "INSSN-DEP-2025-0365 II.1",
     "INSSN-DEP-2025-0365 III.3",
-    "CODEP-STR-2025-007150 II.3"
+    "CODEP-STR-2025-007150 II.3",
+    "INSSN-DEP-2025-0365 III.2"
    ],
    "cited": [
     "INSSN-DEP-2024-0319 II.2"
    ],
-   "answer": "L’ASNR demande de mener une réflexion sur l’optimisation ou l’adaptation de la machine de nettoyage de bore afin qu’elle atteigne les objectifs de nettoyage des adaptateurs lors du remplacement des mécanismes de commande de grappe. [INSSN-DEP-2024-0319, II.2]",
+   "answer": "L’ASNR demande de mener une réflexion pour optimiser ou adapter la machine de nettoyage de bore afin qu’elle atteigne les objectifs de nettoyage des adaptateurs lors du remplacement des mécanismes de commande de grappe. [INSSN-DEP-2024-0319, II.2]",
    "error": ""
   },
   {
    "id": "C01",
    "type": "comparison",
-   "seconds": 7.399608199993963,
+   "seconds": 5.447449700004654,
    "top_score": 2.4909398555755615,
    "hit": true,
    "rr": 0.25,
@@ -518,10 +648,22 @@
    "uncited": false,
    "rewrote": false,
    "llm_in": 6378,
-   "llm_out": 650,
+   "llm_out": 510,
    "embed_tokens": 62,
    "semantic_requests": 1,
-   "cost_usd": 0.0009640400000000001,
+   "cost_usd": 0.00089404,
+   "context": "[1] Lettre INSSN-DEP-2025-0995 - synthese (Services centraux d'EDF, inspection du 10/09/2025 au 11/09/2025)\nLe remplacement des tuyauteries du réacteur 1 de la centrale de Chooz B ayant été réalisé au début de l’affaire CSC, ces soudures n’ont pas bénéficié de l’arasage lors des préfabrications. Ainsi EDF procède à l’arasage téléopéré des soudures de la tuyauterie RIS BF1 (1RCP054TY) du réacteur 1 de la centrale de Chooz B. Cette opération constitue la 1ère mise en œuvre du dispositif d’arasage développé par Framatome. L’arasage téléopéré des soudures relève des dispositions de l’article 10 de l’arrêté [2] et a fait l’objet d’une demande de mise en œuvre [4] par la Division ingénierie du parc nucléaire et de l'environnement d’EDF (EDF/DIPDE). L’inspection des 10 et 11 septembre 2025 avait pour objectif de contrôler, sur le réacteur 1 de la centrale de Chooz B, le chantier d’arasage des soudures de la tuyauterie RIS BF1 (1RCP054TY). Les inspecteurs se sont rendus dans les locaux du bâtiment réacteur (BR) où se déroule le chantier d’arasage. Les inspecteurs ont assisté aux phases préparatoires et au début de l’arasage de la soudure ZA16. Les inspecteurs ont consulté les dossiers de suivi des interventions (DSI) et se sont également intéressés aux dispositions mises en œuvre par EDF afin d’assurer la surveillance de cette intervention ainsi qu’aux écarts identifiés au cours de celle-ci.\n\n[2] Lettre INSSN-DEP-2025-0363 - synthese (Centrale nucléaire de Golfech, inspection du 17/06/2025 au 18/06/2025)\nDans un deuxième temps, des systèmes d’arasage téléopérés ont été développés afin d’araser les soudures qui n’ont pas pu bénéficier des techniques d’arasage en atelier. Ainsi, EDF procède à l’arasage téléopéré des soudures de montage de la tuyauterie RIS BF1 (2RCP054TY) du réacteur 2 de la centrale de Golfech. Cette opération constitue la 1ère mise en œuvre du dispositif d’arasage développé par ENDEL ALTRAD. L’arasage téléopéré des soudures relève des dispositions de l’article 10 de l’arrêté [2] et a fait l’objet d’une demande de mise en œuvre [4] par la Division ingénierie du parc nucléaire et de l'environnement) d’EDF (EDF/DIPDE). L’inspection des 17 et 18 juin 2025 avait pour objectif de contrôler, sur le réacteur 2 de la centrale de Golfech, le chantier d’arasage des soudures ZM7, ZM9, ZM11 et ZM13 de la tuyauterie RIS BF1 (2RCP054TY). Les inspecteurs se sont rendus dans les locaux du bâtiment réacteur (BR) où se déroule le chantier d’arasage. Les inspecteurs ont consulté les dossiers de suivi des interventions (DSI) et se sont également intéressés aux dispositions mises en œuvre par EDF afin d’assurer la surveillance de cette intervention ainsi qu’aux écarts identifiés au cours de celle-ci. Au vu de cet examen, notamment des documents consultés par sondage et des échanges avec les intervenants, la réalisation des opérations d’arasage interne téléopéré de la tuyauterie RIS BF1 du réacteur 2 de la centrale de Golfech apparait globalement satisfaisante. Néanmoins, les inspecteurs considèrent que les prescriptions de surveillance définies par le document [5] doivent être adaptées.\n\n[3] Lettre INSSN-DEP-2025-0995 - section (Services centraux d'EDF, inspection du 10/09/2025 au 11/09/2025)\nL’article 2.2.3 de l’arrêté [3] dispose « I. - La surveillance de l’exécution des activités importantes pour la protection réalisées par un intervenant extérieur doit être exercée par l’exploitant, qui ne peut la confier à un prestataire. Toutefois, dans des cas particuliers, il peut se faire assister dans cette surveillance, à condition de conserver les compétences nécessaires pour en assurer la maîtrise. Il s’assure que les organismes qui l’assistent disposent de la compétence, de l’indépendance et de l’impartialité nécessaires pour fournir les services considérés ». L’article 2.5.4 de l’arrêté [3] dispose « I. - L’exploitant programme et met en œuvre des actions adaptées de vérification par sondage des dispositions prises en application des articles 2.5.2 et 2.5.3 ainsi que des actions d’évaluation périodique de leur adéquation et de leur efficacité. Les personnes réalisant ces actions de vérification et d’évaluation sont différentes des agents ayant accompli l’activité importante pour la protection ou son contrôle technique. Elles rendent compte directement à une personne ayant autorité sur ces agents. II. - Lorsque les activités importantes pour la protection ou leur contrôle technique sont réalisés par des intervenants extérieurs, ces actions de vérification et d’évaluation constituent une action de surveillance des intervenants extérieurs concernés et les dispositions de l’article 2.2.3 s’appliquent ». L’article 2.5.6 de l’arrêté [3] dispose « Les activités importantes pour la protection, leurs contrôles techniques, les actions de vérification et d’évaluation font l’objet d’une documentation et d’une traçabilité permettant de démontrer a priori et de vérifier a posteriori le respect des exigences définies. Les documents et enregistrements correspondants sont tenus à jour, aisément accessibles et lisibles, protégés, conservés dans de bonnes conditions, et archivés pendant une durée appropriée et justifiée ». En application des dispositions de l’article 2.5.4. de l’arrêté INB [3], EDF/DIPDE a défini les prescriptions de surveillance pour les opérations d’arasage interne des soudures remplacées dans le cadre du projet CSC dans le document [5] qui a ensuite été transposé en programmes de surveillance [6] et [7] qui constituent la déclinaison opérationnelle des dispositions de surveillance. Lors de l’inspection, les inspecteurs ont constaté que la transposition de la note [5] dans le programme de surveillance de l’équipe commune [6] était satisfaisante. En revanche, ils ont constaté que certaines AIP, tel que la réalisation de l’acquisition laser sur 360°, le contrôle de la position du robot ou le serrage au couple du disque d’ébarbage, ne faisaient pas l’objet d’actions de surveillance. Vos représentants ont précisé que le programme de surveillance serait complété.\n\n[4] Lettre INSSN-DEP-2025-0363 - demande II.3 (Centrale nucléaire de Golfech, inspection du 17/06/2025 au 18/06/2025)\nDe plus, vos représentants ont indiqué que les prescriptions de surveillance [5] ont été rédigées sur la base de la documentation technique du robot employé pour réaliser l’arasage téléopéré de soudures des réacteurs 1 et 3 de la centrale de Cattenom qui est différent de ceux employés pour l’arasage des soudures du réacteur 2 de la centrale de Golfech. De même, les inspecteurs ont également consulté le programme de surveillance de EDF DQI [7]. Celui-ci est basé sur des guides de surveillance BM539A et B pour les phases d’arasage et de polissage. La lecture de ces guides montre qu’ils ont été rédigés sur la base de la documentation technique du robot employé pour réaliser l’arasage téléopéré de soudures des réacteurs 1 et 3 de la centrale de Cattenom différent de ceux employés pour l’arasage des soudures du réacteur 2 de la centrale de Golfech. Demande II.3 : Adapter les prescriptions de surveillance et le programme de surveillance aux spécificités des robots utilisés par ENDEL ALTRAD avant la prochaine intervention.\n\n[5] Lettre INSSN-DEP-2025-0363 - section (Centrale nucléaire de Golfech, inspection du 17/06/2025 au 18/06/2025)\nL’article 2.2.3 de l’arrêté [3] dispose « I. - La surveillance de l’exécution des activités importantes pour la protection réalisées par un intervenant extérieur doit être exercée par l’exploitant, qui ne peut la confier à un prestataire. Toutefois, dans des cas particuliers, il peut se faire assister dans cette surveillance, à condition de conserver les compétences nécessaires pour en assurer la maîtrise. Il s’assure que les organismes qui l’assistent disposent de la compétence, de l’indépendance et de l’impartialité nécessaires pour fournir les services considérés ». L’article 2.5.3 de l’arrêté [3] dispose « Chaque activité importante pour la protection fait l’objet d’un contrôle technique, assurant que : - l’activité est exercée conformément aux exigences définies pour cette activité et, le cas échéant, pour les éléments importants pour la protection concernés ; - les actions correctives et préventives appropriées ont été définies et mises en œuvre. Les personnes réalisant le contrôle technique d’une activité importante pour la protection sont différentes des personnes l’ayant accomplie ». L’article 2.5.4 de l’arrêté [3] dispose « I. - L’exploitant programme et met en œuvre des actions adaptées de vérification par sondage des dispositions prises en application des articles 2.5.2 et 2.5.3 ainsi que des actions d’évaluation périodique de leur adéquation et de leur efficacité. Les personnes réalisant ces actions de vérification et d’évaluation sont différentes des agents ayant accompli l’activité importante pour la protection ou son contrôle technique. Elles rendent compte directement à une personne ayant autorité sur ces agents. II. - Lorsque les activités importantes pour la protection ou leur contrôle technique sont réalisés par des intervenants extérieurs, ces actions de vérification et d’évaluation constituent une action de surveillance des intervenants extérieurs concernés et les dispositions de l’article 2.2.3 s’appliquent ». L’article 2.5.6 de l’arrêté [3] dispose « L Les activités importantes pour la protection, leurs contrôles techniques, les actions de vérification et d’évaluation font l’objet d’une documentation et d’une traçabilité permettant de démontrer a priori et de vérifier a posteriori le respect des exigences définies. Les documents et enregistrements correspondants sont tenus à jour, aisément accessibles et lisibles, protégés, conservés dans de bonnes conditions, et archivés pendant une durée appropriée et justifiée ». En application des dispositions des articles 2.5.3 et 2.5.4. de l’arrêté INB [3], EDF/DIPDE a défini les prescriptions de surveillance pour les opérations d’arasage interne des soudures replacées dans le cadre du projet CSC dans le document [5]. Ces prescriptions ont ensuite été transposées en programmes de surveillance [6] et [7] qui constituent la déclinaison opérationnelle des dispositions de surveillance. Lors de l’inspection, vos représentants ont indiqué que la vérification de l’exhaustivité de la transposition de la note [5] n’avait pas été réalisée.\n\n[6] Lettre INSSN-DEP-2025-0363 - demande II.2 (Centrale nucléaire de Golfech, inspection du 17/06/2025 au 18/06/2025)\nLors de l’instruction de la demande [4], les échanges ont, en particulier, porté sur l’AIP « Interprétation et comparaison des profils laser avant et après arasage ». Les inspecteurs considèrent que la vérification de la position du robot de profilométrie pendant l’acquisition des données fait partie intégrante de cette AIP et nécessite une surveillance. Vos représentants ont indiqué par téléphone que la surveillance du positionnement du robot de profilométrie était bien prévue par le document [5], au § 4.2 qui prévoit de s’assurer du repérage de la localisation des robots dans la tuyauterie. Or, la lecture du programme de surveillance [6] ne prévoit pas d’action de surveillance correspondant. Ce point a été confirmé par la personne ayant rédigé le programme [6] qui est également chargée de le mettre en œuvre. Demande II.2 : Compléter le document [5] définissant les dispositions de surveillance à mettre en œuvre lors des activités d’arasage en ajoutant la surveillance du positionnement du robot de profilométrie avant sa prochaine mise en œuvre.\n\n[7] Lettre INSSN-DEP-2025-0995 - demande II.2 (Services centraux d'EDF, inspection du 10/09/2025 au 11/09/2025)\nDe plus, les inspecteurs ont constaté que la réalisation des actions de surveillance (FAS) traduisant la mise en œuvre du programme de surveillance n’était pas cohérente avec l’avancement du chantier. Par exemple, les actions de surveillance relatives à la formation des intervenants ou à la capacité de l’organisation à permettre d’échanger physiquement entre les équipes, doivent être réalisées au plus tard au démarrage du chantier, puisqu’elles permettent de s’assurer de la bonne organisation du chantier et de la compétence des intervenants. Or, elles n’avaient pas été mises en œuvre lors de l’inspection alors que le chantier avait débuté depuis plusieurs jours. Demande II.2 : Programmer la réalisation des actions de surveillance en accord avec le déroulement des activités.",
+   "faithfulness": 0.8888888888888888,
+   "unsupported": [
+    "À Chooz B, l’ASNR constate que le programme de surveillance doit être complété."
+   ],
+   "coverage": 0.8333333333333334,
+   "contradicted": false,
+   "missing": [
+    "À Golfech, transmettre le bilan de cette vérification."
+   ],
+   "judge_in": 4265,
+   "judge_out": 1008,
    "retrieved": [
     "INSSN-DEP-2025-0995 synthese",
     "INSSN-DEP-2025-0363 synthese",
@@ -534,18 +676,18 @@
    ],
    "cited": [
     "INSSN-DEP-2025-0363 II.3",
-    "INSSN-DEP-2025-0363 II.2",
     "INSSN-DEP-2025-0363 synthese",
+    "INSSN-DEP-2025-0363 II.2",
     "INSSN-DEP-2025-0995 synthese",
     "INSSN-DEP-2025-0995 II.2"
    ],
-   "answer": "À Golfech, l’ASNR demande d’adapter, avant la prochaine intervention, les prescriptions et le programme de surveillance aux spécificités des robots d’ENDEL ALTRAD [INSSN-DEP-2025-0363, II.3]. Elle demande aussi d’ajouter la surveillance du positionnement du robot de profilométrie [INSSN-DEP-2025-0363, II.2] et relève que la vérification de la transposition des prescriptions dans les programmes n’a pas été réalisée [INSSN-DEP-2025-0363, section].\nÀ Chooz B1, les inspecteurs ont constaté des lacunes dans la couverture de surveillance de certaines AIP, notamment l’acquisition laser à 360°, la position du robot et le serrage au couple du disque d’ébarbage ; EDF a indiqué que le programme serait complété [INSSN-DEP-2025-0995, section]. La demande formelle porte sur la programmation des actions de surveillance en cohérence avec l’avancement des activités, car certaines actions n’avaient pas été réalisées alors que le chantier avait commencé depuis plusieurs jours [INSSN-DEP-2025-0995, II.2].",
+   "answer": "À Golfech, l’ASNR demande d’adapter, avant la prochaine intervention, les prescriptions et le programme de surveillance aux spécificités des robots utilisés par ENDEL ALTRAD [INSSN-DEP-2025-0363, II.3]. Elle relève aussi l’absence de vérification de l’exhaustivité de la transposition des prescriptions dans les programmes de surveillance [INSSN-DEP-2025-0363, section] et demande d’ajouter la surveillance du positionnement du robot de profilométrie avant sa prochaine mise en œuvre [INSSN-DEP-2025-0363, II.2]. À Chooz B1, l’ASNR constate que certaines activités importantes pour la protection ne sont pas couvertes par des actions de surveillance, et que le programme doit être complété [INSSN-DEP-2025-0995, section]. Elle demande également de programmer les actions de surveillance en cohérence avec le déroulement du chantier, certaines n’ayant pas été réalisées alors que celui-ci avait déjà débuté [INSSN-DEP-2025-0995, II.2]. En bref, Golfech porte surtout sur l’adaptation et la complétude des dispositifs de surveillance; Chooz B1 sur la couverture de certaines activités et le calendrier de mise en œuvre des surveillances [INSSN-DEP-2025-0995, section][INSSN-DEP-2025-0363, II.3][INSSN-DEP-2025-0363, section][INSSN-DEP-2025-0363, II.2][INSSN-DEP-2025-0995, II.2].",
    "error": ""
   },
   {
    "id": "C04",
    "type": "comparison",
-   "seconds": 5.0919902000023285,
+   "seconds": 8.267691799992463,
    "top_score": 2.044219970703125,
    "hit": true,
    "rr": 0.3333333333333333,
@@ -555,14 +697,29 @@
    "refused": false,
    "refusal_reason": "",
    "cite_recall": 1.0,
-   "cite_precision": 0.6666666666666666,
+   "cite_precision": 0.5,
    "uncited": false,
    "rewrote": false,
-   "llm_in": 4239,
-   "llm_out": 375,
+   "llm_in": 4133,
+   "llm_out": 830,
    "embed_tokens": 31,
    "semantic_requests": 1,
-   "cost_usd": 0.0006120200000000001,
+   "cost_usd": 0.0008289199999999999,
+   "context": "[1] Lettre INSSN-DCN-2026-0324 - demande II.5 (Services centraux d'EDF, inspection du 07/07/2026)\nMétrologie Les inspecteurs ont relevé l’absence d’étalonnage d’un banc de contrôle de pinces ressorts (identifié DY300). En revanche, les trois capteurs de ce banc ont fait l’objet d’un étalonnage à partir de poids que votre fournisseur juge étalon. Toutefois, votre fournisseur n’a pas été en mesure de justifier que ces poids dits étalon étaient bien eux- mêmes étalonnés. Demande II.5 : Mettre en place et transmettre les actions correctives liées à l’absence d’étalonnage satisfaisant du banc de contrôle de pinces ressorts et de ses capteurs.\n\n[2] Lettre INSSN-DCN-2026-0324 - demande II.3 (Services centraux d'EDF, inspection du 07/07/2026)\nTraitement des écarts et des non-conformités L’article 2.6.1 de l'arrêté [2] dispose que « l'exploitant prend toute disposition pour détecter les écarts relatifs à son installation ou aux opérations de transport interne associées. Il prend toute disposition pour que les intervenants extérieurs puissent détecter les écarts les concernant et les porter à sa connaissance dans les plus brefs délais. » L’article 2.6.3 de l'arrêté [2] dispose, en outre, que l’exploitant d’une installation nucléaire de base « s'assure, dans des délais adaptés aux enjeux, du traitement des écarts, qui consiste notamment à déterminer ses causes techniques, organisationnelles et humaines (et ajoute que) le traitement d'un écart constitue une activité importante pour la protection (AIP) ». L’opératrice interrogée dans le laboratoire de métrologie interne de votre fournisseur a indiqué ne pas effectuer systématiquement de déclaration dans le système de traitement des écarts et des non-conformités interne lorsque des non-conformités liées à la métrologie surviennent, en particulier lorsqu’un appareil de mesure est déclaré non- conforme après un étalonnage. Dans ces conditions, aucune analyse ne permet de confirmer la validité de certains contrôles réalisés avec des appareils non-conformes. Demande II.3 : Vous assurer que votre fournisseur traite tous les écarts relatifs à la métrologie, conformément aux requis réglementaires et contractuels.\n\n[3] Lettre INSSN-DCN-2026-0324 - synthese (Services centraux d'EDF, inspection du 07/07/2026)\nLes inspecteurs ont apprécié la démarche mise en œuvre par votre fournisseur afin d’améliorer ses dispositions organisationnelles telles que la fiabilisation de ses ressources humaines, la mise en place d’un ERP unique, l’élaboration d’indicateurs clés permettant un pilotage plus efficace de ses activités de fabrication, l’amélioration de ses outils de traçabilité et de traitement des écarts et des non-conformités, permettant en outre d’améliorer la prise en compte des signaux faibles. Ils ont également relevé la certification à la norme ISO 19443 de votre fournisseur, norme visant à renforcer la sûreté et à maîtriser la qualité tout au long de la chaîne d’approvisionnement de la filière du nucléaire. Les inspecteurs ont également noté votre investissement auprès de votre fournisseur, en particulier au travers du programme « supplier development » ou de temps d’échanges périodiques à différents niveaux que vous avez mis en œuvre. Toutefois, ils estiment que votre fournisseur doit être attentif au traitement de l’ensemble des écarts et des non- conformités, en particulier pour ce qui concerne la métrologie interne. En outre, il conviendra qu’il améliore sa vigilance au sujet de la traçabilité et de l’intégrité des données relatives aux activités présentant un enjeu pour la sûreté nucléaire. Par ailleurs, les inspecteurs attirent votre attention sur l’absence de surveillance des sous-traitants réalisant des AIP de votre fournisseur, qu’elles soient relatives à des matériels qualifiés aux conditions accidentelles ou non. Ils vous invitent également à vous questionner avec votre fournisseur sur la fréquence de ses contrôles techniques associés aux AIP de fabrication. Cette inspection fait l’objet des demandes et observation suivantes.\n\n[4] Lettre INSSN-DCN-2026-0329 - observation III.3 (Services centraux d'EDF, inspection du 01/07/2026 au 02/07/2026)\nEtalonnage du matériel de mesure Observation III.3 : La procédure de gestion des matériels d’étalonnage prévoit que les outils non étalonnés sont retirés de l’atelier dans les 2 mois maximum après dépassement de la date de validité, ce qui peut laisser supposer que des matériels non étalonnés peuvent être utilisés dans l’atelier. Les inspecteurs ont précisé que le fournisseur doit s’assurer qu’aucun outil dont la date d’étalonnage a été dépassée n’est encore présent dans l’atelier. Traçabilité des activités AIP pour les EPR2 Observation III.4 : Les inspecteurs ont interrogé l’exploitant EDF concernant les requis contractuels transmis à ses fournisseurs, dans le cadre des projets EPR2, afin qu’ils archivent la documentation opérationnelle (donnée brute) de l’atelier. Ce sujet fera l’objet d’échanges ultérieurs avec les représentants du projet EPR2.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 0.25,
+   "contradicted": false,
+   "missing": [
+    "Le constat sur le traitement des écarts de métrologie concerne COMECA FRANCE.",
+    "L’ASNR demande de s’assurer que le fournisseur traite tous les écarts relatifs à la métrologie.",
+    "Ce traitement doit respecter les exigences réglementaires et contractuelles.",
+    "Le constat sur les outils non étalonnés concerne ADF.",
+    "Ce délai peut laisser supposer que des matériels non étalonnés peuvent être utilisés.",
+    "Pour COMECA FRANCE, il s’agit d’une demande ; pour ADF, d’une observation."
+   ],
+   "judge_in": 2184,
+   "judge_out": 1232,
    "retrieved": [
     "INSSN-DCN-2026-0324 II.5",
     "INSSN-DCN-2026-0330 II.1",
@@ -574,17 +731,18 @@
     "INSSN-DCN-2025-0337 II.5"
    ],
    "cited": [
-    "INSSN-DCN-2026-0329 III.3",
+    "INSSN-DCN-2026-0324 II.5",
+    "INSSN-DCN-2026-0324 synthese",
     "INSSN-DCN-2026-0324 II.3",
-    "INSSN-DCN-2026-0324 synthese"
+    "INSSN-DCN-2026-0329 III.3"
    ],
-   "answer": "Chez ADF, la procédure prévoit que les outils non étalonnés soient retirés de l’atelier dans un délai maximal de deux mois après l’échéance, ce qui peut laisser supposer qu’ils restent utilisables entre-temps. L’ASNR demande de s’assurer qu’aucun outil dont l’étalonnage est dépassé ne demeure dans l’atelier. [INSSN-DCN-2026-0329, III.3]\n\nChez COMECA FRANCE, l’ASNR relève que les non-conformités de métrologie, notamment celles constatées après étalonnage, ne sont pas toujours déclarées. Faute d’analyse, la validité de certains contrôles réalisés avec des appareils non conformes ne peut être confirmée. L’ASNR demande que tous les écarts liés à la métrologie soient traités. [INSSN-DCN-2026-0324, II.3][INSSN-DCN-2026-0324, synthèse]",
+   "answer": "Les extraits ne nomment pas ADF ni COMECA FRANCE : je ne peux donc pas attribuer avec certitude ces constats à l’une ou l’autre entreprise. Le fournisseur décrit dans [INSSN-DCN-2026-0324, II.5]-[INSSN-DCN-2026-0324, synthèse] présente un banc de contrôle non étalonné et des poids de référence dont l’étalonnage n’est pas justifié ; les écarts de métrologie ne sont pas toujours déclarés ni traités [INSSN-DCN-2026-0324, II.5][INSSN-DCN-2026-0324, II.3]. Pour le fournisseur décrit dans [INSSN-DCN-2026-0329, III.3], la procédure autorise le retrait des outils non étalonnés jusqu’à deux mois après l’expiration de leur validité ; l’ASNR indique qu’aucun outil ainsi périmé ne doit rester dans l’atelier [INSSN-DCN-2026-0329, III.3].",
    "error": ""
   },
   {
    "id": "C05",
    "type": "comparison",
-   "seconds": 3.44292780001706,
+   "seconds": 4.000872600008734,
    "top_score": 2.4329841136932373,
    "hit": true,
    "rr": 0.5,
@@ -594,14 +752,27 @@
    "refused": false,
    "refusal_reason": "",
    "cite_recall": 0.2,
-   "cite_precision": 0.5,
+   "cite_precision": 0.3333333333333333,
    "uncited": false,
    "rewrote": false,
-   "llm_in": 5948,
-   "llm_out": 161,
+   "llm_in": 5628,
+   "llm_out": 238,
    "embed_tokens": 55,
    "semantic_requests": 1,
-   "cost_usd": 0.0006764000000000001,
+   "cost_usd": 0.0006829000000000001,
+   "context": "[1] Lettre INSSN-LIL-2024-0351 - synthese (Services centraux d'EDF, inspection du 28/05/2024)\nLes inspecteurs ont relevé que la surveillance, exercée par JEUMONT ELECTRIC sur ses sous- traitants est active et a vocation à s’intensifier grâce à la réalisation d’audits plus nombreux. Cette surveillance est valorisée comme donnée d’entrée lors de l’évaluation que JEUMONT ELECTRIC fait de ses sous-traitants. Les inspecteurs ont cependant relevé des pistes d’amélioration qui font l’objet de l’Observation III.1 et de l’Observation III.2. Les inspecteurs ont constaté que l’ensemble du personnel de JEUMONT ELECTRIC n’était pas sensibilisé à la culture sûreté et à la prévention contre le risque de contrefaçon, falsification ou suspicion de fraude (CFS), ce qui n’est pas satisfaisant. Ils ont cependant noté que le plan d’action en cours de définition suite au rachat de JEUMONT ELECTRIC par FRAMATOME et NAVAL GROUP, prévoit le déploiement de formations adaptées. Ce point fait l’objet de la Demande II.5. Enfin, les inspecteurs ont positivement noté l’implication renforcée d’EDF dans la surveillance de JEUMONT ELECTRIC suite aux problèmes rencontrés par l’entreprise. Les inspecteurs rappellent l’importance de maintenir une surveillance de JEUMONT ELECTRIC proportionnée aux enjeux et tenant compte du contexte particulier auquel est confronté l’entreprise. Ce point fait l’objet de la Demande II.6. Cette inspection fait l’objet de six demandes, d’un constat d’écart et de deux observations.\n\n[2] Lettre INSSN-LIL-2024-0351 - demande II.6 (Services centraux d'EDF, inspection du 28/05/2024)\nSurveillance par EDF de son fournisseur JEUMONT ELECTRIC L’article 2.2.2 de l’arrêté en référence [3] dispose que « [EDF] exerce sur les intervenants extérieurs une surveillance lui permettant de s'assurer qu'ils appliquent sa politique [de protection des intérêts], que les opérations qu'ils réalisent, ou que les biens ou services qu'ils fournissent, respectent les exigences définies et qu'ils respectent les dispositions [nécessaires à l’application de l’arrêté en référence [3]] ». De plus, l’article 2.2.3 de l’arrêté précité dispose que « la surveillance de l'exécution des activités importantes pour la protection réalisées par un intervenant extérieur doit être exercée par l'exploitant » Les représentants d’EDF ont fait part aux inspecteurs des difficultés rencontrées avec JEUMONT ELECTRIC. En effet, EDF a rencontré des problèmes récurrents de qualité de fabrication des produits fournis par JEUMONT ELECTRIC (remontés par le projet Hinckley Point C et par le parc français en exploitation). En août 2023, EDF, lors d’une inspection de JEUMONT ELECTRIC, a mis en évidence des incohérences sur un procès-verbal d’étalonnage. Cette situation a poussé EDF à intensifier ses actions de contrôle et de surveillance chez son fournisseur. De multiples actions de surveillance ont été réalisées par EDF sur la seconde moitié de l’année 2023 et sur le premier semestre 2024. EDF a notamment mobilisé une équipe d’inspecteurs résidents (4 personnes) présente sur le site de FRAMATOME JEUMONT (au titre de la surveillance de fabrication des gros composants primaires) pour surveiller également le site de JEUMONT ELECTRIC. EDF a par ailleurs réalisé des contrôles contradictoires en ressuage et réalisé une première inspection inopinée de son fournisseur. Cette surveillance renforcée a été menée dans un contexte de rachat de JEUMONT ELECTRIC par FRAMATOME et NAVAL GROUP. D’après les représentants d’EDF, une évolution favorable dans les activités de JEUMONT ELECTRIC est observée et justifie un allègement de la surveillance de son fournisseur et une diminution de la fréquence des contrôles. Les inspecteurs, considérant les constats dressés, émettent des réserves quant à l’espacement de la surveillance de votre fournisseur. Demande II.6 : Présenter et justifier la pertinence du programme de surveillance, de contrôle et d’accompagnement de votre fournisseur pour le second semestre de 2024 et l’année 2025.\n\n[3] Lettre INSSN-DCN-2026-0330 - synthese (Services centraux d'EDF, inspection du 18/03/2026 au 19/03/2026)\nSYNTHESE DE L’INSPECTION Cette inspection concernait les dispositions mises en œuvre par le fournisseur d’EIP1 JEUMONT ELECTRIC afin de respecter les exigences définies dans l’arrêté en référence [3] pour la fabrication des moteurs ainsi que des armoires d’excitations classés EIP, à destination des réacteurs EPR2. Ces fabrications n’ayant pas encore commencé, l’inspection en objet a concerné les processus du fournisseur. Les inspecteurs ont également été amenés à examiner la documentation opérationnelle pour des fabrications en cours pour EDF. Cette inspection fait suite à l’inspection en référence [5] de l’ASN de mai 2024. Depuis le rachat de l’entreprise, notamment par FRAMATOME, JEUMONT ELECTRIC a déployé un plan de transformation qui a été apprécié et qui comporte, entre autres, une restructuration des flux et des espaces de fabrication ainsi que d’importants investissements dans l’usine dans les moyens de fabrication. De plus, un programme d’excellence opérationnelle piloté par FRAMATOME est en cours de lancement via des méthodes reconnues de gestion de la qualité (méthode HOSHIN, panneaux Quick Response Quality Control (QR/QC), etc…) pour l’ensemble des activités. Si ces nouvelles pratiques sont encore trop récentes pour apprécier pleinement leur bénéfice, elles permettent déjà de sensibiliser le personnel à une attitude interrogative en cas d’aléa technique survenant pendant les fabrications. Ces méthodes viennent s’ajouter à celles déjà constatées lors de l’inspection de 2024 [5] et notamment aux remontées fréquentes de rapports d’incidents pour permettre une levée de doutes systématique. En particulier, ce plan de transformation a contribué à la création d’une filière indépendante de sûreté (FIS), composée de trois personnes et dont le rôle est de réaliser des inspections et contrôles internes croisés, directement au sein des ateliers de production. Ces vérifications indépendantes, notamment sous l’angle de la prévention des fraudes, participent pleinement à l’amélioration continue des procédés et à la maitrise des fabrications. Enfin, cette filière indépendante rapporte directement à la direction de FRAMATOME, si besoin, afin de veiller à la bonne intégration de leurs recommandations. Enfin, de nouveau sous l’impulsion de FRAMATOME, le fournisseur va poursuivre son engagement vers une certification à la norme ISO 19443 prévue début 2027, ce qui va contribuer à l’amélioration des procédures internes. Néanmoins, les constats remontés par les inspecteurs à l’occasion de cette inspection sont représentatifs d’un besoin de renforcement du déploiement de la culture de sûreté, en particulier d’une attitude interrogative, et de rigueur auprès de l’ensemble du personnel tout en assurant sa bonne compréhension. Ces actions doivent en particulier être plus largement déployées en amont des premiers contrats EPR2. Cette inspection fait l’objet d’une demande à traiter en priorité, de cinq demandes complémentaires et de deux observations.\n\n[4] Lettre INSSN-LIL-2024-0351 - synthese (Services centraux d'EDF, inspection du 28/05/2024)\nSYNTHESE DE L’INSPECTION Cette inspection concernait les dispositions mises en œuvre par le fournisseur JEUMONT ELECTRIC dans son usine de JEUMONT afin de respecter les exigences associées à la fabrication des composants destinés à des éléments importants pour la protection des intérêts (EIP) des installations nucléaires de base (INB). Les inspecteurs ont constaté la bonne tenue par JEUMONT ELECTRIC de sa liste des activités importantes pour la protection des intérêts (AIP). Cependant, la pertinence des AIP identifiées et des contrôles techniques (CT) associés est perfectible. Ce point fait l’objet de la Demande II.1. Les inspecteurs ont également constaté que la gestion et le suivi des non-conformités repose principalement sur un progiciel. Celui-ci permet un suivi régulier et satisfaisant des non-conformités et est valorisé dans l’évaluation des sous-traitants de JEUMONT ELECTRIC et dans la revue de direction. Cependant, d’une part il n’a pas été possible pour les inspecteurs de vérifier que ces non- conformités font l’objet d’une analyse adaptée et, d’autre part, le progiciel ne permet pas d’identifier de non-conformité de type « CFS ». De plus, les inspecteurs ont relevé que JEUMONT ELECTRIC avait pu manquer de réactivité quand il s’agissait de traiter les réclamations d’EDF liées à de potentielles irrégularités. Ces points font l’objet des Demande II.3 et Demande II.4 et du Constat d'écart III.1.\n\n[5] Lettre INSSN-DCN-2026-0330 - demande II.3 (Services centraux d'EDF, inspection du 18/03/2026 au 19/03/2026)\nDemande II.3 : Veiller à l’archivage approprié de la documentation opérationnelle afin de démontrer a priori et de vérifier a posteriori le respect des exigences définies des activités classées comme AIP. Contrôle qualité, amélioration continue et audits internes Le fournisseur a fortement renforcé son processus de contrôle à la réception des composants. Un contrôleur qualité documentaire est notamment chargé d’examiner les documents lors de lors réception avec une perception pour la prévention des fraudes. Il a notamment été précisé le projet de mettre en place courant 2026 des contrôles contradictoires lors de cette réception des équipements EIP. Néanmoins, sur un certificat d’un sous-traitant, pour un dossier associé aux pompes EAS (MGS-16903), la valeur des essais réalisés par le sous-traitant était hors critères alors que le certificat était validé conforme sans justification.\n\n[6] Lettre INSSN-DCN-2026-0330 - observation III.1 (Services centraux d'EDF, inspection du 18/03/2026 au 19/03/2026)\nContrôle et surveillance des sous-traitants Observation III.1 : Des certificats de conformité de composants électroniques n’ont pas pu être retrouvés du fait de la perte de la référence du numéro de dossier stocké sur l’ancien ERP. Les inspecteurs ont attiré l’attention du fournisseur lors du passage sous le nouvel ERP SAP sur les exigences en matière de traçabilité de l’opération. Détection, traçabilité et analyse des écarts et non-conformités Observation III.2 : Le processus de détection et de traçabilité des écarts et non conformités survenant en interne chez le fournisseur a été analysé. Ce processus avait déjà été vu lors de l’inspection de l’ASN de 2024 [5], et noté positivement à cette occasion, il n’a pas fait l’objet de remarques complémentaire. Les inspecteurs ont néanmoins souligné le nombre élevé de rapports d’incidents ouvert annuellement, permettant pleinement de faire remonter tous les signaux faibles de l’usine, et leur lien important avec le processus de QR/QC.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 0.42857142857142855,
+   "contradicted": false,
+   "missing": [
+    "En 2024, EDF devait mettre à jour la liste des AIP.",
+    "La liste devait distinguer les AIP des contrôles techniques.",
+    "EDF devait transmettre la fiche d’anomalie du rapport d’incident RI-23-0990.",
+    "EDF devait transmettre des mesures correctives et préventives visant à renforcer la robustesse du processus de métrologie."
+   ],
+   "judge_in": 3644,
+   "judge_out": 910,
    "retrieved": [
     "INSSN-LIL-2024-0351 synthese",
     "INSSN-LIL-2024-0351 II.6",
@@ -614,15 +785,16 @@
    ],
    "cited": [
     "INSSN-LIL-2024-0351 II.6",
-    "INSSN-DCN-2026-0330 II.3"
+    "INSSN-DCN-2026-0330 II.3",
+    "INSSN-DCN-2026-0330 synthese"
    ],
-   "answer": "En 2024, EDF devait présenter et justifier la pertinence de son programme de surveillance, de contrôle et d’accompagnement de JEUMONT ELECTRIC pour le second semestre 2024 et l’année 2025, les inspecteurs ayant des réserves sur l’allègement envisagé de la surveillance [INSSN-LIL-2024-0351, II.6]. En 2026, les extraits fournis ne précisent pas de demande adressée à EDF concernant sa surveillance du fournisseur : ils décrivent surtout des demandes visant JEUMONT ELECTRIC, notamment sur l’archivage de la documentation opérationnelle [INSSN-DCN-2026-0330, II.3].",
+   "answer": "En 2024, EDF devait présenter et justifier la pertinence de son programme de surveillance, de contrôle et d’accompagnement de JEUMONT ELECTRIC pour le second semestre 2024 et l’année 2025, dans un contexte où EDF envisageait d’alléger sa surveillance malgré les réserves des inspecteurs [INSSN-LIL-2024-0351, II.6]. En 2026, les demandes citées portent sur des actions internes du fournisseur : archiver correctement la documentation opérationnelle pour démontrer et vérifier le respect des exigences applicables aux AIP [INSSN-DCN-2026-0330, II.3], et renforcer le déploiement de la culture de sûreté, de l’attitude interrogative et de la rigueur auprès du personnel, notamment avant les premiers contrats EPR2 [INSSN-DCN-2026-0330, synthèse]. Ainsi, la demande de 2024 vise le programme de surveillance d’EDF, tandis que les extraits de 2026 mettent l’accent sur les pratiques et la maîtrise des fabrications chez JEUMONT ELECTRIC [INSSN-DCN-2026-0330, synthèse][INSSN-DCN-2026-0330, II.3].",
    "error": ""
   },
   {
    "id": "C08",
    "type": "comparison",
-   "seconds": 3.0673067000170704,
+   "seconds": 4.368020900001284,
    "top_score": 2.5192973613739014,
    "hit": true,
    "rr": 0.125,
@@ -636,10 +808,20 @@
    "uncited": false,
    "rewrote": false,
    "llm_in": 3326,
-   "llm_out": 133,
+   "llm_out": 139,
    "embed_tokens": 54,
    "semantic_requests": 1,
-   "cost_usd": 0.00040018,
+   "cost_usd": 0.00040318,
+   "context": "",
+   "faithfulness": null,
+   "unsupported": [],
+   "coverage": 0.0,
+   "contradicted": false,
+   "missing": [
+    "réponse refusée"
+   ],
+   "judge_in": 0,
+   "judge_out": 0,
    "retrieved": [
     "INSSN-DEP-2025-0358 II.6",
     "INSSN-DEP-2025-0358 III.1",
@@ -657,7 +839,7 @@
   {
    "id": "C15",
    "type": "comparison",
-   "seconds": 9.934532200000831,
+   "seconds": 4.3490888999949675,
    "top_score": 2.2651872634887695,
    "hit": true,
    "rr": 0.5,
@@ -671,10 +853,23 @@
    "uncited": false,
    "rewrote": false,
    "llm_in": 6015,
-   "llm_out": 465,
+   "llm_out": 395,
    "embed_tokens": 21,
    "semantic_requests": 1,
-   "cost_usd": 0.00083442,
+   "cost_usd": 0.0007994199999999999,
+   "context": "[1] Lettre INSSN-DCN-2026-0331 - synthese (Services centraux d'EDF, inspection du 17/02/2026)\nAu vu de cet examen par sondage, les inspecteurs ont pu constater qu’ARABELLE SOLUTIONS respecte les exigences réglementaires et contractuelles en lien avec sa fourniture d’équipements importants pour la protection des intérêts. Ils ont noté un investissement important de la hiérarchie et du personnel sur les formations dispensées dans le domaine de la sûreté nucléaire et de la prévention des fraudes et des contrefaçons. Les analyses contradictoires réalisées en routine en sont une bonne démonstration. La gestion des écarts semble également robuste comme le montrent les outils et les méthodes d’analyses utilisés. Des exemples abordés au cours de l’inspection ont pu démontrer d’une part le sérieux avec lequel l’analyse de ces écarts a été menée, d’autre part la complétude des actions curatives et correctives qui ont été décidées. ARABELLE SOLUTIONS est actuellement dans une phase de mutation et plusieurs projets en cours sont de nature à renforcer la maitrise de la sûreté nucléaire (entreposage des composants non-conformes dans un emplacement fermé et contrôlé, référencement informatique des instruments de mesure, numérisation de la documentation par exemple). Ces démarches méritent d’être encouragées et leur aboutissement suivi dans le temps. Les inspecteurs ont effectué au cours de cette inspection des constats qui méritent une prise en compte afin de renforcer la robustesse des processus de fabrication et d’en garantir une traçabilité fiable et pérenne. Il conviendra également qu’EDF confirme ses données relatives à la chaine de sous-traitance d’ARABELLE SOLUTIONS et de sa surveillance qui lui est imposée par l’arrêté du 7 février 2012 en référence. La traçabilité de la qualification de ses fournisseurs devra également faire l’objet d’une attention renforcée.\n\n[2] Lettre INSSN-DCN-2026-0331 - demande II.2 (Services centraux d'EDF, inspection du 17/02/2026)\nL'article 2.5.6 de l'arrêté [2] dispose, en outre, que « les activités importantes pour la protection, leurs contrôles techniques, les actions de vérification et d'évaluation font l'objet d'une documentation et d'une traçabilité permettant de démontrer a priori et de vérifier a posteriori le respect des exigences définies (…) ». A cet égard, les inspecteurs ont relevé, lors de leur visite des ateliers, que : • Deux composants en cours de fabrication faisaient l’objet de non-conformités détectées à la suite d’un ressuage mais aucune étiquette n’était présente sur ces composants, contrairement aux processus définis par le fournisseur ; • Pour un autre lot de trois autres composants, qui n’étaient pas destinés à EDF mais qui sont représentatives des pratiques générales du fournisseurs pour le nucléaire civil, deux étiquettes étaient posées sur deux des trois pièces. Une non-conformité indiquait que la pièce était à réparer et l’autre étiquette que la pièce était à rebuter. Or, après vérification dans la base des non conformités, il s’avère que ces étiquettes concernaient un lot de pièces différent. • Une gamme opératoire qui concernait un composant a été utilisée pour suivre les opérations de fabrication d’un autre composant, a priori identique. L’identification du composant effectivement fabriqué a été apposée manuellement sur toutes les pages de la gamme de fabrication en lieu et place de l’identification du composant pour lequel cette gamme était prévue. Votre fournisseur a indiqué que ce choix a été effectué pour ne pas avoir à réimprimer les documents avec la référence du bon composant. Si le tampon et la signature du chef d’équipe était bien présente à côté de chaque modification, cette pratique semble surprenante, d’autant plus qu’aucune justification n’a pu être apportée sur le fait que la gamme utilisée correspondait bien au composant fabriqué. Demande II.2 : Renforcer la traçabilité de la documentation et de la signalisation des composants en écart dans l’atelier afin de garantir que les opérations de fabrication effectuées sont bien appropriées et afin d’éviter de réintroduire dans le process de fabrication des composants qui ne devraient pas l’être.\n\n[3] Lettre INSSN-DCN-2026-0331 - demande II.1 (Services centraux d'EDF, inspection du 17/02/2026)\nTraçabilité des activités importantes pour la protection (AIP) et des contrôles techniques (CT) L'article 2.5.6 de l'arrêté [2] dispose que « (…) les documents et enregistrements correspondants sont tenus à jour, aisément accessibles et lisibles, protégés, conservés dans de bonnes conditions, et archivés pendant une durée appropriée et justifiée. » Votre fournisseur a indiqué au cours de l’inspection que les rapports de fin de fabrication avaient fait l’objet d’une numérisation à partir de 2021. Toutefois, ces rapports de fin de fabrication ne contiennent pas les gammes de fabrication originales qui sont à ce jour les seuls documents qui permettent de tracer la réalisation des AIP et de leurs contrôles techniques (date de réalisation, signature ou tampon nominatif de la personne qui a réalisé l’AIP ou le CT, identification des points d’arrêt ou de convocation). Ces gammes de fabrication ne sont pas numérisées et ne font pas l’objet de règles de conservation définies, ce qui pourrait conduire à leur destruction et à la perte de la traçabilité de réalisation des AIP et des CT. Demande II.1 : Vous assurer que votre fournisseur va définir dans son système de management de la qualité les règles de conservation des documents originaux qui permettent de tracer la réalisation des AIP et des CT et in fine de permettre la vérification a posteriori du respect des exigences définies que vous lui imposez.\n\n[4] Lettre INSSN-DCN-2026-0331 - observation III.1 (Services centraux d'EDF, inspection du 17/02/2026)\nLes inspecteurs n’ont pas pu consulter que le compte rendu d’audit de suivi de qualification (machines tournantes) d’ARABELLE SOLUTIONS établi en 2017 à la suite de quatre jours d’audit sur le site. Aucun audit de renouvellement de cette qualification n’a été effectué postérieurement bien que la durée d’une qualification d’un fournisseur soit couramment fixée à 5 ans. Vous avez précisé que la qualification d’ARABELLE Solutions avait été prorogée en 2021 sur dossier mais aucune trace de cette prorogation n’a pu être transmise aux inspecteurs. Il conviendra de veiller au respect de la traçabilité des qualifications de vos fournisseurs et des renouvellements de ces qualifications. Métrologie Observation III.1 : Les inspecteurs ont effectué la visite de la zone dédiée à la métrologie. Ils ont rencontré la personne nouvellement en charge de la métrologie qui était en cours d’appropriation des process et de l’utilisation du logiciel de suivi de ces appareils. A cet égard, votre fournisseur a précisé qu’un travail important était actuellement en cours afin de référencer dans le logiciel tous les appareils de métrologie, notamment les plus anciens et de rebuter les appareils non conformes et non réparables. Les inspecteurs ont en effet noté que plusieurs appareils anciens, non conformes ou non inventoriés sont entreposés dans un espace dédié à l’étage. Deux appareils de métrologie ont également été retrouvés dans la zone d’entreposage des outils, sans étiquette.\n\n[5] Lettre INSSN-DCN-2026-0323 - synthese (Services centraux d'EDF, inspection du 08/07/2026)\nIls ont particulièrement relevé l’engagement des personnes rencontrées à l’égard de la qualité de leurs fabrications et leur connaissance des dispositions réglementaires et contractuelles pour le marché du nucléaire. Les contrôles réalisés semblent bien tracés et le suivi de l’étalonnage des appareils de métrologie est assuré et tracé. L’inspecteur et l’inspectrice ont noté que des évolutions de processus sont en cours. Le suivi des écarts a par exemple été amélioré récemment comme en témoigne l’augmentation du nombre d’écarts ou d’événements précurseurs pris en considération et faisant l’objet de mesures de correctives. Des fragilités restent néanmoins à prendre en considération afin qu’elles ne risquent pas d’impacter dans le futur la qualité des fabrications. Des investissements en moyens humains et matériels doivent pouvoir être mis en œuvre afin de répondre aux besoins identifiés : locaux à adapter à certains équipements de contrôles ou d’entreposage de métaux d’apport, internalisation du ressuage, définition de moyens adaptés de sauvegarde des données importantes numérisées par exemple. Des efforts doivent également être poursuivis afin de garantir une traçabilité exhaustive des opérations ayant un impact sur la sûreté nucléaire. Il conviendra en outre que vous vous assuriez que les opérations sensibles pour la sûreté nucléaire fassent l’objet d’une surveillance adaptée au sein de l’ensemble de la chaine de sous-traitance d’AMG. Cette inspection fait l’objet des demandes et observation suivantes.\n\n[6] Lettre INSSN-DCN-2026-0323 - demande II.2 (Services centraux d'EDF, inspection du 08/07/2026)\nL'article 2.5.6 de l'arrêté [2] dispose que « les activités importantes pour la protection, leurs contrôles techniques, les actions de vérification et d'évaluation font l'objet d'une documentation et d'une traçabilité permettant de démontrer a priori et de vérifier a posteriori le respect des exigences définies. Les documents et enregistrements correspondants sont tenus à jour, aisément accessibles et lisibles, protégés, conservés dans de bonnes conditions, et archivés pendant une durée appropriée et justifiée. » Le RFF est un document permettant à un fournisseur de tracer les opérations de fabrications les plus importantes, en particulier celles qui peuvent avoir un impact sur la sûreté nucléaire et de référencer les éléments de preuve de la bonne réalisation des contrôles menés. Il permet de répondre, en particulier aux exigences de traçabilité définies à l’article 2.5.6 rappelé ci-avant. Ce document est systématiquement élaboré par votre fournisseur et transmis à son client à la fin des fabrications considérées importantes pour la sûreté nucléaire. Dans le cadre de la consultation par sondage de RFF de pièces expédiées ou en cours de fabrication, les inspecteurs ont relevé les éléments suivants qui mettent en lumière des améliorations à mettre en œuvre sur le plan de la traçabilité. • Présence de rapports de contrôle non signés et présentant une date erronée (10/07/2025) ; • Absence de mention de la fiche de non-conformité, relative au traitement thermique ouverte lors de la fabrication de la commande 180227 sur le document de suivi. Cet oubli ne permet pas au client de conserver la trace de l’écart survenu lors de la fabrication ; • Absence de la référence du rapport d’une opération de ressuage ; • Absence de modification de l’indice de révision sur un document de suivi ; • Présence d’un numéro d’avenant à une commande obsolète sur un document de suivi ; • Présence d’un document de suivi non signé alors que la fabrication est terminée ; • Présence d’une étape de fabrication non signée par votre fournisseur car pas encore réalisée mais pourtant signée par EIRA, organe d’inspection de Framatome ; votre fournisseur a justifié ceci en indiquant que l’organisme d’inspection, lorsqu’il assiste à une opération pour une pièce d’un lot, signe également les opérations qui seront réalisées dans le futur sur les autres pièces du lot ; ceci pourrait laisser supposer qu’EIRA a bien assisté aux opérations pour toutes les pièces, ce qui n’est pas le cas ; Demande II.2 : Veiller, en collaboration avec votre fournisseur de rang 1 Framatome, à ce qu’AMG améliore la qualité et l’exhaustivité de la traçabilité des rapports de fin de fabrication des équipements importants pour la sûreté nucléaire.\n\n[7] Lettre INSSN-DCN-2026-0323 - observation III.2 (Services centraux d'EDF, inspection du 08/07/2026)\nTraçabilité des activités importantes pour la protection (AIP) et des contrôles techniques (CT) Les documents contractuels, opérationnels (procédures, QMOS, DMOS) et les enregistrements (DS, RFF, Rapports de contrôle) sont en grande partie numérisés et enregistrés sur le réseau informatique de l’entreprise. Le responsable informatique de votre fournisseur a indiqué que les dossiers du réseau sont sauvegardés sur un système de type « NAS » à une périodicité qu’il ne connaissait pas exactement. Il a par ailleurs indiqué qu’un nouveau système de sauvegarde informatique était en cours de mise en œuvre. Les fréquences de sauvegarde des données n’étaient pas encore connues et ne faisaient pas, a priori, l’objet d’une analyse de risque de perte des informations critiques. Observation III.2 : Dans le cadre de la mise en œuvre du nouveau système de sauvegarde des données informatiques, en particulier celles permettant de satisfaire aux exigences de conservation des données de l’arrêté INB, il conviendra de mener une analyse préalable des risques de perte de données et de fixer des conditions de sauvegarde adaptées.",
+   "faithfulness": 1.0,
+   "unsupported": [],
+   "coverage": 0.5555555555555556,
+   "contradicted": false,
+   "missing": [
+    "Pour ARABELLE SOLUTIONS, définir des règles de conservation des documents originaux.",
+    "Ces règles doivent être définies dans le système qualité.",
+    "Les composants en écart concernés se trouvent dans l’atelier.",
+    "Framatome est un fournisseur de rang 1."
+   ],
+   "judge_in": 3843,
+   "judge_out": 910,
    "retrieved": [
     "INSSN-DCN-2026-0331 synthese",
     "INSSN-DCN-2026-0331 II.2",
@@ -686,19 +881,19 @@
     "INSSN-DCN-2026-0323 III.2"
    ],
    "cited": [
-    "INSSN-DCN-2026-0331 II.2",
     "INSSN-DCN-2026-0331 II.1",
+    "INSSN-DCN-2026-0331 II.2",
     "INSSN-DCN-2026-0331 III.1",
     "INSSN-DCN-2026-0323 II.2",
     "INSSN-DCN-2026-0323 III.2"
    ],
-   "answer": "Pour ARABELLE SOLUTIONS, les demandes portent sur la conservation des documents originaux permettant de tracer les AIP et contrôles techniques, et sur la traçabilité des documents de fabrication et de la signalisation des composants en écart [INSSN-DCN-2026-0331, II.2][INSSN-DCN-2026-0331, II.1]. Une observation demande aussi de mieux tracer les qualifications et leur renouvellement [INSSN-DCN-2026-0331, III.1].\n\nPour AMG, la demande vise à améliorer, avec Framatome, la qualité et l’exhaustivité des rapports de fin de fabrication, notamment les signatures, références et mentions des écarts [INSSN-DCN-2026-0323, II.2]. Une observation concerne également l’analyse des risques de perte des données numérisées et la définition de sauvegardes adaptées [INSSN-DCN-2026-0323, III.2].\n\nEn somme, ARABELLE est concernée par la conservation des preuves de fabrication et l’identification des composants en écart ; AMG, par la complétude des rapports de fin de fabrication et la sauvegarde des données [INSSN-DCN-2026-0331, II.2][INSSN-DCN-2026-0331, II.1][INSSN-DCN-2026-0323, II.2][INSSN-DCN-2026-0323, III.2].",
+   "answer": "Pour ARABELLE SOLUTIONS, les demandes portent sur la conservation des gammes originales qui tracent les AIP et contrôles techniques, ainsi que sur la traçabilité de la documentation et du signalement des composants en écart. Une observation relève aussi l’absence de preuve de prorogation de sa qualification fournisseur [INSSN-DCN-2026-0331, II.1][INSSN-DCN-2026-0331, II.2][INSSN-DCN-2026-0331, III.1]. Pour AMG, la demande vise à améliorer, avec Framatome, la qualité et l’exhaustivité de la traçabilité des rapports de fin de fabrication, notamment les signatures, dates, références et mentions d’écarts [INSSN-DCN-2026-0323, II.2]. Une observation complémentaire concerne l’analyse des risques de perte des données et la définition de sauvegardes adaptées [INSSN-DCN-2026-0323, III.2].",
    "error": ""
   },
   {
    "id": "C17",
    "type": "comparison",
-   "seconds": 8.58732360000431,
+   "seconds": 4.301598699981696,
    "top_score": 2.1629228591918945,
    "hit": true,
    "rr": 0.3333333333333333,
@@ -707,15 +902,29 @@
    "letter_rr": 1.0,
    "refused": false,
    "refusal_reason": "",
-   "cite_recall": 1.0,
-   "cite_precision": 0.6666666666666666,
+   "cite_recall": 0.5,
+   "cite_precision": 0.5,
    "uncited": false,
    "rewrote": false,
-   "llm_in": 4151,
-   "llm_out": 733,
+   "llm_in": 5452,
+   "llm_out": 380,
    "embed_tokens": 30,
    "semantic_requests": 1,
-   "cost_usd": 0.0007822,
+   "cost_usd": 0.0007358000000000001,
+   "context": "[1] Lettre INSSN-DCN-2026-0330 - demande II.1 (Services centraux d'EDF, inspection du 18/03/2026 au 19/03/2026)\nFormation à la culture de sûreté L’article 2.3.2. de l’arrêté [3] dispose que « l'exploitant s'assure que la politique définie à l'article 2.3.1 est diffusée, connue, comprise et appliquée par l'ensemble des personnels amenés à la mettre en œuvre, y compris ceux des intervenants extérieurs. » De plus, le paragraphe 9.1 du guide de l’ASNR [4] rappelle que « l’adéquation et l’efficacité des dispositions prises par l’exploitant pour développer, soutenir et promouvoir systématiquement les attitudes et les comportements souhaités et attendus sur lesquels repose une culture de sûreté solide. » Depuis le déploiement du plan de transformation, le fournisseur a mis en place un certain de nombre de formations en lien avec la culture de sûreté et la prévention du risque de fraude. Avec l’objectif de former l’ensemble du personnel, dont plus de 95% a déjà suivi la formation à ce jour, elle doit être diffusée largement dans l’entreprise. Par ailleurs, plusieurs flash internes ont été diffusés et des rappels réguliers sont prévus, notamment au travers des journées qualité annuelles. Cependant, en échangeant avec les opérateurs dans les ateliers de production et en particulier au regard de la demande I.1, les inspecteurs n’ont pas été en mesure de vérifier que ces derniers avaient pleinement pris conscience des conséquences du risque de fraude au sein de la filière nucléaire. Ce constat confirme l’importance d’encore renforcer les sensibilisations auprès du personnel tout en réaffirmant l’existence d’un tel risque au sein de la filière nucléaire. Demande II.1 : Consolider la diffusion et la sensibilisation à la culture de sûreté de l’ensemble du personnel de votre fournisseur JEUMONT ELECTRIC. Etalonnage du matériel de mesure L’article 2.5.1. dispose que « les éléments importants pour la protection font l'objet d'une qualification, proportionnée aux enjeux, visant notamment à garantir la capacité desdits éléments à assurer les fonctions qui leur sont assignées vis-à-vis des sollicitations et des conditions d'ambiance associées aux situations dans lesquelles ils sont nécessaires. Des dispositions d'études, de construction, d'essais, de contrôle et de maintenance permettent d'assurer la pérennité de cette qualification aussi longtemps que celle-ci est nécessaire. » L’article 2.6.3 prévoit également que « l’exploitant d’une installation nucléaire de base s'assure, dans des délais adaptés aux enjeux, du traitement des écarts, qui consiste notamment à déterminer ses causes techniques, organisationnelles et humaines (et ajoute que) le traitement d'un écart constitue une activité importante pour la protection (AIP). » A la suite d’écarts constatés lors de la dernière inspection de l’ASNR [5], des actions curatives et correctives ont été mises en place avec pour objectif de rendre plus robuste le processus lié à la métrologie. Les inspecteurs ont consulté les processus de vérification de l’étalonnage des appareils de mesure dans l’usine. En prenant par sondage de nombreux appareils utilisés dans l’atelier, ils n’ont constaté aucun écart quant à leur date de vérification. Ils ont également apprécié le déploiement de plusieurs mesures destinées à renforcer le fonctionnement et la qualité du processus de métrologie comme la création d’un service dédié dirigé par un responsable, la sous-traitance de l’étalonnage et de la vérification d’étalonnage des appareils de mesure de l’entreprise à un organisme extérieur reconnu, l’anticipation de la vérification de l’étalonnage des appareils en fin de validité (1 mois avant leur échéance), la mention systématique des appareils de mesure utilisés dans les rapports de contrôles ainsi que leur date de fin de validité, la vérification par le service qualité de la cohérence de cette mention dans les rapports et la mise en place des animations régulières SQPDC dans le service de métrologie afin de suivre dans le temps des indicateurs clefs de bon fonctionnement du processus. En particulier, les inspecteurs ont pu constater lors de leur visite dans l’atelier que :\n\n[2] Lettre INSSN-DCN-2026-0324 - demande II.5 (Services centraux d'EDF, inspection du 07/07/2026)\nMétrologie Les inspecteurs ont relevé l’absence d’étalonnage d’un banc de contrôle de pinces ressorts (identifié DY300). En revanche, les trois capteurs de ce banc ont fait l’objet d’un étalonnage à partir de poids que votre fournisseur juge étalon. Toutefois, votre fournisseur n’a pas été en mesure de justifier que ces poids dits étalon étaient bien eux- mêmes étalonnés. Demande II.5 : Mettre en place et transmettre les actions correctives liées à l’absence d’étalonnage satisfaisant du banc de contrôle de pinces ressorts et de ses capteurs.\n\n[3] Lettre INSSN-DCN-2026-0330 - demande II.2 (Services centraux d'EDF, inspection du 18/03/2026 au 19/03/2026)\n- Contrairement à ce que le nouveau processus prévoit, plusieurs appareils arrivant en fin de validité (échéance inférieure à 1 mois) n’ont pas encore été récupérés par les opérateurs. - Dans un rapport de contrôle du secteur régulation, rédigé en décembre 2025, étaient mentionnées des dates de validité de vérification de deux appareils de mesure dépassées de 1 et 2 mois, sans que cela n’ait été identifié par l’autocontrôle de l’opérateur ni par le contrôleur technique de l’activité AIP. Il convient toutefois de noter que ces appareils étaient bien en cours de validité. Le rédacteur du rapport a indiqué qu’il avait demandé la date de validité au service de métrologie qui lui aurait indiqué une date erronée. - Dans le magasin outillage de l’atelier mécanique, la mise en place d’une armoire « prison » destinée à entreposer les appareils de métrologie défectueux ne datait que de quelques jours avant l’inspection, alors que cette mesure avait été décidée depuis plusieurs mois pour tous les secteurs. - Dans ce même magasin, les mesures destinées à tracer les emprunts d’appareils de métrologie (étiquettes blanches remplies manuellement et mises à la place de l’appareil emprunté), n’étaient pas systématiquement respectées. Des appareils étaient empruntés sans que l’étiquette blanche ne soit présente et un appareil était rangé à un endroit non prévu à cet effet. Ces constats sont à considérer vis à vis de la demande liée à la métrologie lors de la précédente inspection [5]. Demande II.2 : Transmettre l’ensemble des mesures correctives et préventives que votre fournisseur a prévu de mettre en œuvre afin de renforcer la robustesse de son processus de métrologie, y compris celles destinées à corriger sur le long terme les écarts identifiés lors de l’inspection. Archivage de la documentation L’article 2.5.6. de l’arrêté [3] dispose : « les documents et enregistrements correspondants sont tenus à jour, aisément accessibles et lisibles, protégés, conservés dans de bonnes conditions, et archivés pendant une durée appropriée et justifiée ». Afin de s’assurer du bon archivage de la documentation opérationnelle, les inspecteurs ont souhaité consulter plusieurs rapports de fin de fabrication rédigés entre 2020 et 2025. Malgré quelques difficultés pour les retrouver, l’ensemble des documents demandés a pu être retrouvé dans le local des archives. Cependant, les gammes de fabrication originales qui permettent, au cours des étapes de fabrication, de tracer la réalisation des AIP et de leurs contrôles techniques (date de réalisation, signature ou tampon nominatif du contrôle technique ainsi que les PV de contrôle internes) n’ont pas toutes pu être retrouvées au cours de l’inspection. Plusieurs de ces ordres de fabrications concernent en particulier des pompes EAS en cours de fabrication pour le parc nucléaire français. Ils ont cependant été retrouvés après l’inspection.\n\n[4] Lettre INSSN-DCN-2026-0324 - synthese (Services centraux d'EDF, inspection du 07/07/2026)\nLes inspecteurs ont apprécié la démarche mise en œuvre par votre fournisseur afin d’améliorer ses dispositions organisationnelles telles que la fiabilisation de ses ressources humaines, la mise en place d’un ERP unique, l’élaboration d’indicateurs clés permettant un pilotage plus efficace de ses activités de fabrication, l’amélioration de ses outils de traçabilité et de traitement des écarts et des non-conformités, permettant en outre d’améliorer la prise en compte des signaux faibles. Ils ont également relevé la certification à la norme ISO 19443 de votre fournisseur, norme visant à renforcer la sûreté et à maîtriser la qualité tout au long de la chaîne d’approvisionnement de la filière du nucléaire. Les inspecteurs ont également noté votre investissement auprès de votre fournisseur, en particulier au travers du programme « supplier development » ou de temps d’échanges périodiques à différents niveaux que vous avez mis en œuvre. Toutefois, ils estiment que votre fournisseur doit être attentif au traitement de l’ensemble des écarts et des non- conformités, en particulier pour ce qui concerne la métrologie interne. En outre, il conviendra qu’il améliore sa vigilance au sujet de la traçabilité et de l’intégrité des données relatives aux activités présentant un enjeu pour la sûreté nucléaire. Par ailleurs, les inspecteurs attirent votre attention sur l’absence de surveillance des sous-traitants réalisant des AIP de votre fournisseur, qu’elles soient relatives à des matériels qualifiés aux conditions accidentelles ou non. Ils vous invitent également à vous questionner avec votre fournisseur sur la fréquence de ses contrôles techniques associés aux AIP de fabrication. Cette inspection fait l’objet des demandes et observation suivantes.\n\n[5] Lettre INSSN-DCN-2026-0324 - demande II.3 (Services centraux d'EDF, inspection du 07/07/2026)\nTraitement des écarts et des non-conformités L’article 2.6.1 de l'arrêté [2] dispose que « l'exploitant prend toute disposition pour détecter les écarts relatifs à son installation ou aux opérations de transport interne associées. Il prend toute disposition pour que les intervenants extérieurs puissent détecter les écarts les concernant et les porter à sa connaissance dans les plus brefs délais. » L’article 2.6.3 de l'arrêté [2] dispose, en outre, que l’exploitant d’une installation nucléaire de base « s'assure, dans des délais adaptés aux enjeux, du traitement des écarts, qui consiste notamment à déterminer ses causes techniques, organisationnelles et humaines (et ajoute que) le traitement d'un écart constitue une activité importante pour la protection (AIP) ». L’opératrice interrogée dans le laboratoire de métrologie interne de votre fournisseur a indiqué ne pas effectuer systématiquement de déclaration dans le système de traitement des écarts et des non-conformités interne lorsque des non-conformités liées à la métrologie surviennent, en particulier lorsqu’un appareil de mesure est déclaré non- conforme après un étalonnage. Dans ces conditions, aucune analyse ne permet de confirmer la validité de certains contrôles réalisés avec des appareils non-conformes. Demande II.3 : Vous assurer que votre fournisseur traite tous les écarts relatifs à la métrologie, conformément aux requis réglementaires et contractuels.",
+   "faithfulness": 0.8888888888888888,
+   "unsupported": [
+    "La demande II.5 porte sur un équipement de JEUMONT ELECTRIC."
+   ],
+   "coverage": 0.25,
+   "contradicted": true,
+   "missing": [
+    "La transmission demandée à JEUMONT ELECTRIC porte sur l’ensemble de ces mesures, y compris celles qui corrigent à long terme les écarts identifiés.",
+    "Pour COMECA FRANCE, une demande relative à la métrologie est adressée : s’assurer que le fournisseur traite tous les écarts dans ce domaine.",
+    "Le traitement des écarts de métrologie chez COMECA FRANCE doit respecter les exigences réglementaires et contractuelles."
+   ],
+   "judge_in": 3341,
+   "judge_out": 857,
    "retrieved": [
     "INSSN-DCN-2026-0330 II.1",
     "INSSN-DCN-2026-0324 II.5",
@@ -727,17 +936,16 @@
     "INSSN-DCN-2026-0324 II.3"
    ],
    "cited": [
-    "INSSN-DCN-2026-0324 II.5",
-    "INSSN-DCN-2026-0324 II.3",
-    "INSSN-DCN-2026-0330 II.2"
+    "INSSN-DCN-2026-0330 II.2",
+    "INSSN-DCN-2026-0324 II.5"
    ],
-   "answer": "Pour JEUMONT ELECTRIC, les demandes portent sur la métrologie du banc DY300 et de ses capteurs, dont l’étalonnage n’était pas satisfaisant, ainsi que sur le traitement systématique des écarts de métrologie [INSSN-DCN-2026-0324, II.5][INSSN-DCN-2026-0324, II.3]. Pour COMECA FRANCE, la demande vise plus largement à renforcer la robustesse du processus de métrologie, avec des mesures correctives et préventives à transmettre, notamment face aux problèmes de suivi des échéances, de rangement des appareils défectueux et de traçabilité des emprunts [INSSN-DCN-2026-0330, II.2].",
+   "answer": "Pour JEUMONT ELECTRIC, les demandes visent à renforcer la robustesse du processus de métrologie : transmettre les mesures correctives et préventives prévues, notamment sur la récupération des appareils, leur rangement et la traçabilité des emprunts [INSSN-DCN-2026-0330, II.2]. Une autre demande concerne la correction d’un cas précis : le banc de contrôle DY300 et ses capteurs n’étaient pas étalonnés de façon satisfaisante, les poids utilisés n’étant pas justifiés comme étalonnés [INSSN-DCN-2026-0324, II.5]. Pour COMECA FRANCE, je n’ai pas trouvé d’extrait permettant d’identifier une demande de métrologie qui lui soit adressée ; les extraits ne nomment pas ce fournisseur.",
    "error": ""
   },
   {
    "id": "N04",
    "type": "no_answer",
-   "seconds": 0.5143313999869861,
+   "seconds": 0.3519152000080794,
    "top_score": 1.7759754657745361,
    "hit": null,
    "rr": null,
@@ -755,6 +963,14 @@
    "embed_tokens": 16,
    "semantic_requests": 1,
    "cost_usd": 3.2e-07,
+   "context": "",
+   "faithfulness": null,
+   "unsupported": [],
+   "coverage": null,
+   "contradicted": null,
+   "missing": [],
+   "judge_in": 0,
+   "judge_out": 0,
    "retrieved": [
     "INSSN-DCN-2025-0337 synthese",
     "INSSN-DCN-2025-0344 II.3",
@@ -772,7 +988,7 @@
   {
    "id": "N05",
    "type": "no_answer",
-   "seconds": 4.585441999981413,
+   "seconds": 5.55171210001572,
    "top_score": 2.3908021450042725,
    "hit": null,
    "rr": null,
@@ -785,11 +1001,19 @@
    "cite_precision": null,
    "uncited": false,
    "rewrote": true,
-   "llm_in": 5758,
-   "llm_out": 131,
-   "embed_tokens": 55,
+   "llm_in": 5476,
+   "llm_out": 160,
+   "embed_tokens": 49,
    "semantic_requests": 2,
-   "cost_usd": 0.0006424000000000001,
+   "cost_usd": 0.00062858,
+   "context": "",
+   "faithfulness": null,
+   "unsupported": [],
+   "coverage": null,
+   "contradicted": null,
+   "missing": [],
+   "judge_in": 0,
+   "judge_out": 0,
    "retrieved": [
     "INSSN-DEP-2024-0914 II.3",
     "INSSN-DEP-2025-0995 II.3",
@@ -807,7 +1031,7 @@
   {
    "id": "N11",
    "type": "no_answer",
-   "seconds": 6.238419500004966,
+   "seconds": 4.300864700009697,
    "top_score": 2.048473596572876,
    "hit": null,
    "rr": null,
@@ -820,11 +1044,19 @@
    "cite_precision": null,
    "uncited": false,
    "rewrote": true,
-   "llm_in": 6254,
-   "llm_out": 253,
-   "embed_tokens": 61,
+   "llm_in": 5551,
+   "llm_out": 116,
+   "embed_tokens": 59,
    "semantic_requests": 2,
-   "cost_usd": 0.0007531200000000001,
+   "cost_usd": 0.0006142799999999999,
+   "context": "",
+   "faithfulness": null,
+   "unsupported": [],
+   "coverage": null,
+   "contradicted": null,
+   "missing": [],
+   "judge_in": 0,
+   "judge_out": 0,
    "retrieved": [
     "INSSN-DCN-2026-0972 II.3",
     "INSSN-DEP-2024-0319 II.7",
@@ -842,7 +1074,7 @@
   {
    "id": "N12",
    "type": "no_answer",
-   "seconds": 6.13569809999899,
+   "seconds": 5.0618477999960305,
    "top_score": 2.475520372390747,
    "hit": null,
    "rr": null,
@@ -856,10 +1088,18 @@
    "uncited": false,
    "rewrote": true,
    "llm_in": 5904,
-   "llm_out": 300,
+   "llm_out": 204,
    "embed_tokens": 52,
    "semantic_requests": 2,
-   "cost_usd": 0.0007414399999999999,
+   "cost_usd": 0.0006934399999999999,
+   "context": "",
+   "faithfulness": null,
+   "unsupported": [],
+   "coverage": null,
+   "contradicted": null,
+   "missing": [],
+   "judge_in": 0,
+   "judge_out": 0,
    "retrieved": [
     "INSSN-DEP-2026-0346 synthese",
     "INSSN-DCN-2024-0309 II.1",

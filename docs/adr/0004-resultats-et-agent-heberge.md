@@ -25,6 +25,17 @@ Enseignements :
 - Le CRAG porte les refus justifiés de 83 % à 100 % : les sujets plausibles mais absents du corpus (scores de reranker 1,92 à 2,53) sont écartés par l'évaluateur LLM.
 - Précision des citations 88 % : la mesure compare aux preuves minimales du jeu ; les citations supplémentaires (synthèses, demandes voisines) la réduisent.
 
+## Découpage par demande (request) contre découpage fixe (fixed), dev
+
+Même pipeline, 30 questions dev, index `asnr-letters-fixed` (2 404 chunks de 1 000 caractères) contre `asnr-letters-request` (1 296 chunks).
+
+| Découpage | Hit@8 | MRR | Rappel | Rappel citations (lettre + demande) | Refus justifiés (crag) | Faux refus (crag) |
+|---|---|---|---|---|---|---|
+| fixed | 96 % [88-100] | 0,79 | 93 % | 0 % (chunks sans numéro de demande) | 83 % | 4 % |
+| **request** | **100 %** | **0,92** | **96 %** | **96 %** | **100 %** | **0 %** |
+
+Le découpage par demande apporte les métadonnées `item_id` : c'est lui qui rend possible la citation exacte (lettre + demande), avec un MRR de +0,13 et 46 % de chunks en moins. Résultats : `data/eval/runs/dev-*@fixed.json`.
+
 ## Résultats test gelé (20 questions)
 
 | Variante | Hit@8 | MRR | Rappel | Rappel citations | Refus justifiés | Faux refus | p50 | p95 | $/question |

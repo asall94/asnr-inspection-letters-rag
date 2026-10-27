@@ -47,6 +47,8 @@ def main() -> None:
         sys.exit(f"Unknown variant(s): {unknown}")
 
     base = RagPipeline()
+    if args.chunking:
+        base = base.with_settings(chunking_mode=args.chunking)
     print(f"{len(questions)} questions ({args.split}) | variants: {', '.join(names)}")
     base.warm_up()
     semantic = 0

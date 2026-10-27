@@ -4,6 +4,8 @@ from __future__ import annotations
 from azure.search.documents import SearchClient
 from azure.search.documents.indexes import SearchIndexClient
 from azure.search.documents.indexes.models import (
+    AzureOpenAIVectorizer,
+    AzureOpenAIVectorizerParameters,
     HnswAlgorithmConfiguration,
     SearchableField,
     SearchField,
@@ -19,12 +21,13 @@ from azure.search.documents.indexes.models import (
 )
 
 VECTOR_PROFILE = "hnsw-cosine"
+VECTORIZER = "foundry-embedding"
 SEMANTIC_CONFIG = "letters-semantic"
 FRENCH = "fr.microsoft"
 UPLOAD_BATCH = 100
 
 
-def build_index(name: str, dimensions: int) -> SearchIndex:
+def build_index(name: str, dimensions: int, openai_endpoint: str, embedding_model: str) -> SearchIndex:
     fields = [
         SimpleField(name="chunk_id", type=SearchFieldDataType.String, key=True),
         SimpleField(name="doc_id", type=SearchFieldDataType.String, filterable=True),
@@ -50,7 +53,16 @@ def build_index(name: str, dimensions: int) -> SearchIndex:
         fields=fields,
         vector_search=VectorSearch(
             algorithms=[HnswAlgorithmConfiguration(name="hnsw", parameters={"metric": "cosine"})],
-            profiles=[VectorSearchProfile(name=VECTOR_PROFILE, algorithm_configuration_name="hnsw")],
+            profiles=[VectorSearchProfile(name=VECTOR_PROFILE, algorithm_configuration_name="hnsw", vectorizer_name=VECTORIZER)],
+            # Query-time vectorization by the service (identity-based): lets Foundry portal agents run hybrid search.
+            vectorizers=[
+                AzureOpenAIVectorizer(
+                    vectorizer_name=VECTORIZER,
+                    parameters=AzureOpenAIVectorizerParameters(
+                        resource_url=openai_endpoint.rstrip("/"), deployment_name=embedding_model, model_name=embedding_model
+                    ),
+                )
+            ],
         ),
         semantic_search=SemanticSearch(
             default_configuration_name=SEMANTIC_CONFIG,
@@ -68,11 +80,16 @@ def build_index(name: str, dimensions: int) -> SearchIndex:
     )
 
 
-def recreate_index(endpoint: str, credential, name: str, dimensions: int) -> None:
+def recreate_index(endpoint: str, credential, name: str, dimensions: int, openai_endpoint: str, embedding_model: str) -> None:
     client = SearchIndexClient(endpoint, credential)
     if name in [i for i in client.list_index_names()]:
         client.delete_index(name)
-    client.create_index(build_index(name, dimensions))
+    client.create_index(build_index(name, dimensions, openai_endpoint, embedding_model))
+
+
+def update_schema(endpoint: str, credential, name: str, dimensions: int, openai_endpoint: str, embedding_model: str) -> None:
+    """Apply the current schema to an existing index in place (documents and vectors are kept)."""
+    SearchIndexClient(endpoint, credential).create_or_update_index(build_index(name, dimensions, openai_endpoint, embedding_model))
 
 
 def upload(endpoint: str, credential, name: str, docs: list[dict]) -> int:

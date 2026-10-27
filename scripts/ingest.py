@@ -30,11 +30,22 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["fixed", "request"])
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--schema-only", action="store_true", help="apply the current schema to the existing index (no re-embedding)")
     args = ap.parse_args()
 
     settings = load_settings()
     if args.mode:
         settings = dataclasses.replace(settings, chunking_mode=args.mode)
+
+    if args.schema_only:
+        from azure.identity import DefaultAzureCredential
+
+        from asnr_rag.index import update_schema
+
+        update_schema(env("AZURE_SEARCH_ENDPOINT"), DefaultAzureCredential(), settings.index_name, settings.embedding_dimensions,
+                      env("FOUNDRY_OPENAI_ENDPOINT"), settings.embedding_model)
+        print(f"schema applied to {settings.index_name}")
+        return
 
     chunks = chunk_dicts(settings.chunking_mode)
     print(f"{len(chunks)} chunks ({settings.chunking_mode}) -> index {settings.index_name}")
@@ -56,7 +67,8 @@ def main() -> None:
         chunk["embedding"] = vector
     print(f"embeddings: {embedder.tokens_used} tokens in {time.time() - start:.0f}s")
 
-    recreate_index(search_endpoint, credential, settings.index_name, settings.embedding_dimensions)
+    recreate_index(search_endpoint, credential, settings.index_name, settings.embedding_dimensions,
+                   env("FOUNDRY_OPENAI_ENDPOINT"), settings.embedding_model)
     print(f"uploaded {upload(search_endpoint, credential, settings.index_name, chunks)} documents")
 
 

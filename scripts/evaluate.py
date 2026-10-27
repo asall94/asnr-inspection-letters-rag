@@ -3,6 +3,8 @@
 Usage:
     python scripts/evaluate.py                                   # all variants, dev split
     python scripts/evaluate.py --variants crag --limit 5         # quick check, nothing saved
+    python scripts/evaluate.py --variants rag,crag --judge       # + LLM judge (second model)
+    python scripts/evaluate.py --variants rag,crag --rejudge     # replay the judge on saved answers
     python scripts/evaluate.py --variants keyword,vector --chunking fixed
 """
 from __future__ import annotations
@@ -14,7 +16,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from asnr_rag.eval_dataset import load_questions  # noqa: E402
-from asnr_rag.evaluation import Timer, calibration, format_table, run_variant, save_run, summarize  # noqa: E402
+from asnr_rag.evaluation import (  # noqa: E402
+    RUNS, Timer, calibration, format_table, judge_cost_usd, judge_results, rejudge_run, run_variant, save_run, summarize,
+)
 from asnr_rag.pipeline import RagPipeline  # noqa: E402
 
 HYBRID_RERANK = dict(retrieval_mode="hybrid", semantic_reranker=True)
@@ -36,6 +40,8 @@ def main() -> None:
     ap.add_argument("--final", action="store_true", help="required to score the frozen test split")
     ap.add_argument("--chunking", choices=["request", "fixed"], help="index to query (default: settings.yaml)")
     ap.add_argument("--limit", type=int, help="first N questions only (nothing is saved)")
+    ap.add_argument("--judge", action="store_true", help="LLM judge (faithfulness, answer correctness) on rag/crag answers")
+    ap.add_argument("--rejudge", action="store_true", help="replay the judge on the saved rag/crag runs (no generation)")
     args = ap.parse_args()
     if args.split == "test" and not args.final:
         sys.exit("The test split is scored once, for the README figures: add --final.")
@@ -45,6 +51,15 @@ def main() -> None:
     unknown = [v for v in names if v not in VARIANTS]
     if unknown:
         sys.exit(f"Unknown variant(s): {unknown}")
+
+    if args.rejudge:  # replay the judge on saved answers: no generation, no search
+        pipeline = RagPipeline()
+        for name in names:
+            if VARIANTS[name][1]:
+                path = RUNS / f"{args.split}-{name}.json"
+                _, summary, cost = rejudge_run(path, questions, pipeline.chat, pipeline.settings)
+                print(f"\n== {name} (juge rejoué)\n{format_table(name, summary)}\njuge {pipeline.settings.judge_model} : {cost:.3f} $")
+        return
 
     base = RagPipeline()
     if args.chunking:
@@ -59,15 +74,21 @@ def main() -> None:
         pipeline = base.with_settings(**overrides)
         with Timer() as t:
             results = run_variant(questions, pipeline, generate)
+        judge_cost = None
+        if args.judge and generate:
+            judge_results(results, questions, pipeline.chat, pipeline.settings)
+            judge_cost = judge_cost_usd(results, pipeline.settings)
         summary = summarize(results)
         label = name + (f"@{args.chunking}" if args.chunking else "")
         print(f"\n== {label} ({t.seconds:.0f}s)")
         print(format_table(label, summary))
         if generate:
             print("calibration (score reranker du 1er résultat):", {k: round(v, 2) for k, v in calibration(results).items()})
+        if judge_cost is not None:
+            print(f"juge {pipeline.settings.judge_model} : {judge_cost:.3f} $")
         semantic += pipeline.semantic_requests
         if not args.limit:
-            save_run(label, args.split, pipeline.settings, results, summary, t.seconds)
+            save_run(label, args.split, pipeline.settings, results, summary, t.seconds, judge_cost)
     print(f"\nrequêtes du reranker sémantique consommées : {semantic}")
 
 

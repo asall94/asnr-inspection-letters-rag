@@ -1,0 +1,10 @@
+{
+ "judge": "gpt-6-sol",
+ "n": {
+  "correctness": 24,
+  "faithfulness": 25
+ },
+ "positive_coverage_1": 1.0,
+ "negative_coverage_below_half": 1.0,
+ "invented_claim_flagged": 1.0
+}

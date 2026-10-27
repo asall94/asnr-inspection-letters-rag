@@ -41,6 +41,7 @@ variable "model_deployments" {
   }))
   default = {
     "gpt-6-luna"             = { version = "2026-09-22", capacity = 125 }
+    "gpt-6-sol"              = { version = "2026-09-22", capacity = 100 } # juge d'évaluation
     "text-embedding-3-small" = { version = "1", capacity = 500 }
   }
 }

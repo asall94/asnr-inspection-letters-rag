@@ -37,6 +37,10 @@ class RagPipeline:
     def semantic_requests(self) -> int:
         return self._retriever.semantic_requests
 
+    @property
+    def chat(self) -> Chat:
+        return self._chat
+
     def warm_up(self) -> None:
         """Pay the one-off authentication cost (about 5 s per service on a laptop) before any timed question."""
         self._retriever.warm_up()

@@ -12,10 +12,13 @@ reasoning_effort:           # gpt-6-luna: none | low | medium | ... (latency/cos
   grader: low
   rewriter: low
   generator: low
+  judge: medium
 prices_usd_per_million:     # Azure Retail Prices API, France Central, Standard global (short context)
   gpt-6-luna: {input: 0.10, output: 0.50}
+  gpt-6-sol: {input: 2.00, output: 10.00}
   text-embedding-3-small: {input: 0.02}
 models:
   embedding: text-embedding-3-small   # deployment names as created in Foundry (immutable once deployed)
   generator: gpt-6-luna
   grader: gpt-6-luna
+  judge: gpt-6-sol                    # another model than the generator: faithfulness and answer correctness

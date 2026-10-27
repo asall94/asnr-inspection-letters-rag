@@ -71,6 +71,17 @@ resource "azurerm_search_service" "search" {
   semantic_search_sku          = local.semantic_sku
   local_authentication_enabled = false
   tags                         = local.tags
+
+  identity {
+    type = "SystemAssigned"
+  }
+}
+
+# Vectorisation des questions par l'index (agents du portail en recherche hybride).
+resource "azurerm_role_assignment" "search_models" {
+  scope                = azurerm_cognitive_account.foundry.id
+  role_definition_name = "Cognitive Services OpenAI User"
+  principal_id         = azurerm_search_service.search.identity[0].principal_id
 }
 
 resource "azurerm_role_assignment" "deployer_search" {

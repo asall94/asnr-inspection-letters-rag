@@ -28,6 +28,7 @@ class Settings:
     embedding_model: str
     generator_model: str
     grader_model: str
+    judge_model: str
 
     @property
     def index_name(self) -> str:
@@ -53,6 +54,7 @@ def load_settings(path: Path = ROOT / "config" / "settings.yaml") -> Settings:
         embedding_model=models["embedding"],
         generator_model=models["generator"],
         grader_model=models["grader"],
+        judge_model=models["judge"],
     )
 
 

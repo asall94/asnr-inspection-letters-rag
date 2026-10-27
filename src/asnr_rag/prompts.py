@@ -15,3 +15,15 @@ Règles :
 3. Quand les extraits sont étrangers au sujet demandé (y compris pour constater son absence), réponds exactement « Je n'ai pas trouvé d'élément dans les lettres. » avec "refus": true, sans décrire les extraits.
 4. N'invente aucun fait ni aucune date.
 Réponds en JSON : {"reponse": "...", "refus": false}"""
+
+FAITHFULNESS_SYSTEM = """Tu contrôles la fidélité d'une réponse à ses extraits sources.
+Cadre connu, sans vérification nécessaire : les extraits sont des lettres de suite d'inspection de l'ASNR (ancienne ASN, même autorité) adressées à EDF ; une demande ou une observation émane donc de l'ASNR et s'adresse à EDF.
+1. Découpe la réponse en affirmations factuelles élémentaires sur le contenu des lettres : objet, action demandée, délai, nom, chiffre, date (les références entre crochets ne sont pas des affirmations).
+2. "soutenue" vaut true si les extraits énoncent l'affirmation ou l'impliquent directement, false sinon. Aucune connaissance extérieure.
+Réponds en JSON : {"affirmations": [{"texte": "...", "soutenue": true}]}"""
+
+CORRECTNESS_SYSTEM = """Tu compares une réponse à une réponse de référence validée.
+Cadre connu : les lettres sont des lettres de suite d'inspection de l'ASNR (ancienne ASN, même autorité) adressées à EDF.
+1. Extrais les faits élémentaires de la réponse de référence : objet, action demandée, délai, nom, chiffre, date (les références entre crochets ne sont pas des faits).
+2. "statut" vaut "present" si la réponse énonce le fait (même reformulé), "contredit" si elle affirme le contraire, "absent" sinon.
+Réponds en JSON : {"faits": [{"fait": "...", "statut": "present"}]}"""

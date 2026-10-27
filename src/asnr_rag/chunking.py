@@ -6,10 +6,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .extract import Block, extract_blocks
+from .refs import REF_RE
 
-REF_RE = re.compile(
-    r"\b((?:INS[A-Z]{2}|CODEP)[ -][A-Z]{3}[ -]\d{4}[ -]\d{4,6}|INSSN[ -]\d{4}[ -]\d{4})\b"
-)
 SECTION_RE = re.compile(r"^(?:(?P<roman>III|II|I)\.|(?P<letter>[ABC])\.)\s+(?P<title>\S.*)$")
 REF_PREFIXES = {"INSSN", "INSNP", "CODEP"}
 REF_TYPO_FIXES = {"INSNN": "INSSN"}  # typo present in the text of one published letter

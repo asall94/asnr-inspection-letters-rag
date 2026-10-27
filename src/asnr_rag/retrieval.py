@@ -8,10 +8,10 @@ from dataclasses import dataclass
 from azure.search.documents import SearchClient
 from azure.search.documents.models import VectorizedQuery
 
-from .chunking import REF_RE
 from .config import Settings
 from .embeddings import Embedder
 from .index import SEMANTIC_CONFIG
+from .refs import REF_RE
 
 VECTOR_K = 50  # neighbours fed to the fusion; the semantic ranker reranks at most the top 50
 SELECT = [
@@ -88,6 +88,7 @@ class Retriever:
         self._s = settings
         self._client = SearchClient(search_endpoint, settings.index_name, credential)
         self._embedder = embedder
+        self.semantic_requests = 0  # counts calls to the semantic ranker (monthly free quota)
 
     def search(self, query: str) -> RetrievalResult:
         s = self._s
@@ -130,6 +131,7 @@ class Retriever:
             kwargs["vector_queries"] = vector_queries
         if reranked:
             kwargs.update(query_type="semantic", semantic_configuration_name=SEMANTIC_CONFIG)
+            self.semantic_requests += 1
         text = None if self._s.retrieval_mode == "vector" else query
         score_key = "@search.reranker_score" if reranked else "@search.score"
         return [

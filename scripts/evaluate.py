@@ -1,0 +1,73 @@
+"""Evaluate pipeline variants on the dev split (the frozen test split needs --final).
+
+Usage:
+    python scripts/evaluate.py                                   # all variants, dev split
+    python scripts/evaluate.py --variants crag --limit 5         # quick check, nothing saved
+    python scripts/evaluate.py --variants keyword,vector --chunking fixed
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from asnr_rag.eval_dataset import load_questions  # noqa: E402
+from asnr_rag.evaluation import Timer, calibration, format_table, run_variant, save_run, summarize  # noqa: E402
+from asnr_rag.pipeline import RagPipeline  # noqa: E402
+
+HYBRID_RERANK = dict(retrieval_mode="hybrid", semantic_reranker=True)
+# name -> (settings overrides, end-to-end answer generation)
+VARIANTS = {
+    "keyword": (dict(retrieval_mode="keyword", semantic_reranker=False), False),
+    "vector": (dict(retrieval_mode="vector", semantic_reranker=False), False),
+    "hybrid": (dict(retrieval_mode="hybrid", semantic_reranker=False), False),
+    "hybrid_rerank": (HYBRID_RERANK, False),
+    "rag": ({**HYBRID_RERANK, "crag_enabled": False}, True),
+    "crag": ({**HYBRID_RERANK, "crag_enabled": True}, True),
+}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--variants", default=",".join(VARIANTS), help="comma separated: " + ", ".join(VARIANTS))
+    ap.add_argument("--split", choices=["dev", "test"], default="dev")
+    ap.add_argument("--final", action="store_true", help="required to score the frozen test split")
+    ap.add_argument("--chunking", choices=["request", "fixed"], help="index to query (default: settings.yaml)")
+    ap.add_argument("--limit", type=int, help="first N questions only (nothing is saved)")
+    args = ap.parse_args()
+    if args.split == "test" and not args.final:
+        sys.exit("The test split is scored once, for the README figures: add --final.")
+
+    questions = [q for q in load_questions() if q.split == args.split][: args.limit]
+    names = [v.strip() for v in args.variants.split(",")]
+    unknown = [v for v in names if v not in VARIANTS]
+    if unknown:
+        sys.exit(f"Unknown variant(s): {unknown}")
+
+    base = RagPipeline()
+    print(f"{len(questions)} questions ({args.split}) | variants: {', '.join(names)}")
+    base.warm_up()
+    semantic = 0
+    for name in names:
+        overrides, generate = VARIANTS[name]
+        if args.chunking:
+            overrides = {**overrides, "chunking_mode": args.chunking}
+        pipeline = base.with_settings(**overrides)
+        with Timer() as t:
+            results = run_variant(questions, pipeline, generate)
+        summary = summarize(results)
+        label = name + (f"@{args.chunking}" if args.chunking else "")
+        print(f"\n== {label} ({t.seconds:.0f}s)")
+        print(format_table(label, summary))
+        if generate:
+            print("calibration (score reranker du 1er résultat):", {k: round(v, 2) for k, v in calibration(results).items()})
+        semantic += pipeline.semantic_requests
+        if not args.limit:
+            save_run(label, args.split, pipeline.settings, results, summary, t.seconds)
+    print(f"\nrequêtes du reranker sémantique consommées : {semantic}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,15 +1,14 @@
 # Jeu d'évaluation final : 50 questions (25 recherches d'un point, 15 comparaisons, 10 sans réponse).
 #
 # Corpus : Services centraux d'EDF, lettres de suite 2023-2026 (125 PDF, données publiques de l'ASNR).
-# Validation : relecture des réponses de référence contre le texte source des chunks indexés (contrôles automatiques
-#   + relecture complète), puis acceptation par l'auteur du dépôt. PAS de relecture par un expert métier ASNR/EDF :
-#   limite à citer dans le README. Voir docs/adr/0003-jeu-d-evaluation.md.
+# Validation : réponses de référence relues contre le texte source des chunks indexés (contrôles automatiques
+#   + relecture complète), puis acceptées par l'auteur du dépôt. Méthode : docs/adr/0003-jeu-d-evaluation.md.
 #
 # - type : lookup (un point précis) | comparison (plusieurs lettres ou demandes) | no_answer (aucune preuve dans le corpus)
 # - split : dev (30, pour régler le système) | test (20, gelé, chiffres du README). Généré par
 #   asnr_rag.eval_dataset.assign_splits (seed 2026) ; les questions qui partagent une demande attendue sont dans le même split.
-# - expected : preuve minimale (lettre, demande) ; vide pour no_answer. Notée par rappel : citer une demande
-#   pertinente absente de la liste n'est pas une erreur.
+# - expected : preuve minimale (lettre, demande) ; vide pour no_answer. Notée par rappel (indicateur principal),
+#   la précision mesure la concision des citations.
 # - reference_answer : paraphrase fidèle de la lettre ; no_answer : la phrase de refus.
 # - notes : optionnel, justifie une absence de preuve ou signale un piège.
 # Les identifiants ne sont pas renumérotés : ils restent stables par rapport aux brouillons.

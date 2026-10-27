@@ -1,9 +1,15 @@
-"""Corrective RAG: retrieve -> grade -> (rewrite once) -> generate with system-rendered citations, or refuse."""
+"""Corrective RAG: retrieve -> grade -> (rewrite once) -> generate with system-rendered citations, or refuse.
+
+Every step is an OpenTelemetry span (rag.question > rag.retrieve / rag.grade / rag.rewrite / rag.generate),
+exported to Application Insights when the host configures a tracer provider.
+"""
 from __future__ import annotations
 
 import json
 import re
 from dataclasses import dataclass, field
+
+from opentelemetry import trace
 
 from .config import Settings
 from .llm import Chat, LlmResult
@@ -13,6 +19,8 @@ from .retrieval import Hit, RetrievalResult
 REFUSAL = "Je n'ai pas trouvé d'élément dans les lettres."
 CITE_RE = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
 MAX_CHARS_IN_GRADER = 2000
+_tracer = trace.get_tracer("asnr_rag")
+_UNNUMBERED = {"synthese": "synthèse", "section": "section", "fixed": "extrait"}
 
 
 @dataclass(frozen=True)
@@ -39,7 +47,8 @@ class Answer:
     refusal_reason: str  # "" | "low_score" | "no_result" | "no_relevant_chunk" | "model_refusal"
     query_used: str
     rewrote: bool
-    hits: list[Hit]
+    hits: list[Hit]  # context sent to the generator (or last retrieval when refused)
+    retrieved: list[Hit] = field(default_factory=list)  # ranking of the first retrieval, before grading
     invalid_refs: list[int] = field(default_factory=list)  # extract numbers cited by the model that do not exist
     steps: list[Step] = field(default_factory=list)
 
@@ -50,6 +59,15 @@ class Answer:
     @property
     def seconds(self) -> float:
         return sum(s.seconds for s in self.steps)
+
+    @property
+    def llm_tokens(self) -> tuple[int, int]:
+        llm = [s for s in self.steps if s.name != "retrieve"]
+        return sum(s.prompt_tokens for s in llm), sum(s.completion_tokens for s in llm)
+
+    @property
+    def embed_tokens(self) -> int:
+        return sum(s.prompt_tokens for s in self.steps if s.name == "retrieve")
 
     @property
     def prompt_tokens(self) -> int:
@@ -87,7 +105,7 @@ def render_citations(text: str, hits: list[Hit]) -> tuple[str, list[Citation], l
             citation = Citation(h.letter_ref, h.item_id)
             if citation not in cited:
                 cited.append(citation)
-            out.append(f"[{h.letter_ref}, {h.item_id or 'synthèse'}]")
+            out.append(f"[{h.letter_ref}, {h.item_id or _UNNUMBERED.get(h.item_type, h.item_type)}]")
         return "".join(out)
 
     return CITE_RE.sub(label, text), cited, invalid
@@ -96,13 +114,15 @@ def render_citations(text: str, hits: list[Hit]) -> tuple[str, list[Citation], l
 def _json_call(chat: Chat, model: str, system: str, user: str, effort: str, step: str, steps: list[Step]) -> dict:
     """One JSON completion, retried once if the model returns invalid JSON."""
     for attempt in (1, 2):
-        r: LlmResult = chat.complete(model, system, user, effort=effort)
-        try:
-            data = json.loads(r.text)
-            ok = isinstance(data, dict)
-        except json.JSONDecodeError:
-            data, ok = {}, False
-        steps.append(Step(step, r.seconds, r.prompt_tokens, r.completion_tokens, "" if ok else f"invalid_json_attempt_{attempt}"))
+        with _tracer.start_as_current_span(f"rag.{step}") as span:
+            r: LlmResult = chat.complete(model, system, user, effort=effort)
+            try:
+                data = json.loads(r.text)
+                ok = isinstance(data, dict)
+            except json.JSONDecodeError:
+                data, ok = {}, False
+            span.set_attributes({"rag.tokens.in": r.prompt_tokens, "rag.tokens.out": r.completion_tokens, "rag.valid_json": ok})
+            steps.append(Step(step, r.seconds, r.prompt_tokens, r.completion_tokens, "" if ok else f"invalid_json_attempt_{attempt}"))
         if ok:
             return data
     return {}
@@ -132,21 +152,25 @@ def _relevant(question: str, result: RetrievalResult, chat: Chat, s: Settings, s
     return (kept, "") if kept else ([], "no_relevant_chunk")
 
 
-def answer_question(question: str, retriever, chat: Chat, s: Settings) -> Answer:
+def _answer(question: str, retriever, chat: Chat, s: Settings) -> Answer:
     steps: list[Step] = []
 
     def retrieve(query: str) -> RetrievalResult:
-        r = retriever.search(query)
-        best = f", best={r.hits[0].score:.2f}" if r.hits else ""
-        steps.append(Step("retrieve", r.embed_seconds + r.search_seconds, r.embed_tokens, 0,
-                          f"{len(r.hits)} hits, filter={r.filter}{best}"))
-        return r
+        with _tracer.start_as_current_span("rag.retrieve") as span:
+            r = retriever.search(query)
+            span.set_attributes({"rag.hits": len(r.hits), "rag.reranked": r.reranked, "rag.exact_match": r.exact_match,
+                                 "rag.best_score": r.hits[0].score if r.hits else 0.0})
+            best = f", best={r.hits[0].score:.2f}" if r.hits else ""
+            steps.append(Step("retrieve", r.embed_seconds + r.search_seconds, r.embed_tokens, 0,
+                              f"{len(r.hits)} hits, filter={r.filter}{best}"))
+            return r
 
     def refuse(reason: str, query: str, rewrote: bool, hits: list[Hit]) -> Answer:
-        return Answer(question, REFUSAL, [], True, reason, query, rewrote, hits, steps=steps)
+        return Answer(question, REFUSAL, [], True, reason, query, rewrote, hits, retrieved=first, steps=steps)
 
     query, rewrote = question, False
     result = retrieve(query)
+    first = result.hits
     context = result.hits
 
     if s.crag_enabled:
@@ -166,4 +190,16 @@ def answer_question(question: str, retriever, chat: Chat, s: Settings) -> Answer
     text, citations, invalid = render_citations(str(data.get("reponse") or REFUSAL), context)
     refused = bool(data.get("refus")) or not data
     return Answer(question, text, [] if refused else citations, refused, "model_refusal" if refused else "",
-                  query, rewrote, context, invalid, steps)
+                  query, rewrote, context, retrieved=first, invalid_refs=invalid, steps=steps)
+
+
+def answer_question(question: str, retriever, chat: Chat, s: Settings) -> Answer:
+    with _tracer.start_as_current_span("rag.question") as span:
+        answer = _answer(question, retriever, chat, s)
+        llm_in, llm_out = answer.llm_tokens
+        span.set_attributes({
+            "rag.refused": answer.refused, "rag.refusal_reason": answer.refusal_reason, "rag.rewrote": answer.rewrote,
+            "rag.citations": len(answer.citations), "rag.seconds": answer.seconds,
+            "rag.tokens.in": llm_in, "rag.tokens.out": llm_out, "rag.tokens.embed": answer.embed_tokens,
+        })
+        return answer

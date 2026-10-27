@@ -13,7 +13,9 @@ _SCOPE = "https://cognitiveservices.azure.com/.default"
 
 def make_client(endpoint: str, api_version: str, credential) -> AzureOpenAI:
     token = get_bearer_token_provider(credential, _SCOPE)
-    return AzureOpenAI(azure_endpoint=endpoint, api_version=api_version, azure_ad_token_provider=token)
+    # Bounded latency: one slow call (observed once at 135 s) is cut at 45 s and retried twice.
+    return AzureOpenAI(azure_endpoint=endpoint, api_version=api_version, azure_ad_token_provider=token,
+                       timeout=45.0, max_retries=2)
 
 
 @dataclass(frozen=True)

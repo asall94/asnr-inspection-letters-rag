@@ -24,10 +24,10 @@ class Settings:
     min_reranker_score: float
     embedding_dimensions: int
     reasoning_effort: dict[str, str]
+    prices: dict[str, dict[str, float]]
     embedding_model: str
     generator_model: str
     grader_model: str
-    judge_model: str
 
     @property
     def index_name(self) -> str:
@@ -49,10 +49,10 @@ def load_settings(path: Path = ROOT / "config" / "settings.yaml") -> Settings:
         min_reranker_score=float(raw["min_reranker_score"]),
         embedding_dimensions=raw["embedding_dimensions"],
         reasoning_effort=dict(raw["reasoning_effort"]),
+        prices={m: dict(p) for m, p in raw["prices_usd_per_million"].items()},
         embedding_model=models["embedding"],
         generator_model=models["generator"],
         grader_model=models["grader"],
-        judge_model=models["judge"],
     )
 
 

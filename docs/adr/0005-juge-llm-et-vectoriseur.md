@@ -20,6 +20,14 @@
 
 7. **Usage** : les métriques déterministes restent premières ; le juge complète. Coût : 0,15 à 0,31 $ par variante et par split.
 
+## Évaluations natives Foundry
+
+- `scripts/foundry_eval.py` envoie un run enregistré (question, réponse, extraits, réponse de référence) à l'évaluation cloud du projet Foundry. Foundry exécute lui-même les évaluateurs intégrés **Groundedness**, **Relevance** et **Response Completeness**, avec `gpt-6-sol` comme juge, et affiche les résultats dans l'onglet Évaluation du projet. Aucun calcul local pour ces trois métriques.
+- Les réponses refusées n'ont pas d'extraits : elles restent mesurées par les métriques du code (refus justifiés, faux refus).
+- Résultats (échelle 1 à 5, seuil de réussite 3) : dev (25 réponses) Groundedness 4,84, Relevance 4,44, Response Completeness 4,44 ; test (16 réponses) 4,69, 4,56, 4,50. Réussites : 24/25, 25/25, 24/25 au dev ; 15/16, 16/16, 15/16 au test. Même ordre de grandeur que notre juge (fidélité 94-95 %), ce qui recoupe les deux mesures.
+- Fichiers : `data/eval/runs/foundry-{dev,test}-crag_decomp.json` (scores par question, identifiants de l'évaluation).
+- Accès : le rôle `Foundry User` sur le projet suffit pour consulter les évaluations (documentation Microsoft).
+
 ## Vectoriseur de l'index
 
 - `asnr-letters-request` porte un vectoriseur Azure OpenAI (`text-embedding-3-small`, identité managée du service Search, rôle `Cognitive Services OpenAI User`). Le service vectorise lui-même une question en texte : un agent du portail Foundry peut lancer la recherche hybride (`vector_semantic_hybrid`).

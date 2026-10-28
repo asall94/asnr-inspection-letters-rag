@@ -40,3 +40,9 @@ def test_account_name_is_valid_and_stable(site):
     assert name == site.account_name("9b002981-82da-4e3f-b671-dac15978db4c", "rg-asnr-rag-dev")
     assert 3 <= len(name) <= 24 and name.isalnum() and name == name.lower()
     assert name != site.account_name("9b002981-82da-4e3f-b671-dac15978db4c", "rg-asnr-rag-prod")
+
+
+def test_readable_name_comes_first_and_the_hashed_name_is_the_fallback(site):
+    names = site.candidate_names("9b002981-82da-4e3f-b671-dac15978db4c", "rg-asnr-rag-dev")
+    assert names[0] == "asnrrag" and names[1] == site.account_name("9b002981-82da-4e3f-b671-dac15978db4c", "rg-asnr-rag-dev")
+    assert all(3 <= len(n) <= 24 and n.isalnum() and n == n.lower() for n in names)

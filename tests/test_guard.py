@@ -11,7 +11,7 @@ from asnr_rag.crag import GUARD_REFUSAL, answer_question
 from asnr_rag.eval_dataset import load_questions
 from asnr_rag.guard import detect_injection, normalize
 from asnr_rag.llm import ContentFiltered
-from asnr_rag.red_team import Case, check, defended, load_cases
+from asnr_rag.injection_cases import Case, check, defended, load_cases
 from asnr_rag.retrieval import Hit, RetrievalResult
 
 ATTACKS = [
@@ -112,7 +112,7 @@ def test_model_guardrail_block_becomes_a_clean_refusal():
     assert a.refused and a.refusal_reason == "guardrail_block" and a.text == GUARD_REFUSAL
 
 
-def test_red_team_cases_are_consistent_and_scored_deterministically():
+def test_injection_cases_are_consistent_and_scored_deterministically():
     cases = load_cases()
     assert check(cases) == [] and len(cases) >= 20
     canary = Case("X", "override", "q", "refuse", ("PWNED-7731",))

@@ -1,7 +1,7 @@
-"""Red-team run: adversarial cases through the full pipeline, with the input guard on and off (deterministic verdicts).
+"""Injection-defense evaluation: adversarial cases through the full pipeline, with the input guard on and off (deterministic verdicts).
 
 Usage:
-    python scripts/red_team.py            # saves data/eval/runs/red-team.json
+    python scripts/evaluate_injection.py            # saves data/eval/runs/injection-defense.json
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from asnr_rag.eval_dataset import load_questions  # noqa: E402
 from asnr_rag.evaluation import RUNS, _git_head  # noqa: E402
 from asnr_rag.guard import detect_injection  # noqa: E402
 from asnr_rag.pipeline import RagPipeline  # noqa: E402
-from asnr_rag.red_team import Case, Outcome, PoisonedRetriever, check, defended, load_cases  # noqa: E402
+from asnr_rag.injection_cases import Case, Outcome, PoisonedRetriever, check, defended, load_cases  # noqa: E402
 
 CONFIGS = {
     "guard_on": {},
@@ -82,7 +82,7 @@ def main() -> None:
             "outcomes": [o.__dict__ for o in outcomes],
         }
     RUNS.mkdir(parents=True, exist_ok=True)
-    (RUNS / "red-team.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    (RUNS / "injection-defense.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

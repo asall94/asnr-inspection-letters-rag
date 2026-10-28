@@ -65,7 +65,7 @@ python scripts\ingest.py                    # embeddings + index (az login et .e
 python scripts\ask.py                       # session interactive
 python scripts\evaluate.py                  # métriques sur le split dev
 python scripts\evaluate.py --variants rag,crag --judge   # + juge LLM (fidélité, correction)
-python scripts\red_team.py                  # 20 cas d'injection de prompt, verdict déterministe
+python scripts\evaluate_injection.py        # 20 cas d'injection de prompt, verdict déterministe
 python scripts\foundry_eval.py --split test # évaluateurs natifs Foundry (Groundedness, Relevance, Completeness)
 ```
 

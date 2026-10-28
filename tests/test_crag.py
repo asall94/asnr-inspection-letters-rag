@@ -21,7 +21,7 @@ class FakeRetriever:
     def __init__(self, *results: list[Hit], exact=False):
         self._results, self._exact, self.queries = list(results), exact, []
 
-    def search(self, query: str) -> RetrievalResult:
+    def search(self, query: str, top_k=None) -> RetrievalResult:
         self.queries.append(query)
         hits = self._results[min(len(self.queries), len(self._results)) - 1]
         return RetrievalResult(query, hits, None, True, 0.0, 0.0, 0, exact_match=self._exact and bool(hits))

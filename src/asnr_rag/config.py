@@ -19,6 +19,10 @@ class Settings:
     semantic_reranker: bool
     crag_enabled: bool
     guard_enabled: bool
+    decompose_enabled: bool
+    decompose_instruction: bool
+    max_parts: int
+    chunks_per_part: int
     top_k: int
     candidates: int
     max_chunks_per_letter: int
@@ -46,6 +50,10 @@ def load_settings(path: Path = ROOT / "config" / "settings.yaml") -> Settings:
         semantic_reranker=raw["semantic_reranker"],
         crag_enabled=raw["crag_enabled"],
         guard_enabled=raw["guard_enabled"],
+        decompose_enabled=raw["decompose_enabled"],
+        decompose_instruction=raw["decompose_instruction"],
+        max_parts=raw["max_parts"],
+        chunks_per_part=raw["chunks_per_part"],
         top_k=raw["top_k"],
         candidates=raw["candidates"],
         max_chunks_per_letter=raw["max_chunks_per_letter"],

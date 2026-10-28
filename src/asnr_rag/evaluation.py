@@ -84,6 +84,7 @@ class QuestionResult:
     cite_precision: float | None = None
     uncited: bool | None = None
     rewrote: bool | None = None
+    parts: list[str] = field(default_factory=list)  # sub-questions of a decomposed comparison
     llm_in: int = 0
     llm_out: int = 0
     embed_tokens: int = 0
@@ -117,6 +118,7 @@ def evaluate_question(q: Question, pipeline, generate: bool) -> QuestionResult:
             retrieved, r.seconds, r.refused, r.refusal_reason = a.retrieved, a.seconds, a.refused, a.refusal_reason
             r.llm_in, r.llm_out = a.llm_tokens
             r.embed_tokens, r.uncited, r.rewrote, r.answer = a.embed_tokens, a.uncited, a.rewrote, a.text
+            r.parts = a.parts
             r.cited = [f"{c.letter_ref} {c.item_id or 'synthese'}" for c in a.citations]
             if not a.refused:
                 r.context = format_context(a.hits)
@@ -129,9 +131,10 @@ def evaluate_question(q: Question, pipeline, generate: bool) -> QuestionResult:
         r.error = repr(exc)[:200]
         return r
     r.top_score = retrieved[0].score if retrieved else 0.0
-    r.retrieved = [_ref(h) for h in retrieved[: s.top_k]]
+    window = max(s.top_k, len(retrieved))  # a decomposed comparison retrieves per part: its window is the merged list
+    r.retrieved = [_ref(h) for h in retrieved[:window]]
     if q.type != "no_answer":
-        for key, value in retrieval_scores(retrieved, q.expected, s.top_k).items():
+        for key, value in retrieval_scores(retrieved, q.expected, window).items():
             setattr(r, key, value)
     r.semantic_requests = pipeline.semantic_requests - sem0
     r.cost_usd = cost_usd(r.llm_in, r.llm_out, r.embed_tokens, s)

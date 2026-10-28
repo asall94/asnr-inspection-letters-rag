@@ -4,6 +4,7 @@ Usage:
     python scripts/evaluate.py                                   # all variants, dev split
     python scripts/evaluate.py --variants crag --limit 5         # quick check, nothing saved
     python scripts/evaluate.py --variants rag,crag --judge       # + LLM judge (second model)
+    python scripts/evaluate.py --variants crag,crag_decomp --type comparison --judge   # one question type
     python scripts/evaluate.py --variants rag,crag --rejudge     # replay the judge on saved answers
     python scripts/evaluate.py --variants keyword,vector --chunking fixed
 """
@@ -15,21 +16,24 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from asnr_rag.eval_dataset import load_questions  # noqa: E402
+from asnr_rag.eval_dataset import TYPES, load_questions  # noqa: E402
 from asnr_rag.evaluation import (  # noqa: E402
     RUNS, Timer, calibration, format_table, judge_cost_usd, judge_results, rejudge_run, run_variant, save_run, summarize,
 )
 from asnr_rag.pipeline import RagPipeline  # noqa: E402
 
 HYBRID_RERANK = dict(retrieval_mode="hybrid", semantic_reranker=True)
+FLAT = dict(decompose_enabled=False)
 # name -> (settings overrides, end-to-end answer generation)
 VARIANTS = {
     "keyword": (dict(retrieval_mode="keyword", semantic_reranker=False), False),
     "vector": (dict(retrieval_mode="vector", semantic_reranker=False), False),
     "hybrid": (dict(retrieval_mode="hybrid", semantic_reranker=False), False),
     "hybrid_rerank": (HYBRID_RERANK, False),
-    "rag": ({**HYBRID_RERANK, "crag_enabled": False}, True),
-    "crag": ({**HYBRID_RERANK, "crag_enabled": True}, True),
+    "rag": ({**HYBRID_RERANK, **FLAT, "crag_enabled": False}, True),
+    "crag": ({**HYBRID_RERANK, **FLAT, "crag_enabled": True}, True),  # V1: one retrieval per question
+    "crag_decomp_plain": ({**HYBRID_RERANK, "crag_enabled": True, "decompose_enabled": True, "decompose_instruction": False}, True),
+    "crag_decomp": ({**HYBRID_RERANK, "crag_enabled": True, "decompose_enabled": True, "decompose_instruction": True}, True),
 }
 
 
@@ -40,13 +44,15 @@ def main() -> None:
     ap.add_argument("--final", action="store_true", help="required to score the frozen test split")
     ap.add_argument("--chunking", choices=["request", "fixed"], help="index to query (default: settings.yaml)")
     ap.add_argument("--limit", type=int, help="first N questions only (nothing is saved)")
+    ap.add_argument("--type", choices=TYPES, help="only this question type (results saved as <split>-<type>-<variant>.json)")
     ap.add_argument("--judge", action="store_true", help="LLM judge (faithfulness, answer correctness) on rag/crag answers")
     ap.add_argument("--rejudge", action="store_true", help="replay the judge on the saved rag/crag runs (no generation)")
     args = ap.parse_args()
     if args.split == "test" and not args.final:
         sys.exit("The test split is scored once, for the README figures: add --final.")
 
-    questions = [q for q in load_questions() if q.split == args.split][: args.limit]
+    questions = [q for q in load_questions() if q.split == args.split and (not args.type or q.type == args.type)][: args.limit]
+    split_label = args.split + (f"-{args.type}" if args.type else "")
     names = [v.strip() for v in args.variants.split(",")]
     unknown = [v for v in names if v not in VARIANTS]
     if unknown:
@@ -56,7 +62,7 @@ def main() -> None:
         pipeline = RagPipeline()
         for name in names:
             if VARIANTS[name][1]:
-                path = RUNS / f"{args.split}-{name}.json"
+                path = RUNS / f"{split_label}-{name}.json"
                 _, summary, cost = rejudge_run(path, questions, pipeline.chat, pipeline.settings)
                 print(f"\n== {name} (juge rejoué)\n{format_table(name, summary)}\njuge {pipeline.settings.judge_model} : {cost:.3f} $")
         return
@@ -88,7 +94,7 @@ def main() -> None:
             print(f"juge {pipeline.settings.judge_model} : {judge_cost:.3f} $")
         semantic += pipeline.semantic_requests
         if not args.limit:
-            save_run(label, args.split, pipeline.settings, results, summary, t.seconds, judge_cost)
+            save_run(label, split_label, pipeline.settings, results, summary, t.seconds, judge_cost)
     print(f"\nrequêtes du reranker sémantique consommées : {semantic}")
 
 

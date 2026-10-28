@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import threading
 import time
 from dataclasses import dataclass
 
@@ -89,18 +90,19 @@ class Retriever:
         self._client = SearchClient(search_endpoint, settings.index_name, credential)
         self._embedder = embedder
         self.semantic_requests = 0  # counts calls to the semantic ranker (monthly free quota)
+        self._count_lock = threading.Lock()
 
-    def search(self, query: str) -> RetrievalResult:
+    def search(self, query: str, top_k: int | None = None) -> RetrievalResult:
         s = self._s
         refs, item = parse_references(query)
         flt = build_filter(refs, item)
 
         vector_queries, embed_s, embed_tokens = None, 0.0, 0
         if s.retrieval_mode in ("vector", "hybrid"):
-            start, before = time.perf_counter(), self._embedder.tokens_used
-            vector = self._embedder.embed([query])[0]
-            embed_s, embed_tokens = time.perf_counter() - start, self._embedder.tokens_used - before
-            vector_queries = [VectorizedQuery(vector=vector, k_nearest_neighbors=VECTOR_K, fields="embedding")]
+            start = time.perf_counter()
+            vectors, embed_tokens = self._embedder.embed_counted([query])
+            embed_s = time.perf_counter() - start
+            vector_queries = [VectorizedQuery(vector=vectors[0], k_nearest_neighbors=VECTOR_K, fields="embedding")]
 
         reranked = s.semantic_reranker and s.retrieval_mode != "vector"
         start = time.perf_counter()
@@ -112,7 +114,7 @@ class Retriever:
 
         return RetrievalResult(
             query=query,
-            hits=cap_per_letter(hits, s.top_k, s.max_chunks_per_letter),
+            hits=cap_per_letter(hits, top_k or s.top_k, s.max_chunks_per_letter),
             filter=flt,
             reranked=reranked,
             embed_seconds=embed_s,
@@ -131,7 +133,8 @@ class Retriever:
             kwargs["vector_queries"] = vector_queries
         if reranked:
             kwargs.update(query_type="semantic", semantic_configuration_name=SEMANTIC_CONFIG)
-            self.semantic_requests += 1
+            with self._count_lock:
+                self.semantic_requests += 1
         text = None if self._s.retrieval_mode == "vector" else query
         score_key = "@search.reranker_score" if reranked else "@search.score"
         return [

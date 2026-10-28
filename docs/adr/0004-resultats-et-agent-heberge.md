@@ -7,7 +7,7 @@
 
 - Variantes : `keyword`, `vector`, `hybrid`, `hybrid_rerank` (recherche seule) ; `rag` (génération sans CRAG) ; `crag` (pipeline complet). Commande : `scripts/evaluate.py` ; résultats complets dans `data/eval/runs/` (commit, réglages, détail par question).
 - Métriques déterministes : Hit@8, MRR, rappel, rappel et précision des citations (comparaison exacte des couples lettre/demande), refus justifiés, faux refus, latence p50/p95, tokens, coût (tarifs Azure Retail Prices, France Central, Standard global). Métriques du juge : fidélité aux sources et correction (ADR-0005). Intervalle de confiance : bootstrap 95 %.
-- Réglages (prompts de l'évaluateur et du générateur, seuil du reranker, délais) sur le split **dev** (30 questions). Le split **test** (20 questions) est mesuré sur le code figé du commit `eb34f14` ; le run publié est le dernier, avec le juge.
+- Réglages (prompts de l'évaluateur et du générateur, seuil du reranker, délais) sur le split **dev** (30 questions). Le split **test** (20 questions) est mesuré sur le code figé de chaque version : V1 (commit `eb34f14`, tableaux ci-dessous) et V2 avec décomposition des comparaisons (ADR-0007). Aucun réglage n'est fait sur le test.
 
 ## Recherche seule, dev (30 questions)
 
@@ -49,7 +49,7 @@ Enseignements :
 - La recherche d'un point est le cas d'usage maîtrisé : citation exacte à 100 %, correction de 90 à 93 % sur le dev et le test.
 - La fidélité aux sources vaut 95 à 96 % pour `rag` et `crag` : chaque affirmation est ancrée dans les extraits.
 - `rag` et `crag` donnent des refus justifiés et une fidélité équivalents sur ces 30 + 20 questions ; `crag` ajoute les garde-fous (évaluation des extraits, refus sur seuil du reranker sans appel LLM) pour environ +40 % de coût et +2,5 s de latence médiane.
-- Les comparaisons (plusieurs lettres) portent le potentiel de progression : correction 39 à 74 %. Le juge liste les faits attendus et absents de la réponse, ce qui oriente les évolutions (décomposition de la question par lettre).
+- Les comparaisons (plusieurs lettres) portent le potentiel de progression en V1 : correction 39 à 65 %. Le juge liste les faits attendus et absents de la réponse, ce qui a orienté la décomposition par lettre ou fournisseur (ADR-0007 : correction 55 % → 79 % sur 15 comparaisons).
 - Précision des citations 71 à 90 % : la mesure compare aux preuves minimales du jeu ; les citations supplémentaires (synthèses, demandes voisines) la réduisent.
 
 ## Découpage par demande (request) contre découpage fixe (fixed), dev

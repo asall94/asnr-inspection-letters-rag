@@ -1,0 +1,10 @@
+AMÉLIORATIONS : avant -> après (mesures sur le jeu d'évaluation, juge gpt-6-sol, IC bootstrap 95 %)
+
+1. Comparaisons : décomposition par lettre/fournisseur (ADR-0007)
+   Avant : une recherche, 8 extraits, une réponse.
+   Après : une sous-question par élément comparé, une recherche chacune, réponse groupée et détaillée.
+   15 comparaisons (dev 9 + test 6) : correction 55 % -> 79 % ; rappel des citations 72 % -> 81 % ; faux refus 17 % -> 0 % (test).
+   Test gelé : correction 39 % -> 76 %, citations 55 % -> 79 %.
+   Coût : +40 % par comparaison, +7 s de latence médiane ; lookups et refus inchangés (3,1 s).
+   Attribution (dev) : la recherche par partie apporte les citations (70 % -> 92 %), la consigne de restitution la correction (70 % -> 76 %) et la fidélité (85 % -> 94 %).
+   Pipeline complet, test : correction 71 % -> 84 %, citations 83 % -> 92 %, faux refus 6 % -> 0 %.

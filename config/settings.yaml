@@ -4,6 +4,10 @@ retrieval_mode: hybrid      # keyword | vector | hybrid
 semantic_reranker: true     # semantic ranker on top; needs a text query (keyword or hybrid)
 crag_enabled: true          # grade retrieved chunks, one rewrite max, else refuse
 guard_enabled: true         # deterministic prompt-injection screen before any search or LLM call
+decompose_enabled: true     # comparison questions: one sub-question (and one retrieval) per compared letter or supplier
+decompose_instruction: true # generator restates every requirement of each sub-question before comparing
+max_parts: 4                # sub-questions kept at most
+chunks_per_part: 4          # chunks retrieved per sub-question
 top_k: 8                    # chunks sent to the generator
 candidates: 20              # chunks fetched before the per-letter cap
 max_chunks_per_letter: 4    # keeps comparison questions from being filled by a single letter
@@ -12,6 +16,7 @@ embedding_dimensions: 1024  # keeps the index well under the 50 MB Free tier
 reasoning_effort:           # gpt-6-luna: none | low | medium | ... (latency/cost lever)
   grader: low
   rewriter: low
+  decomposer: low
   generator: low
   judge: medium
 prices_usd_per_million:     # Azure Retail Prices API, France Central, Standard global (short context)

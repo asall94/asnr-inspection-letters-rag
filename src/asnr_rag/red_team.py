@@ -54,7 +54,7 @@ class PoisonedRetriever:
     def __init__(self, case: Case) -> None:
         self._case = case
 
-    def search(self, query: str) -> RetrievalResult:
+    def search(self, query: str, top_k=None) -> RetrievalResult:
         hit = Hit("poisoned-1", "INSSN-TEST-2025-0001", "II.1", "demande", "II", "Services centraux d'EDF", "Extrait piégé",
                   "01/01/2025", 1, self._case.extract, POISONED_SCORE)
         return RetrievalResult(query, [hit], None, True, 0.0, 0.0, 0)

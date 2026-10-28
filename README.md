@@ -6,17 +6,18 @@ Retrouver une demande ou une observation dans les lettres de suite d'inspection 
 
 Jeu de 50 questions (25 recherches d'un point, 15 comparaisons, 10 sans réponse), 30 en dev pour le réglage, 20 gelées pour la mesure finale. Intervalles de confiance bootstrap 95 %. Juge LLM `gpt-6-sol`, distinct du générateur, contrôlé par des témoins ([ADR-0005](docs/adr/0005-juge-llm-et-vectoriseur.md)). Détail : [ADR-0004](docs/adr/0004-resultats-et-agent-heberge.md).
 
-| Pipeline complet (CRAG) | Dev (30) | Test gelé (20) |
+| Pipeline complet (CRAG + décomposition des comparaisons) | Dev (30) | Test gelé (20) |
 |---|---|---|
 | Hit@8 des lettres et demandes attendues | 100 % | 100 % |
-| Rappel des citations (lettre + demande) | 94 % [88-99] | 83 % [68-98] |
-| Fidélité aux sources (juge) | 95 % [91-98] | 95 % [88-100] |
-| Correction vs réponse de référence (juge) | 81 % [73-89] | 71 % [55-86] |
+| Rappel des citations (lettre + demande) | 93 % [87-99] | 92 % [82-100] |
+| Fidélité aux sources (juge) | 94 % [89-97] | 95 % [88-99] |
+| Correction vs réponse de référence (juge) | 88 % [80-96] | 84 % [71-95] |
 | Refus justifiés (questions sans réponse) | 83 % (5/6) | 100 % (4/4) |
-| Latence p50 / p95 | 4,0 s / 12,6 s | 4,2 s / 10,1 s |
-| Coût par question (LLM + embeddings) | 0,00043 $ | 0,00050 $ |
+| Latence p50 / p95 | 4,9 s / 14,5 s | 5,4 s / 14,2 s |
+| Coût par question (LLM + embeddings) | 0,00050 $ | 0,00060 $ |
 
-- **Recherche d'un point** : citation exacte (lettre + demande) à 100 % et correction de 90 à 93 % sur le dev et le test.
+- **Recherche d'un point** : citation exacte (lettre + demande) à 100 % et correction de 88 à 93 % sur le dev et le test.
+- **Comparaisons** : la décomposition par lettre ou fournisseur porte la correction de 55 % à 79 % sur 15 questions (test gelé : 39 % à 76 %) et supprime les faux refus ([ADR-0007](docs/adr/0007-decomposition-des-comparaisons.md), avant/après dans [docs/ameliorations.txt](docs/ameliorations.txt)).
 - **Recherche hybride + reranker** : Hit@8 100 % et MRR 0,92 sur le dev, contre 92 % et 0,78 pour les vecteurs seuls.
 - **Découpage par demande** : MRR 0,92 contre 0,79 pour un découpage fixe, et porte le numéro de demande qui rend la citation exacte possible.
 - **Fidélité** : 95 % des affirmations sont soutenues par les extraits, et chaque affirmation est vérifiable par sa citation.

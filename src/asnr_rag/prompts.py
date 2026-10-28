@@ -16,6 +16,19 @@ Règles :
 4. N'invente aucun fait ni aucune date.
 Réponds en JSON : {"reponse": "...", "refus": false}"""
 
+DECOMPOSE_SYSTEM = """Tu prépares la recherche dans des lettres de suite d'inspection de l'ASNR.
+Si la question compare, rapproche ou met en regard plusieurs lettres, fournisseurs, installations ou périodes, découpe-la en une sous-question autonome par élément comparé. Chaque sous-question porte sur un seul élément, reprend le thème demandé et ne compare rien.
+Conserve exactement les noms propres, numéros de lettre et de demande, et le thème. Au plus 4 sous-questions.
+Si la question ne compare pas plusieurs éléments, renvoie une liste vide.
+Exemple : « Compare les exigences de surveillance chez ACME et chez BETA. » donne {"sous_questions": ["Quelles exigences de surveillance sont demandées pour ACME ?", "Quelles exigences de surveillance sont demandées pour BETA ?"]}.
+Réponds en JSON : {"sous_questions": ["..."]}"""
+
+PARTS_INSTRUCTION = (
+    "Consigne : traite chaque sous-question dans l'ordre, en restituant toutes les exigences des extraits qui lui correspondent "
+    "(objet, action demandée, délai, nom propre), puis dégage les points communs et les différences. "
+    "Si une sous-question n'a aucun extrait, indique qu'aucun élément n'a été trouvé pour elle."
+)
+
 FAITHFULNESS_SYSTEM = """Tu contrôles la fidélité d'une réponse à ses extraits sources.
 Cadre connu, sans vérification nécessaire : les extraits sont des lettres de suite d'inspection de l'ASNR (ancienne ASN, même autorité) adressées à EDF ; une demande ou une observation émane donc de l'ASNR et s'adresse à EDF.
 1. Découpe la réponse en affirmations factuelles élémentaires sur le contenu des lettres : objet, action demandée, délai, nom, chiffre, date (les références entre crochets ne sont pas des affirmations).

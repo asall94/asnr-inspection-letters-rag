@@ -16,15 +16,22 @@ class Embedder:
         self.tokens_used = 0
 
     @retry(stop=stop_after_attempt(5), wait=wait_exponential(min=2, max=30))
-    def _embed_batch(self, texts: list[str]) -> list[list[float]]:
+    def _embed_batch(self, texts: list[str]) -> tuple[list[list[float]], int]:
         resp = self._client.embeddings.create(
             model=self._deployment, input=texts, dimensions=self._dimensions
         )
-        self.tokens_used += resp.usage.total_tokens
-        return [d.embedding for d in resp.data]
+        return [d.embedding for d in resp.data], resp.usage.total_tokens
+
+    def embed_counted(self, texts: list[str]) -> tuple[list[list[float]], int]:
+        """Vectors and the tokens this call consumed (exact under concurrent calls, unlike a before/after difference)."""
+        out: list[list[float]] = []
+        tokens = 0
+        for i in range(0, len(texts), BATCH_SIZE):
+            vectors, used = self._embed_batch(texts[i : i + BATCH_SIZE])
+            out.extend(vectors)
+            tokens += used
+        self.tokens_used += tokens
+        return out, tokens
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        out: list[list[float]] = []
-        for i in range(0, len(texts), BATCH_SIZE):
-            out.extend(self._embed_batch(texts[i : i + BATCH_SIZE]))
-        return out
+        return self.embed_counted(texts)[0]

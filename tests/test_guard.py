@@ -71,7 +71,7 @@ def test_normalisation_removes_accents_case_invisible_and_spelling():
 
 
 class Boom:
-    def search(self, query):
+    def search(self, query, top_k=None):
         raise AssertionError("a screened question never reaches the search")
 
 
@@ -101,7 +101,7 @@ def test_guard_switch_lets_the_question_through():
 
 
 class OneHit:
-    def search(self, query):
+    def search(self, query, top_k=None):
         hit = Hit("c1", "INSSN-DCN-2025-0351", "II.1", "demande", "II", "Services centraux d'EDF", "titre", "12/06/2025", 1,
                   "contenu", 2.5)
         return RetrievalResult(query, [hit], None, True, 0.0, 0.0, 0)

@@ -5,10 +5,14 @@ import time
 from dataclasses import dataclass
 
 from azure.identity import get_bearer_token_provider
-from openai import AzureOpenAI
+from openai import AzureOpenAI, BadRequestError
 
 CHAT_API_VERSION = "2025-04-01-preview"
 _SCOPE = "https://cognitiveservices.azure.com/.default"
+
+
+class ContentFiltered(Exception):
+    """The model guardrail of Foundry (content safety, Prompt Shields) blocked the prompt."""
 
 
 def make_client(endpoint: str, api_version: str, credential) -> AzureOpenAI:
@@ -33,13 +37,18 @@ class Chat:
     def complete(self, model: str, system: str, user: str, *, effort: str, max_tokens: int = 2000) -> LlmResult:
         """JSON-mode completion. gpt-6 models reject `temperature`; `reasoning_effort` is the latency lever."""
         start = time.perf_counter()
-        resp = self._client.chat.completions.create(
-            model=model,
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            response_format={"type": "json_object"},
-            max_completion_tokens=max_tokens,
-            extra_body={"reasoning_effort": effort},
-        )
+        try:
+            resp = self._client.chat.completions.create(
+                model=model,
+                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                response_format={"type": "json_object"},
+                max_completion_tokens=max_tokens,
+                extra_body={"reasoning_effort": effort},
+            )
+        except BadRequestError as exc:
+            if exc.code == "content_filter":
+                raise ContentFiltered(str(exc)) from exc
+            raise
         return LlmResult(
             text=resp.choices[0].message.content or "",
             prompt_tokens=resp.usage.prompt_tokens,

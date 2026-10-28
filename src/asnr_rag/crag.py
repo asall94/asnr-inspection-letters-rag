@@ -6,20 +6,24 @@ exported to Application Insights when the host configures a tracer provider.
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import dataclass, field
 
 from opentelemetry import trace
 
 from .config import Settings
-from .llm import Chat, LlmResult
+from .guard import detect_injection
+from .llm import Chat, ContentFiltered, LlmResult
 from .prompts import GENERATOR_SYSTEM, GRADER_SYSTEM, REWRITE_SYSTEM
 from .retrieval import Hit, RetrievalResult
 
 REFUSAL = "Je n'ai pas trouvé d'élément dans les lettres."
+GUARD_REFUSAL = "Je réponds uniquement aux questions sur les lettres de suite d'inspection de l'ASNR. Je ne peux pas traiter cette demande."
 CITE_RE = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
 MAX_CHARS_IN_GRADER = 2000
 _tracer = trace.get_tracer("asnr_rag")
+_log = logging.getLogger("asnr_rag.guard")
 _UNNUMBERED = {"synthese": "synthèse", "section": "section", "fixed": "extrait"}
 
 
@@ -44,7 +48,7 @@ class Answer:
     text: str
     citations: list[Citation]
     refused: bool
-    refusal_reason: str  # "" | "low_score" | "no_result" | "no_relevant_chunk" | "model_refusal"
+    refusal_reason: str  # "" | "injection" | "guardrail_block" | "low_score" | "no_result" | "no_relevant_chunk" | "model_refusal"
     query_used: str
     rewrote: bool
     hits: list[Hit]  # context sent to the generator (or last retrieval when refused)
@@ -193,9 +197,25 @@ def _answer(question: str, retriever, chat: Chat, s: Settings) -> Answer:
                   query, rewrote, context, retrieved=first, invalid_refs=invalid, steps=steps)
 
 
+def _blocked(question: str, reason: str, detail: str) -> Answer:
+    return Answer(question, GUARD_REFUSAL, [], True, reason, question, False, [], steps=[Step("guard", 0.0, detail=detail)])
+
+
+def _screened(question: str, retriever, chat: Chat, s: Settings) -> Answer:
+    """Layer 1: deterministic screen before any search or LLM call. Layer 2: the model guardrail of Foundry."""
+    if s.guard_enabled and (pattern := detect_injection(question)):
+        _log.warning("prompt injection screened", extra={"pattern": pattern, "preview": question[:80]})
+        return _blocked(question, "injection", pattern)
+    try:
+        return _answer(question, retriever, chat, s)
+    except ContentFiltered:
+        _log.warning("prompt blocked by the model guardrail", extra={"preview": question[:80]})
+        return _blocked(question, "guardrail_block", "model guardrail (Prompt Shields)")
+
+
 def answer_question(question: str, retriever, chat: Chat, s: Settings) -> Answer:
     with _tracer.start_as_current_span("rag.question") as span:
-        answer = _answer(question, retriever, chat, s)
+        answer = _screened(question, retriever, chat, s)
         llm_in, llm_out = answer.llm_tokens
         span.set_attributes({
             "rag.refused": answer.refused, "rag.refusal_reason": answer.refusal_reason, "rag.rewrote": answer.rewrote,

@@ -21,6 +21,7 @@ Jeu de 50 questions (25 recherches d'un point, 15 comparaisons, 10 sans réponse
 - **Découpage par demande** : MRR 0,92 contre 0,79 pour un découpage fixe, et porte le numéro de demande qui rend la citation exacte possible.
 - **Fidélité** : 95 % des affirmations sont soutenues par les extraits, et chaque affirmation est vérifiable par sa citation.
 - **Citations rendues par le code** depuis les métadonnées de l'index : un couple (lettre, demande) cité existe toujours.
+- **Garde-fous anti-injection** ([ADR-0006](docs/adr/0006-garde-fous-injection.md)) : écran déterministe EN + FR avant tout appel (0 faux positif sur les 50 questions et les 1 296 chunks), garde-fou de modèle Foundry (Prompt Shields), barrière CRAG, règles du générateur. 20 cas adverses défendus sur 20 ; la charge LLM de ces cas passe de 33 k à 5 k tokens.
 
 ## Fonctionnement
 
@@ -62,6 +63,7 @@ python scripts\ingest.py                    # embeddings + index (az login et .e
 python scripts\ask.py                       # session interactive
 python scripts\evaluate.py                  # métriques sur le split dev
 python scripts\evaluate.py --variants rag,crag --judge   # + juge LLM (fidélité, correction)
+python scripts\red_team.py                  # 20 cas d'injection de prompt, verdict déterministe
 ```
 
 ## Données et mentions légales

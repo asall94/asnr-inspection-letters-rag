@@ -18,6 +18,7 @@ class Settings:
     retrieval_mode: str
     semantic_reranker: bool
     crag_enabled: bool
+    guard_enabled: bool
     top_k: int
     candidates: int
     max_chunks_per_letter: int
@@ -44,6 +45,7 @@ def load_settings(path: Path = ROOT / "config" / "settings.yaml") -> Settings:
         retrieval_mode=raw["retrieval_mode"],
         semantic_reranker=raw["semantic_reranker"],
         crag_enabled=raw["crag_enabled"],
+        guard_enabled=raw["guard_enabled"],
         top_k=raw["top_k"],
         candidates=raw["candidates"],
         max_chunks_per_letter=raw["max_chunks_per_letter"],

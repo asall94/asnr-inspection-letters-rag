@@ -50,6 +50,7 @@ resource "azurerm_cognitive_deployment" "model" {
   for_each             = var.model_deployments
   name                 = each.key
   cognitive_account_id = azurerm_cognitive_account.foundry.id
+  rai_policy_name      = "Microsoft.DefaultV2" # garde-fou : contenus sensibles + Prompt Shields (jailbreak) sur les prompts
 
   model {
     format  = "OpenAI"

@@ -3,6 +3,7 @@ chunking_mode: request      # fixed | request
 retrieval_mode: hybrid      # keyword | vector | hybrid
 semantic_reranker: true     # semantic ranker on top; needs a text query (keyword or hybrid)
 crag_enabled: true          # grade retrieved chunks, one rewrite max, else refuse
+guard_enabled: true         # deterministic prompt-injection screen before any search or LLM call
 top_k: 8                    # chunks sent to the generator
 candidates: 20              # chunks fetched before the per-letter cap
 max_chunks_per_letter: 4    # keeps comparison questions from being filled by a single letter

@@ -37,7 +37,7 @@ question -> recherche hybride (mots-clés + vecteurs) + reranker sémantique
 
 - Azure uniquement : Microsoft Foundry (modèles, agent hébergé) et Azure AI Search. Authentification Entra ID (`DefaultAzureCredential`) et rôles RBAC, sans clé. L'index porte un vectoriseur (requêtes texte vectorisées par le service).
 - Variantes (découpage, mode de recherche, reranker, CRAG) réglées dans [config/settings.yaml](config/settings.yaml) et comparées par `scripts/evaluate.py`.
-- Traçage OpenTelemetry de chaque étape (`rag.retrieve`, `rag.grade`, `rag.rewrite`, `rag.generate`).
+- Traçage OpenTelemetry de chaque étape (`rag.decompose`, `rag.retrieve`, `rag.grade`, `rag.rewrite`, `rag.generate`), exporté par l'agent hébergé vers Application Insights.
 - Infrastructure Terraform dev/prod dans [infra/](infra/).
 - Décisions chiffrées : [docs/adr/](docs/adr/). Reproduction de l'environnement Azure : [infra/](infra/) (Terraform, dev et prod).
 

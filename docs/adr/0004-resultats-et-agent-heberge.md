@@ -73,7 +73,8 @@ Le découpage par demande apporte les métadonnées `item_id` : c'est lui qui re
 ## Agent hébergé Foundry
 
 - Agent `asnr-rag-dev`, type hosted, protocole Responses, déployé depuis le code source (`scripts/deploy_agent.py`, paquet de 24 Ko, build distant Python 3.13).
-- L'identité de l'agent reçoit `Search Index Data Reader` et `Cognitive Services OpenAI User` : aucune clé.
+- L'identité de l'agent reçoit `Search Index Data Reader`, `Cognitive Services OpenAI User` et `Monitoring Metrics Publisher` : aucune clé.
+- **Traces** : l'agent exporte ses spans OpenTelemetry vers l'Application Insights du projet (variable de connexion transmise au déploiement, export authentifié par l'identité de l'agent). Vérifié sur 5 requêtes : `invoke_agent`, `rag.question` (attributs : refus, motif, citations, reformulation, tokens), `rag.decompose`, `rag.retrieve`, `rag.grade`, `rag.rewrite`, `rag.generate` et les appels aux déploiements gpt-6-luna et text-embedding-3-small ; un refus par l'écran d'injection apparaît à 0 ms.
 - Appel : `AIProjectClient.get_openai_client(agent_name="asnr-rag-dev").responses.create(...)`. Lookup, comparaison et refus validés de bout en bout, 8 à 16 s à froid.
 - Le paquet embarque uniquement l'exécution (sans PyMuPDF ni BeautifulSoup) ; test `tests/test_agent_package.py`.
 - Environnement prod : `AZURE_ENV_NAME=prod`, même script, agent `asnr-rag-prod`.

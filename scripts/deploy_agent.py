@@ -25,9 +25,10 @@ sys.path.insert(0, str(ROOT / "src"))
 from asnr_rag.config import env  # noqa: E402
 
 RUNTIME = "python_3_13"
-ROLES = (  # least privilege for the agent identity: query the index, call the models
+ROLES = (  # least privilege for the agent identity: query the index, call the models, publish its own traces
     ("Search Index Data Reader", "search"),
     ("Cognitive Services OpenAI User", "foundry"),
+    ("Monitoring Metrics Publisher", "appinsights"),
 )
 SMOKE_QUESTION = "Que demande l'ASNR dans la demande II.2 de la lettre INSSN-DEP-2025-0363 ?"
 
@@ -59,6 +60,7 @@ def resource_ids(rg: str) -> dict[str, str]:
     return {
         "search": az("search", "service", "show", "-g", rg, "-n", search, "--query", "id"),
         "foundry": az("cognitiveservices", "account", "show", "-g", rg, "-n", foundry, "--query", "id"),
+        "appinsights": az("resource", "list", "-g", rg, "--resource-type", "Microsoft.Insights/components", "--query", "[0].id"),
     }
 
 
@@ -110,6 +112,10 @@ def main() -> None:
                 "AZURE_ENV_NAME": environment,
                 "AZURE_SEARCH_ENDPOINT": env("AZURE_SEARCH_ENDPOINT"),
                 "FOUNDRY_OPENAI_ENDPOINT": env("FOUNDRY_OPENAI_ENDPOINT"),
+                # Traces (rag.question > rag.retrieve/grade/rewrite/generate) go to the project's Application Insights,
+                # exported with the agent identity (Entra) instead of the instrumentation key alone.
+                "APPLICATIONINSIGHTS_CONNECTION_STRING": project.telemetry.get_application_insights_connection_string(),
+                "APPLICATIONINSIGHTS_AUTH_MODE": "entra",
             },
         ),
         code=("agent-code.zip", package, "application/zip"),

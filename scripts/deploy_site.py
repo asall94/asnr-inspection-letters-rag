@@ -1,7 +1,9 @@
-"""Recruiter landing page: renders site/index.html with the Foundry URL and publishes it as an Azure Blob static website.
+"""Public page: renders site/index.html (chat box, recorded examples, invitation link) and publishes it as an Azure Blob static website.
 
-The Foundry URL (project identifiers, optional tenant) comes from FOUNDRY_PLAYGROUND_URL in .env: a static page cannot read
-environment variables, so the value is injected here at publication time and stays out of the repository.
+Three values are injected at publication time (a static page cannot read environment variables) and stay out of the repository:
+- FOUNDRY_PLAYGROUND_URL from .env: the invitation link to the agent in Foundry (project identifiers, tenant);
+- the address of the public API (Function App tagged purpose=public-api), when it exists: without it the page shows the examples only;
+- site/examples.json: recorded answers (scripts/build_demo_examples.py).
 
 Usage:
     python scripts/deploy_site.py              # create the storage account if needed, publish the page, print the address
@@ -10,8 +12,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import html
+import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,17 +29,43 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from asnr_rag.config import ROOT, env  # noqa: E402
 
 TEMPLATE = ROOT / "site" / "index.html"
+EXAMPLES = ROOT / "site" / "examples.json"
 PLACEHOLDER = "__FOUNDRY_URL__"
 PORTAL_HOST = "ai.azure.com"
+API_SUFFIX = ".azurewebsites.net"
 PREFERRED_NAME = "asnrrag"  # https://asnrrag.<zone>.web.core.windows.net ; a hashed name is the fallback when it is taken
 UPLOAD_ATTEMPTS = 8  # a fresh role assignment takes a few minutes to apply
+_SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
 
 
-def render(template: str, url: str) -> str:
-    parsed = urlparse(url)
+def api_origin(api_url: str) -> str:
+    """https://<app>.azurewebsites.net, or "" when there is no public API."""
+    if not api_url:
+        return ""
+    parsed = urlparse(api_url)
+    if parsed.scheme != "https" or not (parsed.hostname or "").endswith(API_SUFFIX) or parsed.path not in ("", "/") or parsed.query:
+        raise ValueError(f"the public API must be an https://<app>{API_SUFFIX} address")
+    return f"https://{parsed.hostname}"
+
+
+def render(template: str, foundry_url: str, api_url: str = "", demo_data: dict | None = None) -> str:
+    """Inject the three values; the Content-Security-Policy allows exactly the inline script (SHA-256) and the API origin."""
+    parsed = urlparse(foundry_url)
     if parsed.scheme != "https" or parsed.hostname != PORTAL_HOST:
         raise ValueError(f"FOUNDRY_PLAYGROUND_URL must be an https://{PORTAL_HOST}/ address")
-    return template.replace(PLACEHOLDER, html.escape(url, quote=True))
+    origin = api_origin(api_url)
+    page = (template.replace(PLACEHOLDER, html.escape(foundry_url, quote=True))
+            .replace("__CONNECT_SRC__", origin or "'none'")
+            .replace("__API_URL_JSON__", json.dumps(origin)))
+    script = _SCRIPT.search(page).group(1)
+    digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
+    page = page.replace("'sha256-__CSP_HASH__'", f"'sha256-{digest}'", 1)
+    data = json.dumps(demo_data or {"examples": []}, ensure_ascii=False).replace("<", "\\u003c")  # data block: never closes the tag
+    return page.replace("__EXAMPLES_JSON__", data, 1)
+
+
+def load_demo_data(path: Path = EXAMPLES) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"examples": []}
 
 
 def account_name(subscription_id: str, rg: str) -> str:
@@ -64,19 +95,9 @@ def site_account(rg: str) -> str:
     sys.exit("no free storage account name for the site")
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--teardown", action="store_true")
-    args = ap.parse_args()
-
-    rg = f"rg-asnr-rag-{env('AZURE_ENV_NAME')}"
+def ensure_site_account(rg: str) -> str:
+    """Create the Entra-only storage account with its static website when missing; return its name."""
     name = site_account(rg)
-    if args.teardown:
-        az("storage", "account", "delete", "-g", rg, "-n", name, "--yes")
-        print(f"deleted {name}")
-        return
-
-    page = render(TEMPLATE.read_text(encoding="utf-8"), env("FOUNDRY_PLAYGROUND_URL"))
     if not az("storage", "account", "show", "-g", rg, "-n", name, "--query", "id", check=False):
         az("storage", "account", "create", "-g", rg, "-n", name, "--sku", "Standard_LRS", "--kind", "StorageV2",
            "--allow-shared-key-access", "false", "--allow-blob-public-access", "false", "--min-tls-version", "TLS1_2",
@@ -89,20 +110,54 @@ def main() -> None:
            "--role", "Storage Blob Data Contributor", "--scope", scope)
     az("storage", "blob", "service-properties", "update", "--account-name", name, "--static-website",
        "--index-document", "index.html", "--404-document", "index.html", "--auth-mode", "login")
+    return name
+
+
+def site_origin(rg: str, name: str) -> str:
+    return az("storage", "account", "show", "-g", rg, "-n", name, "--query", "primaryEndpoints.web").rstrip("/")
+
+
+def public_api_url(rg: str) -> str:
+    app = az("functionapp", "list", "-g", rg, "--query", "[?tags.purpose=='public-api'].name | [0]", check=False)
+    if not app or app == "None":
+        return ""
+    host = az("functionapp", "show", "-g", rg, "-n", app, "--query", "properties.defaultHostName", check=False)
+    return f"https://{host}" if host and host != "None" else ""
+
+
+def publish_page(name: str, page: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         target = Path(tmp) / "index.html"
-        target.write_text(page, encoding="utf-8")
+        target.write_bytes(page.encode("utf-8"))  # bytes, not write_text: Windows would turn LF into CRLF inside the hashed script
         for attempt in range(1, UPLOAD_ATTEMPTS + 1):
             out = subprocess.run(
                 ["az", "storage", "blob", "upload", "--account-name", name, "-c", "$web", "-f", str(target), "-n", "index.html",
                  "--content-type", "text/html; charset=utf-8", "--overwrite", "--auth-mode", "login", "-o", "none"],
                 capture_output=True, text=True, encoding="utf-8", shell=sys.platform == "win32")
             if out.returncode == 0:
-                break
+                return
             if attempt == UPLOAD_ATTEMPTS:
                 sys.exit(f"upload failed: {out.stderr.strip()[:400]}")
             time.sleep(30)
-    print("page:", az("storage", "account", "show", "-g", rg, "-n", name, "--query", "primaryEndpoints.web"))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--teardown", action="store_true")
+    args = ap.parse_args()
+
+    rg = f"rg-asnr-rag-{env('AZURE_ENV_NAME')}"
+    if args.teardown:
+        name = site_account(rg)
+        az("storage", "account", "delete", "-g", rg, "-n", name, "--yes")
+        print(f"deleted {name}")
+        return
+
+    name = ensure_site_account(rg)
+    api = public_api_url(rg)
+    page = render(TEMPLATE.read_text(encoding="utf-8"), env("FOUNDRY_PLAYGROUND_URL"), api, load_demo_data())
+    publish_page(name, page)
+    print("page:", site_origin(rg, name) + "/", "| live API:", api or "none (examples only)")
 
 
 if __name__ == "__main__":

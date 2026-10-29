@@ -4,17 +4,154 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="6; url=__FOUNDRY_URL__">
-  <title>Assistant ASNR : accès via Microsoft Foundry</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__CSP_HASH__'; style-src 'unsafe-inline'; connect-src __CONNECT_SRC__; base-uri 'none'; form-action 'none'">
+  <title>Assistant ASNR : lettres de suite d'inspection</title>
   <style>
-    body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 18vh auto; padding: 0 1rem; color: #1b1b1b; }
-    a.button { display: inline-block; margin-top: 1rem; padding: .6rem 1.2rem; background: #0f6cbd; color: #fff; text-decoration: none; border-radius: 4px; }
+    body { font: 16px/1.55 system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 2rem 1rem 3rem; color: #1b1b1b; }
+    h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+    h2 { font-size: 1.1rem; margin-top: 2rem; }
+    .muted { color: #555; font-size: .9rem; }
+    textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .6rem; border: 1px solid #888; border-radius: 4px; }
+    button, a.button { display: inline-block; margin-top: .6rem; padding: .55rem 1.1rem; font: inherit; background: #0f6cbd; color: #fff;
+      border: 0; border-radius: 4px; text-decoration: none; cursor: pointer; }
+    button[disabled] { background: #7a9cbf; cursor: wait; }
+    .answer { white-space: pre-wrap; background: #f3f6f9; border-left: 4px solid #0f6cbd; padding: .7rem .9rem; border-radius: 0 4px 4px 0; }
+    details { margin: .5rem 0; } summary { cursor: pointer; font-weight: 600; }
+    footer { margin-top: 2.5rem; border-top: 1px solid #ddd; padding-top: 1rem; }
   </style>
 </head>
 <body>
   <h1>Assistant de consultation des lettres de suite d'inspection de l'ASNR</h1>
-  <p>L'assistant s'exécute dans <strong>Microsoft Foundry</strong> (Azure). Vous allez être redirigé vers Foundry dans quelques secondes.</p>
-  <p>Connexion avec le compte invité reçu par e-mail.</p>
-  <a class="button" href="__FOUNDRY_URL__">Ouvrir Microsoft Foundry</a>
+  <p>Retrouve une demande ou une observation dans les lettres de suite d'inspection de l'ASNR (Services centraux d'EDF, 2023-2026),
+     avec une citation exacte (n° de lettre et n° de demande), et refuse de répondre sans preuve.</p>
+
+  <form id="form" hidden>
+    <label for="q"><strong>Votre question</strong></label>
+    <textarea id="q" rows="3" maxlength="400" required placeholder="Ex. : Que demande la demande II.2 de la lettre INSSN-DEP-2025-0363 ?"></textarea>
+    <button id="send" type="submit">Poser la question</button>
+    <p id="quota" class="muted" aria-live="polite"></p>
+  </form>
+  <p id="notice" class="muted" aria-live="polite"></p>
+  <section id="result" hidden aria-live="polite">
+    <h2>Réponse</h2>
+    <p id="answer" class="answer"></p>
+  </section>
+
+  <section>
+    <h2>Exemples de questions</h2>
+    <p id="examples-note" class="muted"></p>
+    <div id="examples"></div>
+  </section>
+
+  <p><a class="button" href="__FOUNDRY_URL__">Accès complet dans Microsoft Foundry (sur invitation)</a></p>
+
+  <footer class="muted">
+    Documents publics publiés par l'<a href="https://www.asnr.fr">ASNR</a> (<a href="https://www.asnr.fr/mentions-legales">mentions légales</a>).
+    Démonstration technique indépendante, non affiliée à l'ASNR ni à EDF. Les questions ne sont pas conservées.
+    Les réponses reformulent les lettres : elles ne constituent pas une interprétation réglementaire.
+  </footer>
+
+  <script id="examples-data" type="application/json">__EXAMPLES_JSON__</script>
+  <script>
+(function () {
+  "use strict";
+  var API = __API_URL_JSON__;
+  var data = JSON.parse(document.getElementById("examples-data").textContent);
+  var $ = function (id) { return document.getElementById(id); };
+  var TIMEOUT_MS = 120000;
+
+  function text(el, value) { el.textContent = value; }
+
+  // **bold** markers of the agent become <strong> nodes; everything else stays plain text (no innerHTML)
+  function rich(el, value) {
+    el.textContent = "";
+    String(value).split("**").forEach(function (part, i) {
+      if (!part) { return; }
+      var node = i % 2 ? document.createElement("strong") : document.createTextNode("");
+      if (i % 2) { node.textContent = part; } else { node.nodeValue = part; }
+      el.appendChild(node);
+    });
+  }
+
+  function renderExamples() {
+    var box = $("examples");
+    (data.examples || []).forEach(function (item) {
+      var d = document.createElement("details");
+      var s = document.createElement("summary");
+      var a = document.createElement("p");
+      text(s, item.question);
+      rich(a, item.answer);
+      a.className = "answer";
+      d.appendChild(s);
+      d.appendChild(a);
+      box.appendChild(d);
+    });
+    text($("examples-note"), data.generated_at
+      ? "Réponses enregistrées de l'assistant le " + data.generated_at.slice(0, 10) + " : elles s'affichent sans appel en direct."
+      : "");
+  }
+
+  function showQuota(s) {
+    if (typeof s.remaining_user !== "number") { return; }
+    text($("quota"), "Il vous reste " + s.remaining_user + " question(s) sur " + s.max_per_user +
+      " aujourd'hui ; " + s.remaining_global + " au total pour la démonstration.");
+  }
+
+  function setLive(s) {
+    var open = s.status === "ok" && s.enabled && s.remaining_user > 0 && s.remaining_global > 0;
+    $("form").hidden = !open;
+    if (s.enabled) { showQuota(s); }
+    text($("notice"), open ? "" : (s.message || "La démonstration en direct n'est pas disponible : voir les exemples ci-dessous."));
+  }
+
+  function call(path, options) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
+    options = options || {};
+    options.signal = ctl.signal;
+    options.cache = "no-store";
+    return fetch(API + path, options).then(function (r) {
+      return r.json().then(function (body) { return { code: r.status, body: body }; });
+    }).finally(function () { clearTimeout(timer); });
+  }
+
+  function refreshStatus() {
+    call("/api/status").then(function (r) { setLive(r.body); })
+      .catch(function () { setLive({ status: "unavailable", message: "L'assistant ne répond pas pour le moment : voir les exemples ci-dessous." }); });
+  }
+
+  $("form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var send = $("send");
+    send.disabled = true;
+    $("result").hidden = true;
+    text($("notice"), "Recherche en cours : jusqu'à 30 secondes pour la première question.");
+    call("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                       body: JSON.stringify({ question: $("q").value }) })
+      .then(function (r) {
+        if (r.body.status === "ok") {
+          rich($("answer"), r.body.answer);
+          $("result").hidden = false;
+          text($("notice"), "");
+          showQuota(r.body);
+        } else {
+          text($("notice"), r.body.message || "Question non traitée.");
+          showQuota(r.body);
+        }
+        if (r.code === 429 || r.code === 503) { refreshStatus(); }
+      })
+      .catch(function () { text($("notice"), "L'assistant ne répond pas pour le moment : voir les exemples ci-dessous."); })
+      .finally(function () { send.disabled = false; });
+  });
+
+  renderExamples();
+  if (API) {
+    refreshStatus();
+  } else {
+    text($("notice"), "Les questions en direct ne sont pas ouvertes : les exemples ci-dessous sont des réponses enregistrées.");
+  }
+})();
+  </script>
 </body>
 </html>

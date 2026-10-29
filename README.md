@@ -55,6 +55,16 @@ project = AIProjectClient(endpoint=FOUNDRY_PROJECT_ENDPOINT, credential=DefaultA
 project.get_openai_client(agent_name="asnr-rag-dev").responses.create(input="Que demande la demande II.2 de la lettre INSSN-DEP-2025-0363 ?")
 ```
 
+## Démo publique sans invitation
+
+**https://asnrrag.z28.web.core.windows.net/** : une zone de question (3 questions par visiteur et 15 par jour au total, réglables par variables d'environnement), 8 exemples enregistrés toujours affichés, et un lien vers l'accès complet Foundry sur invitation. La page appelle une Azure Function qui interroge l'agent hébergé avec sa propre identité managée ([ADR-0008](docs/adr/0008-acces-public-plafonne.md)).
+
+```powershell
+python scripts\build_demo_examples.py   # enregistre les réponses d'exemple depuis l'agent déployé
+python scripts\deploy_public_api.py     # fonction, rôles, CORS, plafonds lus dans .env ; --settings-only pour changer les plafonds
+python scripts\deploy_site.py           # publie la page
+```
+
 ## Démarrage rapide
 
 ```powershell

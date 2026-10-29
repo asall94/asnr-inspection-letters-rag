@@ -1,12 +1,19 @@
-"""Recruiter page: template rendering and storage account naming (no Azure call)."""
+"""Public page: rendering (injection of the three values, Content-Security-Policy, safe data block) and storage account naming."""
 from __future__ import annotations
 
+import base64
+import hashlib
 import importlib.util
+import json
+import re
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+SUBSCRIPTION = "00000000-0000-0000-0000-000000000000"  # placeholder: the real identifier stays out of the repository
+FOUNDRY = "https://ai.azure.com/nextgen/r/abc,rg-x,,acct,proj/build/agents/asnr-rag-dev/build?tid=11111111-2222&x=\"y\""
+API = "https://func-asnr-rag-dev.azurewebsites.net"
 
 
 @pytest.fixture(scope="module")
@@ -17,32 +24,80 @@ def site():
     return module
 
 
-def test_template_carries_the_url_twice_and_no_hardcoded_target(site):
-    text = site.TEMPLATE.read_text(encoding="utf-8")
-    assert text.count(site.PLACEHOLDER) == 2 and "ai.azure.com" not in text
+@pytest.fixture(scope="module")
+def template(site):
+    return site.TEMPLATE.read_text(encoding="utf-8")
 
 
-def test_render_injects_an_escaped_portal_url(site):
-    url = "https://ai.azure.com/nextgen/r/abc,rg-x,,acct,proj/build/agents?tid=11111111-2222&x=\"y\""
-    page = site.render(site.TEMPLATE.read_text(encoding="utf-8"), url)
-    assert site.PLACEHOLDER not in page and page.count("&amp;x=&quot;y&quot;") == 2
-    assert "redirigé vers Foundry" in page and 'http-equiv="refresh"' in page
+def inline_script(page: str) -> str:
+    return re.search(r"<script>(.*?)</script>", page, re.S).group(1)
 
 
-@pytest.mark.parametrize("url", ["http://ai.azure.com/x", "https://evil.example/ai.azure.com", "https://ai.azure.com.evil.example/", "javascript:alert(1)", ""])
-def test_render_rejects_other_targets(site, url):
+def test_template_has_no_hardcoded_target_and_one_slot_per_value(site, template):
+    assert template.count(site.PLACEHOLDER) == 1 and "ai.azure.com" not in template and "azurewebsites" not in template
+    for slot in ("__CSP_HASH__", "__CONNECT_SRC__", "__API_URL_JSON__", "__EXAMPLES_JSON__"):
+        assert template.count(slot) == 1, slot
+
+
+def test_render_injects_the_escaped_invitation_link_and_the_api(site, template):
+    page = site.render(template, FOUNDRY, API, {"examples": []})
+    assert "&amp;x=&quot;y&quot;" in page and page.count("tid=11111111-2222") == 1
+    assert 'var API = "https://func-asnr-rag-dev.azurewebsites.net";' in page
+    assert f"connect-src {API};" in page
+    assert not any(slot in page for slot in ("__CSP_HASH__", "__CONNECT_SRC__", "__API_URL_JSON__", "__EXAMPLES_JSON__", site.PLACEHOLDER))
+
+
+def test_csp_allows_exactly_the_inline_script(site, template):
+    page = site.render(template, FOUNDRY, API, {"examples": []})
+    digest = base64.b64encode(hashlib.sha256(inline_script(page).encode()).digest()).decode()
+    assert f"script-src 'sha256-{digest}'" in page and "default-src 'none'" in page and "unsafe-eval" not in page
+    assert "unsafe-inline" not in re.search(r"script-src [^;]*;", page).group(0)
+
+
+def test_examples_cannot_break_out_of_their_data_block(site, template):
+    evil = {"examples": [{"question": "q", "answer": "</script><script>alert(1)</script> <!-- __CSP_HASH__"}]}
+    page = site.render(template, FOUNDRY, API, evil)
+    block = re.search(r'<script id="examples-data" type="application/json">(.*?)</script>', page, re.S).group(1)
+    assert "<" not in block and json.loads(block) == evil
+    assert page.count("<script") == 2  # the data block and the inline script only
+
+
+def test_without_api_the_page_shows_examples_only(site, template):
+    page = site.render(template, FOUNDRY)
+    assert "connect-src 'none'" in page and 'var API = "";' in page
+
+
+@pytest.mark.parametrize("url", ["http://ai.azure.com/x", "https://evil.example/ai.azure.com", "https://ai.azure.com.evil.example/",
+                                 "javascript:alert(1)", ""])
+def test_render_rejects_other_invitation_targets(site, url):
     with pytest.raises(ValueError):
         site.render("x", url)
 
 
-def test_account_name_is_valid_and_stable(site):
-    name = site.account_name("9b002981-82da-4e3f-b671-dac15978db4c", "rg-asnr-rag-dev")
-    assert name == site.account_name("9b002981-82da-4e3f-b671-dac15978db4c", "rg-asnr-rag-dev")
-    assert 3 <= len(name) <= 24 and name.isalnum() and name == name.lower()
-    assert name != site.account_name("9b002981-82da-4e3f-b671-dac15978db4c", "rg-asnr-rag-prod")
+@pytest.mark.parametrize("api", ["http://f.azurewebsites.net", "https://evil.example", "https://f.azurewebsites.net.evil.example",
+                                 "https://f.azurewebsites.net/api?x=1", "https://f.azurewebsites.net/path"])
+def test_render_rejects_other_api_targets(site, template, api):
+    with pytest.raises(ValueError):
+        site.render(template, FOUNDRY, api)
+
+
+def test_api_origin_drops_a_trailing_slash(site):
+    assert site.api_origin(API + "/") == API and site.api_origin("") == ""
 
 
 def test_readable_name_comes_first_and_the_hashed_name_is_the_fallback(site):
-    names = site.candidate_names("9b002981-82da-4e3f-b671-dac15978db4c", "rg-asnr-rag-dev")
-    assert names[0] == "asnrrag" and names[1] == site.account_name("9b002981-82da-4e3f-b671-dac15978db4c", "rg-asnr-rag-dev")
+    names = site.candidate_names(SUBSCRIPTION, "rg-asnr-rag-dev")
+    assert names[0] == "asnrrag" and names[1] == site.account_name(SUBSCRIPTION, "rg-asnr-rag-dev")
     assert all(3 <= len(n) <= 24 and n.isalnum() and n == n.lower() for n in names)
+    assert names[1] != site.account_name(SUBSCRIPTION, "rg-asnr-rag-prod")
+
+
+def test_rendered_page_uses_unix_newlines_so_the_hash_matches_the_served_bytes(site, template):
+    page = site.render(template, FOUNDRY, API, {"examples": [{"kind": "lookup", "question": "q", "answer": "a\nb"}]})
+    assert "\r" not in page
+
+
+def test_recorded_examples_file_is_valid_when_present(site):
+    data = site.load_demo_data()
+    for item in data.get("examples", []):
+        assert item["kind"] in ("lookup", "comparison", "refusal", "robustness") and item["question"] and item["answer"]

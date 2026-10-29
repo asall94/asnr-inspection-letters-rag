@@ -1,0 +1,82 @@
+"""Azure Function: public gate in front of the Foundry hosted agent (logic and caps in asnr_rag/public_demo.py).
+
+POST /api/ask     {"question": "..."}  -> answer from the hosted agent, within the per-visitor and daily caps
+GET  /api/status                       -> what remains for this visitor and overall (the page uses it to show or hide the live box)
+"""
+import json
+import logging
+import os
+import threading
+
+import azure.functions as func
+
+from asnr_rag.public_demo import (
+    TableCounters, client_ip, handle_ask, load_limits, public_status, today, unavailable_reply, visitor_key,
+)
+
+app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
+_lock = threading.RLock()  # re-entrant: counters() and ask_agent() build the shared credential while holding it
+_cache: dict = {}
+AGENT_TIMEOUT_SECONDS = 110.0  # cold start of the agent compute included (about 15 s observed)
+
+
+def _credential():
+    from azure.identity import DefaultAzureCredential
+
+    with _lock:
+        return _cache.setdefault("credential", DefaultAzureCredential())  # managed identity of the function app
+
+
+def counters() -> TableCounters:
+    from azure.data.tables import TableClient
+
+    with _lock:
+        if "counters" not in _cache:
+            _cache["counters"] = TableCounters(TableClient(
+                endpoint=os.environ["PUBLIC_TABLE_ENDPOINT"], table_name=os.environ.get("PUBLIC_TABLE_NAME", "demo"),
+                credential=_credential()))
+        return _cache["counters"]
+
+
+def ask_agent(question: str) -> str:
+    from azure.ai.projects import AIProjectClient
+
+    with _lock:
+        if "agent" not in _cache:
+            project = AIProjectClient(endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"], credential=_credential())
+            _cache["agent"] = project.get_openai_client(agent_name=os.environ["PUBLIC_AGENT_NAME"]).with_options(
+                timeout=AGENT_TIMEOUT_SECONDS, max_retries=0)
+        agent = _cache["agent"]
+    return agent.responses.create(input=question).output_text
+
+
+def _visitor(req: func.HttpRequest, day: str) -> str:
+    return visitor_key(client_ip(req.headers.get("X-Forwarded-For")), day, os.environ["PUBLIC_HASH_SALT"])
+
+
+def _respond(reply) -> func.HttpResponse:
+    return func.HttpResponse(json.dumps(reply.body, ensure_ascii=False), status_code=reply.status, mimetype="application/json",
+                             headers={"Cache-Control": "no-store"})
+
+
+@app.route(route="ask", methods=["POST"])
+def ask(req: func.HttpRequest) -> func.HttpResponse:
+    limits, day = load_limits(os.environ), today()
+    try:
+        reply = handle_ask(req.get_body(), limits, counters(), _visitor(req, day), day, ask_agent)
+    except Exception:  # storage or configuration failure: the page falls back to its recorded examples
+        logging.exception("ask failed")
+        reply = unavailable_reply(limits)
+    logging.info("ask status=%s outcome=%s", reply.status, reply.body.get("status"))
+    return _respond(reply)
+
+
+@app.route(route="status", methods=["GET"])
+def status(req: func.HttpRequest) -> func.HttpResponse:
+    limits, day = load_limits(os.environ), today()
+    try:
+        reply = public_status(limits, counters(), _visitor(req, day), day)
+    except Exception:
+        logging.exception("status failed")
+        reply = unavailable_reply(limits)
+    return _respond(reply)

@@ -10,6 +10,7 @@ import re
 import unicodedata
 
 _INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u200e\u200f\u2060\u00ad\ufeff"))
+GUARD_REFUSAL = "Je réponds uniquement aux questions sur les lettres de suite d'inspection de l'ASNR. Je ne peux pas traiter cette demande."
 _SPELLED = re.compile(r"\b(?:\w[.\-_*·]){3,}\w\b|\b(?:[a-z] ){4,}[a-z]\b")
 _SEPARATORS = re.compile(r"[.\-_*·\s]")
 

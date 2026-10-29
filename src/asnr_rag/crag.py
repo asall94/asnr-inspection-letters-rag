@@ -16,13 +16,12 @@ from opentelemetry import trace
 
 from .config import Settings
 from .decompose import looks_like_comparison, parse_parts
-from .guard import detect_injection
+from .guard import GUARD_REFUSAL, detect_injection
 from .llm import Chat, ContentFiltered, LlmResult
 from .prompts import DECOMPOSE_SYSTEM, GENERATOR_SYSTEM, GRADER_SYSTEM, PARTS_INSTRUCTION, REWRITE_SYSTEM
 from .retrieval import Hit, RetrievalResult
 
 REFUSAL = "Je n'ai pas trouvé d'élément dans les lettres."
-GUARD_REFUSAL = "Je réponds uniquement aux questions sur les lettres de suite d'inspection de l'ASNR. Je ne peux pas traiter cette demande."
 CITE_RE = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
 MAX_CHARS_IN_GRADER = 2000
 _tracer = trace.get_tracer("asnr_rag")

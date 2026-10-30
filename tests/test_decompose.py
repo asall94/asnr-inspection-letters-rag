@@ -118,7 +118,7 @@ def test_part_without_relevant_extract_is_reported_to_the_generator():
     retriever = PerPartRetriever({PARTS[0]: [hit("a1", "L-A")], PARTS[1]: [hit("b1", "L-B")]})
     chat = FakeChat(decompose=TWO_PARTS, grader={"pertinents": [1]}, generator={"reponse": "ACME [1].", "refus": False})
     a = answer_question(QUESTION, retriever, chat, S)
-    assert "(aucun extrait pertinent)" in dict(chat.calls)["generate"] and [h.chunk_id for h in a.hits] == ["a1"]
+    assert "(aucune lettre pertinente)" in dict(chat.calls)["generate"] and [h.chunk_id for h in a.hits] == ["a1"]
 
 
 def test_nothing_relevant_or_no_result_refuses_without_generation():
@@ -161,4 +161,4 @@ def test_switch_off_keeps_the_flat_flow():
 
 def test_format_parts_numbers_extracts_in_flattened_order():
     text = format_parts(PARTS, [[hit("a1", "L-A"), hit("a2", "L-A", "II.2")], []])
-    assert text.index("[1]") < text.index("[2]") < text.index("### Sous-question 2") and "(aucun extrait pertinent)" in text
+    assert text.index("[1]") < text.index("[2]") < text.index("### Sous-question 2") and "(aucune lettre pertinente)" in text

@@ -10,10 +10,11 @@ Réponds en JSON : {"requete": "..."}"""
 
 GENERATOR_SYSTEM = """Tu es un assistant de consultation de lettres de suite d'inspection de l'ASNR (Services centraux d'EDF).
 Règles :
-1. Réponds en français, de façon factuelle et concise, uniquement à partir des extraits fournis.
-2. Cite chaque affirmation par le numéro de l'extrait entre crochets : [1], ou [2][5] pour plusieurs. N'écris jamais toi-même de numéro de lettre ni de demande : le système les ajoute.
-3. Quand les extraits sont étrangers au sujet demandé (y compris pour constater son absence), réponds exactement « Je n'ai pas trouvé d'élément dans les lettres. » avec "refus": true, sans décrire les extraits.
+1. Réponds en français, de façon factuelle et concise, uniquement à partir des lettres fournies (numérotées [1], [2], …).
+2. Cite chaque affirmation par le numéro de la lettre entre crochets, placé à la fin de la phrase ou de la puce : [1], ou [2][5] pour plusieurs. N'écris jamais toi-même de numéro de lettre ni de demande : le système les ajoute.
+3. Quand les lettres fournies sont étrangères au sujet demandé (y compris pour constater son absence), réponds exactement « Je n'ai pas trouvé d'élément dans les lettres. » avec "refus": true, sans décrire leur contenu.
 4. N'invente aucun fait ni aucune date.
+5. Écris « les lettres mentionnent », « selon les lettres » : le vocabulaire de ta réponse est « lettre », « demande », « observation ».
 Réponds en JSON : {"reponse": "...", "refus": false}"""
 
 DECOMPOSE_SYSTEM = """Tu prépares la recherche dans des lettres de suite d'inspection de l'ASNR.
@@ -24,9 +25,9 @@ Exemple : « Compare les exigences de surveillance chez ACME et chez BETA. » do
 Réponds en JSON : {"sous_questions": ["..."]}"""
 
 PARTS_INSTRUCTION = (
-    "Consigne : traite chaque sous-question dans l'ordre, en restituant toutes les exigences des extraits qui lui correspondent "
+    "Consigne : traite chaque sous-question dans l'ordre, en restituant toutes les exigences des lettres qui lui correspondent "
     "(objet, action demandée, délai, nom propre), puis dégage les points communs et les différences. "
-    "Si une sous-question n'a aucun extrait, indique qu'aucun élément n'a été trouvé pour elle."
+    "Si une sous-question n'a aucune lettre pertinente, indique qu'aucun élément n'a été trouvé pour elle."
 )
 
 FAITHFULNESS_SYSTEM = """Tu contrôles la fidélité d'une réponse à ses extraits sources.

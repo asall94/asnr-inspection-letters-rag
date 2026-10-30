@@ -41,3 +41,8 @@ def test_runtime_does_not_import_the_pdf_stack():
 def test_agent_requirements_match_project_pins():
     project, agent = _pins(ROOT / "requirements.txt"), _pins(ROOT / "agent" / "requirements.txt")
     assert agent and all(project.get(name) == version for name, version in agent.items())
+
+
+def test_agent_server_core_is_pinned_next_to_its_responses_package():
+    # the remote build resolves unpinned dependencies at deployment time: an unpinned core once broke the container start
+    assert {"azure-ai-agentserver-core", "azure-ai-agentserver-responses"} <= set(_pins(ROOT / "agent" / "requirements.txt"))

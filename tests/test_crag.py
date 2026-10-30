@@ -61,9 +61,18 @@ def test_citations_come_from_metadata_and_unknown_extracts_are_reported():
     assert [c.item_id for c in cited] == ["II.1", "II.2"] and invalid == [7, 9]
 
 
-def test_synthesis_chunk_is_cited_as_synthese():
-    synthese = dataclasses.replace(hit(item=""), item_type="synthese")
-    assert render_citations("x [1]", [synthese])[0] == "x [INSSN-DCN-2025-0351, synthèse]"
+def test_unnumbered_passage_is_cited_with_its_page():
+    synthese = dataclasses.replace(hit(item=""), item_type="synthese", page=4)
+    assert render_citations("x [1]", [synthese])[0] == "x [INSSN-DCN-2025-0351, synthèse p. 4]"
+    section = dataclasses.replace(hit(item=""), item_type="section", page=2)
+    assert render_citations("y [1]", [section])[0] == "y [INSSN-DCN-2025-0351, section p. 2]"
+
+
+def test_generator_prompt_speaks_of_letters_and_cites_at_the_end_of_the_sentence():
+    from asnr_rag.prompts import GENERATOR_SYSTEM, PARTS_INSTRUCTION
+
+    assert "les lettres mentionnent" in GENERATOR_SYSTEM and "à la fin de la phrase ou de la puce" in GENERATOR_SYSTEM
+    assert "extrait" not in GENERATOR_SYSTEM.lower() and "extrait" not in PARTS_INSTRUCTION.lower()
 
 
 def test_answer_without_citation_is_flagged():

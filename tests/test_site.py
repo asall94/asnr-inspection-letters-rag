@@ -46,9 +46,25 @@ def test_page_is_a_keyboard_driven_chat_without_unsafe_dom_calls(template):
     assert not any(bad in script for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "eval(", "document.write"))
 
 
-def test_citations_are_shown_as_labelled_badges(template):
+def test_citations_become_numbered_markers_and_source_chips_opening_a_dialog(template):
     script = inline_script(template)
-    assert 'node("span", "src"' in script and "Source : lettre" in script and "Sources : n° de lettre · n° de demande" in script
+    assert 'node("button", "ref"' in script and 'node("button", "src"' in script and "showModal" in script
+    assert "/api/source?letter=" in script and "<dialog" in template and 'id="srcclose"' in template
+    assert r"\[([^\[\],]+),([^\[\],]+)\]" in script  # same citation grammar as the backend
+
+
+def test_the_interface_never_writes_optional_plurals_and_counts_dynamically(template):
+    assert not re.search(r"\w\(s\)", template)
+    assert 'plural(info.remaining_user, "question", "questions")' in inline_script(template)
+
+
+def test_interface_uses_business_vocabulary_and_four_example_cards(template):
+    assert "Base de connaissance : lettres de suite d'inspection · EDF · 2023-2026" in template
+    script = inline_script(template)
+    assert "Plus d'exemples" not in template
+    for label in ("Retrouver une exigence", "Comparer des fournisseurs", "Refus sans preuve", "Résistance aux détournements"):
+        assert label in script
+    assert ".card:hover .full" in template and ".card:focus-visible .full" in template  # full question on hover and keyboard focus
 
 
 def test_render_injects_the_escaped_invitation_link_and_the_api(site, template):
@@ -111,5 +127,11 @@ def test_rendered_page_uses_unix_newlines_so_the_hash_matches_the_served_bytes(s
 
 def test_recorded_examples_file_is_valid_when_present(site):
     data = site.load_demo_data()
-    for item in data.get("examples", []):
-        assert item["kind"] in ("lookup", "comparison", "refusal", "robustness") and item["question"] and item["answer"]
+    examples = data.get("examples", [])
+    assert not examples or sorted(i["kind"] for i in examples) == ["comparison", "lookup", "refusal", "robustness"]
+    for item in examples:
+        assert item["question"] and item["answer"] and not re.search(r"\w\(s\)", item["answer"] + item["question"])
+        for source in item.get("sources", []):
+            assert source["letter"] and source["item"] and source["passages"]
+            assert all(p["text"] and len(p["text"]) <= 6000 for p in source["passages"])
+            assert all(not p.get("url") or p["url"].startswith("https://") for p in source["passages"])

@@ -56,7 +56,7 @@ def main() -> None:
     names = [v.strip() for v in args.variants.split(",")]
     unknown = [v for v in names if v not in VARIANTS]
     if unknown:
-        sys.exit(f"Unknown variant(s): {unknown}")
+        sys.exit(f"Unknown variant{'s' if len(unknown) > 1 else ''}: {unknown}")
 
     if args.rejudge:  # replay the judge on saved answers: no generation, no search
         pipeline = RagPipeline()

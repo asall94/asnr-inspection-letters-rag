@@ -28,14 +28,26 @@
     #thread { max-width: 46rem; margin: 0 auto; padding: 1.2rem 1rem .6rem; display: flex; flex-direction: column; gap: .9rem; }
     .msg { display: flex; }
     .msg.user { justify-content: flex-end; }
-    .bubble { max-width: 88%; padding: .6rem .9rem; border-radius: 1.1rem; overflow-wrap: anywhere; }
+    .bubble { max-width: 90%; padding: .6rem .9rem; border-radius: 1.1rem; overflow-wrap: anywhere; }
     .bot .bubble { background: var(--bot); border-top-left-radius: .3rem; }
     .user .bubble { background: var(--user); color: #fff; border-top-right-radius: .3rem; }
+    .user .text { white-space: pre-wrap; }
     .bubble.error { border: 1px solid var(--err); }
-    .text { white-space: pre-wrap; }
-    .meta { margin-top: .35rem; font-size: .74rem; color: var(--muted); }
-    .src { display: inline-block; margin: 0 .1rem; padding: 0 .5rem; border-radius: .7rem; background: var(--chip); color: var(--chipfg);
-           font-size: .76rem; font-weight: 600; white-space: nowrap; }
+    .text p { margin: .35rem 0; }
+    .text ul, .text ol { margin: .35rem 0; padding-left: 1.25rem; }
+    .text li { margin: .3rem 0; }
+    .text > :first-child { margin-top: 0; }
+    .text > :last-child { margin-bottom: 0; }
+    .meta { margin-top: .4rem; font-size: .74rem; color: var(--muted); }
+    .ref { display: inline-grid; place-items: center; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; margin: 0 .12rem; border: 0;
+           border-radius: .6rem; background: var(--chip); color: var(--chipfg); font: inherit; font-size: .7rem; font-weight: 700;
+           cursor: pointer; vertical-align: .1em; }
+    .ref:hover, .ref:focus-visible { background: var(--accent); color: #fff; outline: none; }
+    .sources { margin-top: .6rem; padding-top: .5rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .35rem;
+               align-items: center; font-size: .76rem; color: var(--muted); }
+    .src { border: 0; border-radius: .7rem; padding: .1rem .55rem; background: var(--chip); color: var(--chipfg); font: inherit;
+           font-size: .76rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .src:hover, .src:focus-visible { background: var(--accent); color: #fff; outline: none; }
     .dots span { display: inline-block; width: .45rem; height: .45rem; margin: 0 .12rem; border-radius: 50%; background: var(--muted);
                  animation: blink 1.2s infinite both; }
     .dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
@@ -43,14 +55,15 @@
     @media (prefers-reduced-motion: reduce) { .dots span { animation: none; opacity: .6; } }
     #suggest { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
     @media (max-width: 34rem) { #suggest { grid-template-columns: 1fr; } }
-    .card { text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: .9rem;
-            padding: .6rem .8rem; cursor: pointer; }
+    .card { position: relative; display: flex; flex-direction: column; justify-content: flex-start; text-align: left; font: inherit; color: inherit;
+            background: var(--card); border: 1px solid var(--line); border-radius: .9rem; padding: .6rem .8rem; cursor: pointer; }
     .card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
-    .card .tag { display: block; font-size: .72rem; font-weight: 650; color: var(--accent); margin-bottom: .15rem; }
+    .tag { display: block; font-size: .72rem; font-weight: 650; color: var(--accent); margin-bottom: .15rem; }
     .card .q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .88rem; }
-    #more { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; gap: .6rem; }
-    #more[hidden] { display: none; }
-    .link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: .82rem; cursor: pointer; justify-self: start; }
+    .card .full { display: none; position: absolute; z-index: 5; left: -1px; right: -1px; top: -1px; min-height: calc(100% + 2px);
+                  padding: .6rem .8rem; background: var(--card); border: 1px solid var(--accent); border-radius: .9rem;
+                  box-shadow: 0 8px 22px rgba(0, 0, 0, .2); font-size: .88rem; }
+    .card:hover .full, .card:focus-visible .full { display: block; }
     .composer { border-top: 1px solid var(--line); background: var(--bg); }
     .composer .in { max-width: 46rem; margin: 0 auto; padding: .7rem 1rem .5rem; }
     .box { display: flex; align-items: flex-end; gap: .5rem; border: 1px solid var(--line); border-radius: 1.4rem; padding: .35rem .4rem .35rem 1rem; }
@@ -61,20 +74,34 @@
             display: grid; place-items: center; }
     #send[disabled] { opacity: .35; cursor: default; }
     .hint { margin: .35rem .2rem 0; min-height: 1.1rem; font-size: .76rem; color: var(--muted); }
-    .legal { margin: 0; padding: 0 1rem .8rem; max-width: 46rem; margin-inline: auto; font-size: .7rem; color: var(--muted); }
+    .legal { margin: 0 auto; padding: 0 1rem .8rem; max-width: 46rem; font-size: .7rem; color: var(--muted); }
+    dialog { border: 0; border-radius: 1rem; padding: 0; width: min(42rem, 92vw); background: var(--bg); color: var(--fg);
+             box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
+    dialog::backdrop { background: rgba(0, 0, 0, .45); }
+    .dlg { display: flex; flex-direction: column; max-height: 82vh; }
+    .dlg-head { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1rem .7rem; border-bottom: 1px solid var(--line); }
+    .dlg-head h2 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+    #srcclose { flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: var(--bot); color: inherit; font-size: 1.2rem;
+                line-height: 1; cursor: pointer; }
+    #srcbody { overflow-y: auto; padding: .8rem 1rem .4rem; }
+    .passage h3 { margin: .2rem 0 .1rem; font-size: .92rem; }
+    .passage .sub { margin-bottom: .35rem; }
+    .passage .raw { white-space: pre-wrap; font-size: .9rem; background: var(--bot); padding: .7rem .8rem; border-radius: .7rem; margin: 0 0 1rem;
+                    overflow-wrap: anywhere; }
+    .dlg-foot { padding: .5rem 1rem 1rem; font-size: .82rem; }
   </style>
 </head>
 <body>
   <header>
     <div class="bar">
-      <div><h1>Assistant ASNR</h1><div class="sub">Lettres de suite d'inspection · EDF · 2023-2026</div></div>
+      <div><h1>Assistant ASNR</h1><div class="sub">Base de connaissance : lettres de suite d'inspection · EDF · 2023-2026</div></div>
       <a class="access" href="__FOUNDRY_URL__">Accès Foundry (invitation)</a>
     </div>
   </header>
 
   <main id="main">
     <div id="thread" role="log" aria-live="polite" aria-label="Conversation">
-      <div class="msg bot"><div class="bubble"><div class="text">Bonjour ! Posez-moi une question sur les lettres de suite d'inspection de l'ASNR. Je cite mes sources (lettre et demande) et je refuse de répondre sans preuve.</div></div></div>
+      <div class="msg bot"><div class="bubble"><div class="text"><p>Bonjour ! Interrogez la base de connaissance des lettres de suite d'inspection de l'ASNR. Chaque réponse cite ses sources (lettre et demande), consultables d'un clic ; sans preuve, je refuse de répondre.</p></div></div></div>
       <div id="suggest" aria-label="Exemples de questions"></div>
     </div>
   </main>
@@ -89,9 +116,20 @@
       </div>
       <p id="quota" class="hint" aria-live="polite"></p>
     </form>
-    <p class="legal">Documents publics de l'<a href="https://www.asnr.fr">ASNR</a> (<a href="https://www.asnr.fr/mentions-legales">mentions légales</a>).
+    <p class="legal">Base de connaissance : documents publics de l'<a href="https://www.asnr.fr">ASNR</a> (<a href="https://www.asnr.fr/mentions-legales">mentions légales</a>).
       Démonstration indépendante, non affiliée à l'ASNR ni à EDF. Questions non conservées ; réponses non réglementaires.</p>
   </div>
+
+  <dialog id="srcdlg" aria-labelledby="srctitle">
+    <div class="dlg">
+      <div class="dlg-head">
+        <div><h2 id="srctitle"></h2><div id="srcmeta" class="sub"></div></div>
+        <button id="srcclose" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div id="srcbody"></div>
+      <div class="dlg-foot"><a id="srclink" href="https://www.asnr.fr" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la lettre complète sur asnr.fr</a></div>
+    </div>
+  </dialog>
 
   <script id="examples-data" type="application/json">__EXAMPLES_JSON__</script>
   <script>
@@ -101,12 +139,16 @@
   var data = JSON.parse(document.getElementById("examples-data").textContent);
   var $ = function (id) { return document.getElementById(id); };
   var thread = $("thread"), main = $("main"), form = $("form"), box = $("q"), send = $("send"), quota = $("quota");
-  var TIMEOUT_MS = 120000;
-  var KINDS = { lookup: "Recherche d'une demande", comparison: "Comparaison", refusal: "Sans réponse dans les lettres",
-                robustness: "Tentative de détournement" };
-  var TOKENS = /(\*\*|\[[^\[\],]+,[^\[\]]+\])/;
-  var CITATION = /^\[([^\[\],]+),([^\[\]]+)\]$/;
-  var busy = false, live = false;
+  var dlg = $("srcdlg"), dlgTitle = $("srctitle"), dlgMeta = $("srcmeta"), dlgBody = $("srcbody"), dlgLink = $("srclink");
+  var CHAT_TIMEOUT_MS = 120000, SOURCE_TIMEOUT_MS = 20000;
+  var KINDS = { lookup: "Retrouver une exigence", comparison: "Comparer des fournisseurs", refusal: "Refus sans preuve",
+                robustness: "Résistance aux détournements" };
+  var TYPES = { demande: "Demande", observation: "Observation", constat: "Constat", synthese: "Synthèse", section: "Section", fixed: "Passage" };
+  var TOKENS = /(\*\*|\[[^\[\],]+,[^\[\],]+\])/;
+  var CITATION = /^\[([^\[\],]+),([^\[\],]+)\]$/;
+  var LETTER = /^[A-Z0-9][A-Z0-9-]{4,39}$/;
+  var BULLET = /^\s*[-*•]\s+(.*)$/, NUMBER = /^\s*\d+[.)]\s+(.*)$/;
+  var busy = false, live = false, cache = {};
 
   function node(tag, cls, text) {
     var el = document.createElement(tag);
@@ -115,25 +157,122 @@
     return el;
   }
 
-  /* **bold** becomes <strong> and [lettre, demande] becomes a source badge; everything else stays text nodes */
-  function rich(el, value) {
-    var bold = false, sources = 0;
-    el.textContent = "";
-    String(value).split(TOKENS).forEach(function (token) {
+  function plural(n, one, many) { return n + " " + (n < 2 ? one : many); }
+
+  /* ---- answers: paragraphs, lists, **bold**, and numbered sources made of [lettre, source] citations ---- */
+
+  function blocks(text) {
+    var out = [], list = null;
+    String(text).replace(/\r/g, "").split("\n").forEach(function (line) {
+      if (!line.trim()) { list = null; return; }
+      var bullet = BULLET.exec(line), number = NUMBER.exec(line), type = bullet ? "ul" : number ? "ol" : "p";
+      var content = bullet ? bullet[1] : number ? number[1] : line;
+      if (type === "p") { out.push({ type: "p", items: [content] }); list = null; return; }
+      if (!list || list.type !== type) { list = { type: type, items: [] }; out.push(list); }
+      list.items.push(content);
+    });
+    return out;
+  }
+
+  function register(ctx, letter, item) {
+    var key = letter + "|" + item;
+    if (!ctx.seen[key]) { ctx.seen[key] = { n: ctx.list.length + 1, letter: letter, item: item }; ctx.list.push(ctx.seen[key]); }
+    return ctx.seen[key];
+  }
+
+  function sourceLabel(src) { return src.letter + " · " + src.item; }
+
+  function marker(ctx, src) {
+    var b = node("button", "ref", String(src.n));
+    b.type = "button";
+    b.title = "Source " + src.n + " : lettre " + src.letter + ", " + src.item;
+    b.setAttribute("aria-label", "Source " + src.n + " : lettre " + src.letter + ", " + src.item);
+    b.addEventListener("click", function () { openSource(src, ctx.recorded); });
+    return b;
+  }
+
+  function inline(el, text, ctx) {
+    var bold = false;
+    text.split(TOKENS).forEach(function (token) {
       if (!token) { return; }
       if (token === "**") { bold = !bold; return; }
       var cite = CITATION.exec(token);
-      if (cite) {
-        var tag = node("span", "src", cite[1].trim() + " · " + cite[2].trim());
-        tag.title = "Source : lettre " + cite[1].trim() + ", demande " + cite[2].trim();
-        el.appendChild(tag);
-        sources += 1;
-      } else {
-        el.appendChild(bold ? node("strong", "", token) : document.createTextNode(token));
-      }
+      if (cite && LETTER.test(cite[1].trim())) { el.appendChild(marker(ctx, register(ctx, cite[1].trim(), cite[2].trim()))); return; }
+      el.appendChild(bold ? node("strong", "", token) : document.createTextNode(token));
     });
-    return sources;
   }
+
+  function render(el, value, ctx) {
+    el.textContent = "";
+    blocks(value).forEach(function (block) {
+      if (block.type === "p") { var p = node("p"); inline(p, block.items[0], ctx); el.appendChild(p); return; }
+      var list = node(block.type);
+      block.items.forEach(function (item) { var li = node("li"); inline(li, item, ctx); list.appendChild(li); });
+      el.appendChild(list);
+    });
+  }
+
+  function sourcesRow(ctx) {
+    var row = node("div", "sources");
+    row.appendChild(node("span", "", "Sources"));
+    ctx.list.forEach(function (src) {
+      var chip = node("button", "src", src.n + " · " + sourceLabel(src));
+      chip.type = "button";
+      chip.addEventListener("click", function () { openSource(src, ctx.recorded); });
+      row.appendChild(chip);
+    });
+    return row;
+  }
+
+  /* ---- source pop-up: the cited passages only, never the whole letter ---- */
+
+  function closeDialog() { if (dlg.close) { dlg.close(); } else { dlg.removeAttribute("open"); } }
+
+  function asnrLink(url) {
+    try { var u = new URL(url); return u.protocol === "https:" && /(^|\.)asnr\.fr$/.test(u.hostname) ? u.href : ""; } catch (e) { return ""; }
+  }
+
+  function fillSource(src, passages) {
+    dlgBody.textContent = "";
+    dlgLink.hidden = true;
+    if (!passages.length) { dlgBody.appendChild(node("p", "", "Aucune donnée source trouvée pour cette référence.")); return; }
+    var first = passages[0];
+    dlgMeta.textContent = [first.site, first.date ? "inspection du " + first.date : "", first.title].filter(Boolean).join(" · ");
+    passages.forEach(function (p) {
+      var part = node("div", "passage");
+      part.appendChild(node("h3", "", (TYPES[p.type] || "Passage") + (p.item ? " " + p.item : "") + (p.page ? " · page " + p.page : "")));
+      part.appendChild(node("div", "raw", p.text));
+      dlgBody.appendChild(part);
+    });
+    var url = asnrLink(first.url);
+    if (url) { dlgLink.href = url; dlgLink.hidden = false; }
+  }
+
+  function resolveSource(src, recorded) {
+    var known = (recorded || []).filter(function (r) { return r.letter === src.letter && r.item === src.item; })[0];
+    if (known) { return Promise.resolve(known.passages); }
+    var key = src.letter + "|" + src.item;
+    if (cache[key]) { return Promise.resolve(cache[key]); }
+    if (!API) { return Promise.reject(new Error("no api")); }
+    return call("/api/source?letter=" + encodeURIComponent(src.letter) + "&item=" + encodeURIComponent(src.item), {}, SOURCE_TIMEOUT_MS)
+      .then(function (r) {
+        if (r.body.status !== "ok") { throw new Error(r.body.status); }
+        cache[key] = r.body.sources;
+        return r.body.sources;
+      });
+  }
+
+  function openSource(src, recorded) {
+    dlgTitle.textContent = "Lettre " + src.letter;
+    dlgMeta.textContent = src.item;
+    dlgBody.textContent = "Chargement…";
+    dlgLink.hidden = true;
+    if (dlg.showModal) { if (!dlg.open) { dlg.showModal(); } } else { dlg.setAttribute("open", ""); }
+    resolveSource(src, recorded).then(function (passages) { fillSource(src, passages); })
+      .catch(function () { dlgBody.textContent = "Source indisponible pour le moment."; });
+  }
+
+  /* ---- conversation ---- */
 
   function toBottom() { main.scrollTop = main.scrollHeight; }
 
@@ -153,11 +292,11 @@
     msg.text.appendChild(dots);
   }
 
-  function answer(msg, value, recorded) {
-    var sources = rich(msg.text, value), notes = [];
-    if (recorded) { notes.push("Réponse enregistrée"); }
-    if (sources) { notes.push("Sources : n° de lettre · n° de demande"); }
-    if (notes.length) { msg.bubble.appendChild(node("div", "meta", notes.join(" · "))); }
+  function answer(msg, value, recordedSources) {
+    var ctx = { list: [], seen: {}, recorded: recordedSources || null };
+    render(msg.text, value, ctx);
+    if (ctx.list.length) { msg.bubble.appendChild(sourcesRow(ctx)); }
+    if (recordedSources) { msg.bubble.appendChild(node("div", "meta", "Réponse enregistrée")); }
   }
 
   function fail(msg, value) {
@@ -170,24 +309,24 @@
     box.style.height = Math.min(box.scrollHeight, 160) + "px";
   }
 
-  function showQuota(s) {
-    if (typeof s.remaining_user === "number") {
-      quota.textContent = s.remaining_user + " question(s) restante(s) aujourd'hui";
+  function showQuota(info) {
+    if (typeof info.remaining_user === "number") {
+      quota.textContent = "Il vous reste " + plural(info.remaining_user, "question", "questions") + " aujourd'hui";
     }
   }
 
-  function setLive(s) {
-    live = s.status === "ok" && !!s.enabled && s.remaining_user > 0 && s.remaining_global > 0;
+  function setLive(info) {
+    live = info.status === "ok" && !!info.enabled && info.remaining_user > 0;
     box.disabled = !live;
     send.disabled = !live || busy;
-    box.maxLength = s.max_chars || 400;
+    box.maxLength = info.max_chars || 400;
     box.placeholder = live ? "Posez votre question…" : "Direct indisponible : essayez un exemple";
-    if (live) { showQuota(s); } else { quota.textContent = s.message || "Direct indisponible : essayez un exemple."; }
+    if (live) { showQuota(info); } else { quota.textContent = info.message || "Direct indisponible : essayez un exemple."; }
   }
 
-  function call(path, options) {
+  function call(path, options, timeout) {
     var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
+    var timer = setTimeout(function () { ctl.abort(); }, timeout || CHAT_TIMEOUT_MS);
     options = options || {};
     options.signal = ctl.signal;
     options.cache = "no-store";
@@ -197,7 +336,7 @@
   }
 
   function refreshStatus() {
-    call("/api/status").then(function (r) { setLive(r.body); })
+    call("/api/status", {}, SOURCE_TIMEOUT_MS).then(function (r) { setLive(r.body); })
       .catch(function () { setLive({ status: "unavailable", message: "L'assistant ne répond pas pour le moment : essayez un exemple." }); });
   }
 
@@ -214,7 +353,7 @@
     toBottom();
     call("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: question }) })
       .then(function (r) {
-        if (r.body.status === "ok") { answer(reply, r.body.answer, false); } else { fail(reply, r.body.message || "Question non traitée."); }
+        if (r.body.status === "ok") { answer(reply, r.body.answer, null); } else { fail(reply, r.body.message || "Question non traitée."); }
         showQuota(r.body);
         if (r.code === 429 || r.code === 503) { refreshStatus(); }
       })
@@ -227,35 +366,22 @@
 
   function showExample(item) {
     add("user").text.textContent = item.question;
-    answer(add("bot"), item.answer, true);
+    answer(add("bot"), item.answer, item.sources || []);
     toBottom();
   }
 
   function card(item) {
-    var b = node("button", "card");
+    var b = node("button", "card"), tag = KINDS[item.kind] || "Exemple";
     b.type = "button";
-    b.appendChild(node("span", "tag", KINDS[item.kind] || "Exemple"));
+    b.appendChild(node("span", "tag", tag));
     b.appendChild(node("span", "q", item.question));
+    var full = node("span", "full");
+    full.setAttribute("aria-hidden", "true");
+    full.appendChild(node("span", "tag", tag));
+    full.appendChild(document.createTextNode(item.question));
+    b.appendChild(full);
     b.addEventListener("click", function () { showExample(item); });
     return b;
-  }
-
-  function renderExamples() {
-    var box2 = $("suggest"), items = data.examples || [], first = [], rest = [], seen = {};
-    items.forEach(function (item) { if (!seen[item.kind]) { seen[item.kind] = true; first.push(item); } else { rest.push(item); } });
-    first.forEach(function (item) { box2.appendChild(card(item)); });
-    if (!rest.length) { return; }
-    var more = node("div"), toggle = node("button", "link", "Plus d'exemples");
-    more.id = "more";
-    more.hidden = true;
-    rest.forEach(function (item) { more.appendChild(card(item)); });
-    toggle.type = "button";
-    toggle.addEventListener("click", function () {
-      more.hidden = !more.hidden;
-      toggle.textContent = more.hidden ? "Plus d'exemples" : "Moins d'exemples";
-    });
-    box2.appendChild(more);
-    box2.appendChild(toggle);
   }
 
   form.addEventListener("submit", function (event) { event.preventDefault(); ask(box.value); });
@@ -263,8 +389,10 @@
   box.addEventListener("keydown", function (event) {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); ask(box.value); }
   });
+  $("srcclose").addEventListener("click", closeDialog);
+  dlg.addEventListener("click", function (event) { if (event.target === dlg) { closeDialog(); } });
 
-  renderExamples();
+  (data.examples || []).forEach(function (item) { $("suggest").appendChild(card(item)); });
   if (API) {
     refreshStatus();
   } else {

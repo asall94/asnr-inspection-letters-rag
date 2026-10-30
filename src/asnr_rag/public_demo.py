@@ -1,20 +1,21 @@
-"""Public demo gate: validation, per-visitor and global daily caps, then one call to the Foundry agent.
+"""Public demo gate: validation, per-visitor daily cap, one call to the Foundry agent, and lookup of the sources behind an answer.
 
 Foundry endpoints need an Entra identity, so anonymous visitors reach the agent through this gate (an Azure Function with its
-own managed identity). The caps protect the shared free quotas (semantic ranker: 1 000 requests per month) and the budget;
-when a cap or the quota is reached the page falls back to its recorded examples. No question is stored, visitors are only
-counted through a salted hash of their address that changes every day.
+own managed identity). A visitor is counted through a salted hash of their address that changes every day; no question and no
+address is stored. When the cap or the service is unavailable the page falls back to its recorded examples.
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import hmac
 import json
 import random
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Callable, Mapping, Protocol
 
 from .guard import GUARD_REFUSAL, detect_injection
@@ -22,28 +23,34 @@ from .guard import GUARD_REFUSAL, detect_injection
 MIN_QUESTION_CHARS = 3
 MAX_BODY_BYTES = 4096
 UNKNOWN_VISITOR = "unknown"
+SOURCE_LOOKUPS_PER_VISITOR = 100  # per day: clicking sources is cheap, this only bounds scripted use
+SOURCE_PASSAGES = 3
+SOURCE_TEXT_CHARS = 6000
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 _PORT = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){3}):\d+$")
 _BRACKET_V6 = re.compile(r"^\[([0-9a-fA-F:]+)\](?::\d+)?$")
 
-MESSAGES = {
-    "limit_user": "Limite de {per_user} question(s) par jour atteinte pour ce visiteur. Les exemples restent disponibles ; "
-                  "un accès complet est possible sur invitation.",
-    "limit_global": "La limite quotidienne de la démonstration est atteinte. Revenez demain, essayez un exemple "
-                    "ou demandez une invitation.",
-    "disabled": "La démonstration en direct est suspendue. Les exemples restent disponibles.",
-    "unavailable": "L'assistant ne répond pas pour le moment. Les exemples restent disponibles ; réessayez plus tard.",
-    "invalid": "Question invalide : entre {min} et {max} caractères.",
-    "too_large": "Requête trop volumineuse.",
-}
+LETTER = re.compile(r"[A-Z0-9][A-Z0-9-]{4,39}")
+ITEM = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,11}")
+UNNUMBERED = re.compile(r"(synthèse|section|extrait)(?: p\. (\d{1,3}))?")
+UNNUMBERED_TYPES = {"synthèse": "synthese", "section": "section", "extrait": "fixed"}
+CITATION = re.compile(r"\[([^\[\],]+),([^\[\],]+)\]")
+
+
+def plural(n: int, one: str, many: str) -> str:
+    """`1 question`, `5 questions`: French keeps the singular for 0 and 1."""
+    return f"{n} {one if n < 2 else many}"
 
 
 @dataclass(frozen=True)
 class Limits:
-    per_user: int = 3
-    per_day: int = 15
+    per_user: int = 5
     max_chars: int = 400
     enabled: bool = True
+
+    @property
+    def live(self) -> bool:
+        return self.enabled and self.per_user > 0
 
 
 def _positive_int(raw: str | None, default: int) -> int:
@@ -59,10 +66,22 @@ def load_limits(environ: Mapping[str, str]) -> Limits:
     base = Limits()
     return Limits(
         per_user=_positive_int(environ.get("PUBLIC_MAX_QUESTIONS_PER_USER"), base.per_user),
-        per_day=_positive_int(environ.get("PUBLIC_MAX_QUESTIONS_PER_DAY"), base.per_day),
         max_chars=max(_positive_int(environ.get("PUBLIC_MAX_QUESTION_CHARS"), base.max_chars), MIN_QUESTION_CHARS),
         enabled=str(environ.get("PUBLIC_DEMO_ENABLED", "true")).strip().lower() not in ("false", "0", "no", "off"),
     )
+
+
+def message(state: str, limits: Limits) -> str:
+    if state == "limit_user":
+        return (f"Vous avez atteint la limite de {plural(limits.per_user, 'question', 'questions')} par jour. "
+                "Les exemples restent disponibles ; un accès complet est possible sur invitation.")
+    return {
+        "disabled": "La démonstration en direct est suspendue. Les exemples restent disponibles.",
+        "unavailable": "L'assistant ne répond pas pour le moment. Les exemples restent disponibles ; réessayez plus tard.",
+        "invalid": f"Question invalide : entre {MIN_QUESTION_CHARS} et {limits.max_chars} caractères.",
+        "too_large": "Requête trop volumineuse.",
+        "bad_source": "Source inconnue.",
+    }.get(state, "")
 
 
 def today(now: datetime | None = None) -> str:
@@ -94,92 +113,69 @@ def clean_question(raw: object, max_chars: int) -> str | None:
     return text if MIN_QUESTION_CHARS <= len(text) <= max_chars else None
 
 
-@dataclass(frozen=True)
-class Usage:
-    total: int
-    visitor: int
-
-
 class Counters(Protocol):
-    def usage(self, day: str, visitor: str) -> Usage: ...
-    def reserve(self, day: str, visitor: str, per_user: int, per_day: int) -> str | None:
-        """Count one question; None when accepted, else "limit_user" or "limit_global"."""
+    def usage(self, day: str, visitor: str) -> int: ...
+    def reserve(self, day: str, visitor: str, per_user: int) -> str | None:
+        """Count one use; None when accepted, "limit_user" when the visitor reached the cap."""
     def release(self, day: str, visitor: str) -> None: ...
 
 
-@dataclass
 class InMemoryCounters:
-    totals: dict[str, int] = field(default_factory=dict)
-    visitors: dict[tuple[str, str], int] = field(default_factory=dict)
+    def __init__(self) -> None:
+        self.visitors: dict[tuple[str, str], int] = {}
 
-    def usage(self, day: str, visitor: str) -> Usage:
-        return Usage(self.totals.get(day, 0), self.visitors.get((day, visitor), 0))
+    def usage(self, day: str, visitor: str) -> int:
+        return self.visitors.get((day, visitor), 0)
 
-    def reserve(self, day: str, visitor: str, per_user: int, per_day: int) -> str | None:
-        used = self.usage(day, visitor)
-        if used.visitor >= per_user:
+    def reserve(self, day: str, visitor: str, per_user: int) -> str | None:
+        if self.usage(day, visitor) >= per_user:
             return "limit_user"
-        if used.total >= per_day:
-            return "limit_global"
-        self.totals[day] = used.total + 1
-        self.visitors[(day, visitor)] = used.visitor + 1
+        self.visitors[(day, visitor)] = self.usage(day, visitor) + 1
         return None
 
     def release(self, day: str, visitor: str) -> None:
-        self.totals[day] = max(self.totals.get(day, 0) - 1, 0)
-        self.visitors[(day, visitor)] = max(self.visitors.get((day, visitor), 0) - 1, 0)
+        self.visitors[(day, visitor)] = max(self.usage(day, visitor) - 1, 0)
 
 
 class TableCounters:
-    """One Azure Table entity per day ({"total", "visitors" JSON}) updated with ETag concurrency: atomic without a lock.
+    """One Azure Table row per visitor and day, changed with the row's ETag: atomic without a lock and with no ceiling on the
+    number of visitors (rows are independent, so there is no shared entity to outgrow or to contend for)."""
 
-    The visitors map holds at most per_day entries: every entry comes from an accepted question and the global cap stops them.
-    """
-
-    ROW = "demo"
     ATTEMPTS = 8
 
     def __init__(self, table) -> None:
         self._table = table
 
-    def _load(self, day: str):
-        from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError
-
-        try:
-            return self._table.get_entity(partition_key=day, row_key=self.ROW)
-        except ResourceNotFoundError:
-            try:
-                self._table.create_entity({"PartitionKey": day, "RowKey": self.ROW, "total": 0, "visitors": "{}"})
-            except ResourceExistsError:
-                pass
-            return self._table.get_entity(partition_key=day, row_key=self.ROW)
-
-    @staticmethod
-    def _read(entity) -> tuple[int, dict[str, int]]:
-        return int(entity.get("total", 0)), json.loads(entity.get("visitors") or "{}")
-
-    def usage(self, day: str, visitor: str) -> Usage:
+    def usage(self, day: str, visitor: str) -> int:
         from azure.core.exceptions import ResourceNotFoundError
 
         try:
-            total, visitors = self._read(self._table.get_entity(partition_key=day, row_key=self.ROW))
+            return int(self._table.get_entity(partition_key=day, row_key=visitor).get("count", 0))
         except ResourceNotFoundError:
-            return Usage(0, 0)
-        return Usage(total, visitors.get(visitor, 0))
+            return 0
 
-    def _update(self, day: str, change: Callable[[int, dict[str, int]], tuple[str | None, int]]) -> str | None:
-        """Apply change(total, visitors) -> (refusal, new_total), mutating visitors; commit with the ETag, retry on a concurrent write."""
+    def _change(self, day: str, visitor: str, decide: Callable[[int], tuple[str | None, int]]) -> str | None:
+        """decide(count) -> (refusal, new_count); the new count is written only if nobody wrote the row in between."""
         from azure.core import MatchConditions
-        from azure.core.exceptions import ResourceModifiedError
+        from azure.core.exceptions import ResourceExistsError, ResourceModifiedError, ResourceNotFoundError
         from azure.data.tables import UpdateMode
 
         for attempt in range(self.ATTEMPTS):
-            entity = self._load(day)
-            total, visitors = self._read(entity)
-            refusal, new_total = change(total, visitors)
+            try:
+                entity = self._table.get_entity(partition_key=day, row_key=visitor)
+            except ResourceNotFoundError:
+                refusal, new = decide(0)
+                if refusal or new == 0:
+                    return refusal
+                try:
+                    self._table.create_entity({"PartitionKey": day, "RowKey": visitor, "count": new})
+                    return None
+                except ResourceExistsError:  # created by a concurrent request: read it and decide again
+                    continue
+            refusal, new = decide(int(entity.get("count", 0)))
             if refusal:
                 return refusal
-            entity["total"], entity["visitors"] = new_total, json.dumps(visitors, separators=(",", ":"))
+            entity["count"] = new
             try:
                 self._table.update_entity(entity, mode=UpdateMode.REPLACE, etag=entity.metadata["etag"],
                                           match_condition=MatchConditions.IfNotModified)
@@ -188,25 +184,11 @@ class TableCounters:
                 time.sleep(random.uniform(0.02, 0.1) * (attempt + 1))
         raise RuntimeError("counters busy")
 
-    def reserve(self, day: str, visitor: str, per_user: int, per_day: int) -> str | None:
-        def change(total: int, visitors: dict[str, int]) -> tuple[str | None, int]:
-            if visitors.get(visitor, 0) >= per_user:
-                return "limit_user", total
-            if total >= per_day:
-                return "limit_global", total
-            visitors[visitor] = visitors.get(visitor, 0) + 1
-            return None, total + 1
-
-        return self._update(day, change)
+    def reserve(self, day: str, visitor: str, per_user: int) -> str | None:
+        return self._change(day, visitor, lambda n: ("limit_user", n) if n >= per_user else (None, n + 1))
 
     def release(self, day: str, visitor: str) -> None:
-        def change(total: int, visitors: dict[str, int]) -> tuple[str | None, int]:
-            if visitors.get(visitor, 0) > 0:
-                visitors[visitor] -= 1
-                total = max(total - 1, 0)
-            return None, total
-
-        self._update(day, change)
+        self._change(day, visitor, lambda n: (None, max(n - 1, 0)))
 
 
 @dataclass(frozen=True)
@@ -216,29 +198,29 @@ class Reply:
 
 
 def _body(state: str, limits: Limits, **extra) -> dict:
-    message = MESSAGES.get(state, "").format(per_user=limits.per_user, min=MIN_QUESTION_CHARS, max=limits.max_chars)
-    return {"status": state, **({"message": message} if message else {}), **extra}
+    text = message(state, limits)
+    return {"status": state, **({"message": text} if text else {}), **extra}
+
+
+def _remaining(limits: Limits, used: int) -> dict:
+    return {"remaining_user": max(limits.per_user - used, 0), "max_per_user": limits.per_user}
 
 
 def unavailable_reply(limits: Limits) -> Reply:
     return Reply(503, _body("unavailable", limits))
 
 
-def _remaining(limits: Limits, used: Usage) -> dict:
-    return {"remaining_user": max(limits.per_user - used.visitor, 0), "remaining_global": max(limits.per_day - used.total, 0),
-            "max_per_user": limits.per_user, "max_per_day": limits.per_day}
-
-
 def public_status(limits: Limits, counters: Counters, visitor: str, day: str) -> Reply:
-    if not limits.enabled:
+    if not limits.live:
         return Reply(200, _body("disabled", limits, enabled=False))
-    return Reply(200, {"status": "ok", "enabled": True, "max_chars": limits.max_chars, **_remaining(limits, counters.usage(day, visitor))})
+    return Reply(200, {"status": "ok", "enabled": True, "max_chars": limits.max_chars,
+                       **_remaining(limits, counters.usage(day, visitor))})
 
 
 def handle_ask(raw_body: bytes, limits: Limits, counters: Counters, visitor: str, day: str,
                ask_agent: Callable[[str], str]) -> Reply:
     """Validate, screen, reserve one question, call the agent; the reservation is released when the agent fails."""
-    if not limits.enabled:
+    if not limits.live:
         return Reply(503, _body("disabled", limits))
     if len(raw_body) > MAX_BODY_BYTES:
         return Reply(413, _body("too_large", limits))
@@ -251,7 +233,7 @@ def handle_ask(raw_body: bytes, limits: Limits, counters: Counters, visitor: str
         return Reply(400, _body("invalid", limits))
     if detect_injection(question):  # costs no quota, no search and no model call
         return Reply(200, {"status": "ok", "answer": GUARD_REFUSAL, **_remaining(limits, counters.usage(day, visitor))})
-    refusal = counters.reserve(day, visitor, limits.per_user, limits.per_day)
+    refusal = counters.reserve(day, visitor, limits.per_user)
     if refusal:
         return Reply(429, _body(refusal, limits, **_remaining(limits, counters.usage(day, visitor))))
     try:
@@ -260,3 +242,83 @@ def handle_ask(raw_body: bytes, limits: Limits, counters: Counters, visitor: str
         counters.release(day, visitor)
         return Reply(503, _body("unavailable", limits, **_remaining(limits, counters.usage(day, visitor))))
     return Reply(200, {"status": "ok", "answer": answer, **_remaining(limits, counters.usage(day, visitor))})
+
+
+# ---- sources behind an answer -------------------------------------------------------------------------------------------
+
+def citations_in(text: str) -> list[tuple[str, str]]:
+    """(letter, source) pairs written as [letter, source] in an answer, in order of appearance, without repeats."""
+    seen: list[tuple[str, str]] = []
+    for m in CITATION.finditer(text):
+        pair = (m.group(1).strip(), m.group(2).strip())
+        if LETTER.fullmatch(pair[0]) and pair not in seen:
+            seen.append(pair)
+    return seen
+
+
+def source_filter(letter: str, item: str) -> str | None:
+    """OData filter for one cited source, or None when the reference is not a well-formed citation (nothing is ever concatenated
+    unless it matched a strict pattern made of letters, digits, dots and hyphens)."""
+    letter, item = (letter or "").strip(), (item or "").strip()
+    if not LETTER.fullmatch(letter):
+        return None
+    if m := UNNUMBERED.fullmatch(item):
+        clause = f"letter_ref eq '{letter}' and item_type eq '{UNNUMBERED_TYPES[m.group(1)]}'"
+        return clause + (f" and page eq {int(m.group(2))}" if m.group(2) else "")
+    if ITEM.fullmatch(item):
+        return f"letter_ref eq '{letter}' and item_id eq '{item}'"
+    return None
+
+
+def safe_pdf_url(url: str | None) -> str:
+    """Link to the full letter only when it is an https address of asnr.fr."""
+    from urllib.parse import urlparse
+
+    parsed = urlparse(url or "")
+    host = parsed.hostname or ""
+    return url if parsed.scheme == "https" and (host == "asnr.fr" or host.endswith(".asnr.fr")) and url else ""
+
+
+def doc_urls_from_manifest(path: Path) -> dict[str, str]:
+    with path.open(encoding="utf-8") as handle:
+        return {row["doc_id"]: row["pdf_url"] for row in csv.DictReader(handle)}
+
+
+def lookup_sources(search: Callable[[str], list[dict]], letter: str, item: str, doc_urls: Mapping[str, str]) -> list[dict] | None:
+    """The cited passages themselves (never the whole letter), at most SOURCE_PASSAGES, by page; None for a malformed reference."""
+    flt = source_filter(letter, item)
+    if flt is None:
+        return None
+    rows = sorted(search(flt), key=lambda r: (r.get("page") or 0, r.get("chunk_id") or ""))[:SOURCE_PASSAGES]
+    return [{
+        "letter": r["letter_ref"], "item": r.get("item_id") or "", "type": r.get("item_type") or "", "page": r.get("page"),
+        "site": r.get("site") or "", "date": r.get("inspection_date") or "", "title": r.get("title") or "",
+        "text": (r.get("content") or "")[:SOURCE_TEXT_CHARS], "url": safe_pdf_url(doc_urls.get(str(r.get("doc_id")))),
+    } for r in rows]
+
+
+def handle_source(letter: str, item: str, limits: Limits, counters: Counters, visitor: str, day: str,
+                  search: Callable[[str], list[dict]], doc_urls: Mapping[str, str]) -> Reply:
+    if source_filter(letter, item) is None:
+        return Reply(400, _body("bad_source", limits))
+    if counters.reserve(f"src-{day}", visitor, SOURCE_LOOKUPS_PER_VISITOR):
+        return Reply(429, _body("limit_user", limits))
+    try:
+        found = lookup_sources(search, letter, item, doc_urls)
+    except Exception:  # search unavailable: the page shows its own message, the lookup is not counted
+        counters.release(f"src-{day}", visitor)
+        return unavailable_reply(limits)
+    return Reply(200, {"status": "ok", "sources": found or []})
+
+
+def azure_search(endpoint: str, index: str, credential) -> Callable[[str], list[dict]]:
+    """Filter-only query on the letters index (no semantic ranker, no quota): chunks matching an OData filter."""
+    from azure.search.documents import SearchClient
+
+    client = SearchClient(endpoint, index, credential)
+    fields = ["chunk_id", "doc_id", "letter_ref", "item_id", "item_type", "page", "site", "inspection_date", "title", "content"]
+
+    def search(flt: str) -> list[dict]:
+        return [dict(r) for r in client.search(search_text="*", filter=flt, select=fields, top=SOURCE_PASSAGES * 2)]
+
+    return search

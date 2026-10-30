@@ -99,16 +99,21 @@ def format_context(hits: list[Hit], limit: int | None = None) -> str:
 
 
 def format_parts(parts: list[str], groups: list[list[Hit]]) -> str:
-    """Extracts grouped under their sub-question; numbering follows the flattened order used by render_citations."""
+    """Letters grouped under their sub-question; numbering follows the flattened order used by render_citations."""
     blocks, n = [], 0
     for i, (part, group) in enumerate(zip(parts, groups), 1):
         blocks.append(f"### Sous-question {i} : {part}")
         if not group:
-            blocks.append("(aucun extrait pertinent)")
+            blocks.append("(aucune lettre pertinente)")
         for h in group:
             n += 1
             blocks.append(_entry(n, h))
     return "\n\n".join(blocks)
+
+
+def source_label(hit: Hit) -> str:
+    """What the answer shows after the letter: the demande id, or `synthèse p. 2` for an unnumbered passage (page = exact source)."""
+    return hit.item_id or f"{_UNNUMBERED.get(hit.item_type, hit.item_type)} p. {hit.page}"
 
 
 def render_citations(text: str, hits: list[Hit]) -> tuple[str, list[Citation], list[int]]:
@@ -126,7 +131,7 @@ def render_citations(text: str, hits: list[Hit]) -> tuple[str, list[Citation], l
             citation = Citation(h.letter_ref, h.item_id)
             if citation not in cited:
                 cited.append(citation)
-            out.append(f"[{h.letter_ref}, {h.item_id or _UNNUMBERED.get(h.item_type, h.item_type)}]")
+            out.append(f"[{h.letter_ref}, {source_label(h)}]")
         return "".join(out)
 
     return CITE_RE.sub(label, text), cited, invalid
@@ -217,7 +222,7 @@ def _answer_parts(question: str, parts: list[str], retrieve, chat: Chat, s: Sett
             return refuse("no_relevant_chunk")
         groups = [[h for h in g if h.chunk_id in kept] for g in groups]
     context = [h for g in groups for h in g]
-    user = f"Question : {question}\n\nExtraits :\n{format_parts(parts, groups)}"
+    user = f"Question : {question}\n\nLettres :\n{format_parts(parts, groups)}"
     if s.decompose_instruction:
         user += f"\n\n{PARTS_INSTRUCTION}"
     return _generate(question, user, context, question, False, merged, steps, chat, s, parts)
@@ -269,7 +274,7 @@ def _answer(question: str, retriever, chat: Chat, s: Settings) -> Answer:
     elif not context:
         return refuse("no_result", query, rewrote, [])
 
-    user = f"Question : {question}\n\nExtraits :\n{format_context(context)}"
+    user = f"Question : {question}\n\nLettres :\n{format_context(context)}"
     return _generate(question, user, context, query, rewrote, first, steps, chat, s)
 
 

@@ -27,12 +27,12 @@ _PORT = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){3}):\d+$")
 _BRACKET_V6 = re.compile(r"^\[([0-9a-fA-F:]+)\](?::\d+)?$")
 
 MESSAGES = {
-    "limit_user": "Limite de {per_user} question(s) par jour atteinte pour ce visiteur. Les exemples ci-dessous restent disponibles ; "
+    "limit_user": "Limite de {per_user} question(s) par jour atteinte pour ce visiteur. Les exemples restent disponibles ; "
                   "un accès complet est possible sur invitation.",
-    "limit_global": "La limite quotidienne de la démonstration est atteinte. Revenez demain, consultez les exemples ci-dessous "
+    "limit_global": "La limite quotidienne de la démonstration est atteinte. Revenez demain, essayez un exemple "
                     "ou demandez une invitation.",
-    "disabled": "La démonstration en direct est suspendue. Les exemples ci-dessous restent disponibles.",
-    "unavailable": "L'assistant ne répond pas pour le moment. Les exemples ci-dessous restent disponibles ; réessayez plus tard.",
+    "disabled": "La démonstration en direct est suspendue. Les exemples restent disponibles.",
+    "unavailable": "L'assistant ne répond pas pour le moment. Les exemples restent disponibles ; réessayez plus tard.",
     "invalid": "Question invalide : entre {min} et {max} caractères.",
     "too_large": "Requête trop volumineuse.",
 }

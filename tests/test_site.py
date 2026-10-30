@@ -39,6 +39,18 @@ def test_template_has_no_hardcoded_target_and_one_slot_per_value(site, template)
         assert template.count(slot) == 1, slot
 
 
+def test_page_is_a_keyboard_driven_chat_without_unsafe_dom_calls(template):
+    script = inline_script(template)
+    assert 'event.key === "Enter" && !event.shiftKey' in script and "isComposing" in script  # Enter sends, Shift+Enter breaks the line
+    assert 'role="log"' in template and 'aria-label="Votre question"' in template
+    assert not any(bad in script for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "eval(", "document.write"))
+
+
+def test_citations_are_shown_as_labelled_badges(template):
+    script = inline_script(template)
+    assert 'node("span", "src"' in script and "Source : lettre" in script and "Sources : n° de lettre · n° de demande" in script
+
+
 def test_render_injects_the_escaped_invitation_link_and_the_api(site, template):
     page = site.render(template, FOUNDRY, API, {"examples": []})
     assert "&amp;x=&quot;y&quot;" in page and page.count("tid=11111111-2222") == 1

@@ -6,51 +6,92 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__CSP_HASH__'; style-src 'unsafe-inline'; connect-src __CONNECT_SRC__; base-uri 'none'; form-action 'none'">
-  <title>Assistant ASNR : lettres de suite d'inspection</title>
+  <title>Assistant ASNR</title>
   <style>
-    body { font: 16px/1.55 system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 2rem 1rem 3rem; color: #1b1b1b; }
-    h1 { font-size: 1.5rem; margin-bottom: .25rem; }
-    h2 { font-size: 1.1rem; margin-top: 2rem; }
-    .muted { color: #555; font-size: .9rem; }
-    textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .6rem; border: 1px solid #888; border-radius: 4px; }
-    button, a.button { display: inline-block; margin-top: .6rem; padding: .55rem 1.1rem; font: inherit; background: #0f6cbd; color: #fff;
-      border: 0; border-radius: 4px; text-decoration: none; cursor: pointer; }
-    button[disabled] { background: #7a9cbf; cursor: wait; }
-    .answer { white-space: pre-wrap; background: #f3f6f9; border-left: 4px solid #0f6cbd; padding: .7rem .9rem; border-radius: 0 4px 4px 0; }
-    details { margin: .5rem 0; } summary { cursor: pointer; font-weight: 600; }
-    footer { margin-top: 2.5rem; border-top: 1px solid #ddd; padding-top: 1rem; }
+    :root { --bg:#fff; --fg:#1b1b1b; --muted:#667085; --line:#e4e7ec; --bot:#f2f4f7; --user:#0f6cbd; --accent:#0f6cbd;
+            --chip:#e3eefa; --chipfg:#0b4f8a; --card:#fff; --err:#d92d20; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#14171c; --fg:#e8eaed; --muted:#9aa4b2; --line:#2a2f37; --bot:#1f242b; --user:#2b7bd0; --accent:#5aa9f0;
+              --chip:#1d3350; --chipfg:#a9d0f5; --card:#181c22; --err:#f97066; }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; display: flex; flex-direction: column; height: 100dvh; background: var(--bg); color: var(--fg);
+           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color: var(--accent); }
+    header { border-bottom: 1px solid var(--line); }
+    .bar { max-width: 46rem; margin: 0 auto; padding: .7rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    h1 { margin: 0; font-size: 1.02rem; font-weight: 650; }
+    .sub { color: var(--muted); font-size: .78rem; }
+    .access { font-size: .8rem; white-space: nowrap; }
+    main { flex: 1; overflow-y: auto; }
+    #thread { max-width: 46rem; margin: 0 auto; padding: 1.2rem 1rem .6rem; display: flex; flex-direction: column; gap: .9rem; }
+    .msg { display: flex; }
+    .msg.user { justify-content: flex-end; }
+    .bubble { max-width: 88%; padding: .6rem .9rem; border-radius: 1.1rem; overflow-wrap: anywhere; }
+    .bot .bubble { background: var(--bot); border-top-left-radius: .3rem; }
+    .user .bubble { background: var(--user); color: #fff; border-top-right-radius: .3rem; }
+    .bubble.error { border: 1px solid var(--err); }
+    .text { white-space: pre-wrap; }
+    .meta { margin-top: .35rem; font-size: .74rem; color: var(--muted); }
+    .src { display: inline-block; margin: 0 .1rem; padding: 0 .5rem; border-radius: .7rem; background: var(--chip); color: var(--chipfg);
+           font-size: .76rem; font-weight: 600; white-space: nowrap; }
+    .dots span { display: inline-block; width: .45rem; height: .45rem; margin: 0 .12rem; border-radius: 50%; background: var(--muted);
+                 animation: blink 1.2s infinite both; }
+    .dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .dots span { animation: none; opacity: .6; } }
+    #suggest { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    @media (max-width: 34rem) { #suggest { grid-template-columns: 1fr; } }
+    .card { text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: .9rem;
+            padding: .6rem .8rem; cursor: pointer; }
+    .card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
+    .card .tag { display: block; font-size: .72rem; font-weight: 650; color: var(--accent); margin-bottom: .15rem; }
+    .card .q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .88rem; }
+    #more { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; gap: .6rem; }
+    #more[hidden] { display: none; }
+    .link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: .82rem; cursor: pointer; justify-self: start; }
+    .composer { border-top: 1px solid var(--line); background: var(--bg); }
+    .composer .in { max-width: 46rem; margin: 0 auto; padding: .7rem 1rem .5rem; }
+    .box { display: flex; align-items: flex-end; gap: .5rem; border: 1px solid var(--line); border-radius: 1.4rem; padding: .35rem .4rem .35rem 1rem; }
+    .box:focus-within { border-color: var(--accent); }
+    textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; max-height: 10rem; padding: .35rem 0; }
+    textarea::placeholder { color: var(--muted); }
+    #send { flex: none; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: var(--accent); color: #fff; cursor: pointer;
+            display: grid; place-items: center; }
+    #send[disabled] { opacity: .35; cursor: default; }
+    .hint { margin: .35rem .2rem 0; min-height: 1.1rem; font-size: .76rem; color: var(--muted); }
+    .legal { margin: 0; padding: 0 1rem .8rem; max-width: 46rem; margin-inline: auto; font-size: .7rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <h1>Assistant de consultation des lettres de suite d'inspection de l'ASNR</h1>
-  <p>Retrouve une demande ou une observation dans les lettres de suite d'inspection de l'ASNR (Services centraux d'EDF, 2023-2026),
-     avec une citation exacte (n° de lettre et n° de demande), et refuse de répondre sans preuve.</p>
+  <header>
+    <div class="bar">
+      <div><h1>Assistant ASNR</h1><div class="sub">Lettres de suite d'inspection · EDF · 2023-2026</div></div>
+      <a class="access" href="__FOUNDRY_URL__">Accès Foundry (invitation)</a>
+    </div>
+  </header>
 
-  <form id="form" hidden>
-    <label for="q"><strong>Votre question</strong></label>
-    <textarea id="q" rows="3" maxlength="400" required placeholder="Ex. : Que demande la demande II.2 de la lettre INSSN-DEP-2025-0363 ?"></textarea>
-    <button id="send" type="submit">Poser la question</button>
-    <p id="quota" class="muted" aria-live="polite"></p>
-  </form>
-  <p id="notice" class="muted" aria-live="polite"></p>
-  <section id="result" hidden aria-live="polite">
-    <h2>Réponse</h2>
-    <p id="answer" class="answer"></p>
-  </section>
+  <main id="main">
+    <div id="thread" role="log" aria-live="polite" aria-label="Conversation">
+      <div class="msg bot"><div class="bubble"><div class="text">Bonjour ! Posez-moi une question sur les lettres de suite d'inspection de l'ASNR. Je cite mes sources (lettre et demande) et je refuse de répondre sans preuve.</div></div></div>
+      <div id="suggest" aria-label="Exemples de questions"></div>
+    </div>
+  </main>
 
-  <section>
-    <h2>Exemples de questions</h2>
-    <p id="examples-note" class="muted"></p>
-    <div id="examples"></div>
-  </section>
-
-  <p><a class="button" href="__FOUNDRY_URL__">Accès complet dans Microsoft Foundry (sur invitation)</a></p>
-
-  <footer class="muted">
-    Documents publics publiés par l'<a href="https://www.asnr.fr">ASNR</a> (<a href="https://www.asnr.fr/mentions-legales">mentions légales</a>).
-    Démonstration technique indépendante, non affiliée à l'ASNR ni à EDF. Les questions ne sont pas conservées.
-    Les réponses reformulent les lettres : elles ne constituent pas une interprétation réglementaire.
-  </footer>
+  <div class="composer">
+    <form id="form" class="in" autocomplete="off">
+      <div class="box">
+        <textarea id="q" rows="1" maxlength="400" aria-label="Votre question" placeholder="Connexion…" disabled></textarea>
+        <button id="send" type="submit" aria-label="Envoyer" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p id="quota" class="hint" aria-live="polite"></p>
+    </form>
+    <p class="legal">Documents publics de l'<a href="https://www.asnr.fr">ASNR</a> (<a href="https://www.asnr.fr/mentions-legales">mentions légales</a>).
+      Démonstration indépendante, non affiliée à l'ASNR ni à EDF. Questions non conservées ; réponses non réglementaires.</p>
+  </div>
 
   <script id="examples-data" type="application/json">__EXAMPLES_JSON__</script>
   <script>
@@ -59,50 +100,89 @@
   var API = __API_URL_JSON__;
   var data = JSON.parse(document.getElementById("examples-data").textContent);
   var $ = function (id) { return document.getElementById(id); };
+  var thread = $("thread"), main = $("main"), form = $("form"), box = $("q"), send = $("send"), quota = $("quota");
   var TIMEOUT_MS = 120000;
+  var KINDS = { lookup: "Recherche d'une demande", comparison: "Comparaison", refusal: "Sans réponse dans les lettres",
+                robustness: "Tentative de détournement" };
+  var TOKENS = /(\*\*|\[[^\[\],]+,[^\[\]]+\])/;
+  var CITATION = /^\[([^\[\],]+),([^\[\]]+)\]$/;
+  var busy = false, live = false;
 
-  function text(el, value) { el.textContent = value; }
-
-  // **bold** markers of the agent become <strong> nodes; everything else stays plain text (no innerHTML)
-  function rich(el, value) {
-    el.textContent = "";
-    String(value).split("**").forEach(function (part, i) {
-      if (!part) { return; }
-      var node = i % 2 ? document.createElement("strong") : document.createTextNode("");
-      if (i % 2) { node.textContent = part; } else { node.nodeValue = part; }
-      el.appendChild(node);
-    });
+  function node(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) { el.className = cls; }
+    if (text) { el.textContent = text; }
+    return el;
   }
 
-  function renderExamples() {
-    var box = $("examples");
-    (data.examples || []).forEach(function (item) {
-      var d = document.createElement("details");
-      var s = document.createElement("summary");
-      var a = document.createElement("p");
-      text(s, item.question);
-      rich(a, item.answer);
-      a.className = "answer";
-      d.appendChild(s);
-      d.appendChild(a);
-      box.appendChild(d);
+  /* **bold** becomes <strong> and [lettre, demande] becomes a source badge; everything else stays text nodes */
+  function rich(el, value) {
+    var bold = false, sources = 0;
+    el.textContent = "";
+    String(value).split(TOKENS).forEach(function (token) {
+      if (!token) { return; }
+      if (token === "**") { bold = !bold; return; }
+      var cite = CITATION.exec(token);
+      if (cite) {
+        var tag = node("span", "src", cite[1].trim() + " · " + cite[2].trim());
+        tag.title = "Source : lettre " + cite[1].trim() + ", demande " + cite[2].trim();
+        el.appendChild(tag);
+        sources += 1;
+      } else {
+        el.appendChild(bold ? node("strong", "", token) : document.createTextNode(token));
+      }
     });
-    text($("examples-note"), data.generated_at
-      ? "Réponses enregistrées de l'assistant le " + data.generated_at.slice(0, 10) + " : elles s'affichent sans appel en direct."
-      : "");
+    return sources;
+  }
+
+  function toBottom() { main.scrollTop = main.scrollHeight; }
+
+  function add(role) {
+    var row = node("div", "msg " + role), bubble = node("div", "bubble"), text = node("div", "text");
+    bubble.appendChild(text);
+    row.appendChild(bubble);
+    thread.appendChild(row);
+    return { bubble: bubble, text: text };
+  }
+
+  function typing(msg) {
+    msg.text.textContent = "";
+    var dots = node("span", "dots");
+    dots.setAttribute("aria-label", "L'assistant écrit");
+    dots.appendChild(node("span")); dots.appendChild(node("span")); dots.appendChild(node("span"));
+    msg.text.appendChild(dots);
+  }
+
+  function answer(msg, value, recorded) {
+    var sources = rich(msg.text, value), notes = [];
+    if (recorded) { notes.push("Réponse enregistrée"); }
+    if (sources) { notes.push("Sources : n° de lettre · n° de demande"); }
+    if (notes.length) { msg.bubble.appendChild(node("div", "meta", notes.join(" · "))); }
+  }
+
+  function fail(msg, value) {
+    msg.bubble.className += " error";
+    msg.text.textContent = value;
+  }
+
+  function resize() {
+    box.style.height = "auto";
+    box.style.height = Math.min(box.scrollHeight, 160) + "px";
   }
 
   function showQuota(s) {
-    if (typeof s.remaining_user !== "number") { return; }
-    text($("quota"), "Il vous reste " + s.remaining_user + " question(s) sur " + s.max_per_user +
-      " aujourd'hui ; " + s.remaining_global + " au total pour la démonstration.");
+    if (typeof s.remaining_user === "number") {
+      quota.textContent = s.remaining_user + " question(s) restante(s) aujourd'hui";
+    }
   }
 
   function setLive(s) {
-    var open = s.status === "ok" && s.enabled && s.remaining_user > 0 && s.remaining_global > 0;
-    $("form").hidden = !open;
-    if (s.enabled) { showQuota(s); }
-    text($("notice"), open ? "" : (s.message || "La démonstration en direct n'est pas disponible : voir les exemples ci-dessous."));
+    live = s.status === "ok" && !!s.enabled && s.remaining_user > 0 && s.remaining_global > 0;
+    box.disabled = !live;
+    send.disabled = !live || busy;
+    box.maxLength = s.max_chars || 400;
+    box.placeholder = live ? "Posez votre question…" : "Direct indisponible : essayez un exemple";
+    if (live) { showQuota(s); } else { quota.textContent = s.message || "Direct indisponible : essayez un exemple."; }
   }
 
   function call(path, options) {
@@ -118,38 +198,77 @@
 
   function refreshStatus() {
     call("/api/status").then(function (r) { setLive(r.body); })
-      .catch(function () { setLive({ status: "unavailable", message: "L'assistant ne répond pas pour le moment : voir les exemples ci-dessous." }); });
+      .catch(function () { setLive({ status: "unavailable", message: "L'assistant ne répond pas pour le moment : essayez un exemple." }); });
   }
 
-  $("form").addEventListener("submit", function (event) {
-    event.preventDefault();
-    var send = $("send");
+  function ask(question) {
+    question = question.trim();
+    if (!question || busy || !live) { return; }
+    busy = true;
     send.disabled = true;
-    $("result").hidden = true;
-    text($("notice"), "Recherche en cours : jusqu'à 30 secondes pour la première question.");
-    call("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-                       body: JSON.stringify({ question: $("q").value }) })
+    add("user").text.textContent = question;
+    var reply = add("bot");
+    typing(reply);
+    box.value = "";
+    resize();
+    toBottom();
+    call("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: question }) })
       .then(function (r) {
-        if (r.body.status === "ok") {
-          rich($("answer"), r.body.answer);
-          $("result").hidden = false;
-          text($("notice"), "");
-          showQuota(r.body);
-        } else {
-          text($("notice"), r.body.message || "Question non traitée.");
-          showQuota(r.body);
-        }
+        if (r.body.status === "ok") { answer(reply, r.body.answer, false); } else { fail(reply, r.body.message || "Question non traitée."); }
+        showQuota(r.body);
         if (r.code === 429 || r.code === 503) { refreshStatus(); }
       })
-      .catch(function () { text($("notice"), "L'assistant ne répond pas pour le moment : voir les exemples ci-dessous."); })
-      .finally(function () { send.disabled = false; });
+      .catch(function () {
+        fail(reply, "L'assistant ne répond pas pour le moment. Réessayez dans un instant ou essayez un exemple.");
+        box.value = question;
+      })
+      .finally(function () { busy = false; send.disabled = !live; toBottom(); box.focus(); });
+  }
+
+  function showExample(item) {
+    add("user").text.textContent = item.question;
+    answer(add("bot"), item.answer, true);
+    toBottom();
+  }
+
+  function card(item) {
+    var b = node("button", "card");
+    b.type = "button";
+    b.appendChild(node("span", "tag", KINDS[item.kind] || "Exemple"));
+    b.appendChild(node("span", "q", item.question));
+    b.addEventListener("click", function () { showExample(item); });
+    return b;
+  }
+
+  function renderExamples() {
+    var box2 = $("suggest"), items = data.examples || [], first = [], rest = [], seen = {};
+    items.forEach(function (item) { if (!seen[item.kind]) { seen[item.kind] = true; first.push(item); } else { rest.push(item); } });
+    first.forEach(function (item) { box2.appendChild(card(item)); });
+    if (!rest.length) { return; }
+    var more = node("div"), toggle = node("button", "link", "Plus d'exemples");
+    more.id = "more";
+    more.hidden = true;
+    rest.forEach(function (item) { more.appendChild(card(item)); });
+    toggle.type = "button";
+    toggle.addEventListener("click", function () {
+      more.hidden = !more.hidden;
+      toggle.textContent = more.hidden ? "Plus d'exemples" : "Moins d'exemples";
+    });
+    box2.appendChild(more);
+    box2.appendChild(toggle);
+  }
+
+  form.addEventListener("submit", function (event) { event.preventDefault(); ask(box.value); });
+  box.addEventListener("input", resize);
+  box.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); ask(box.value); }
   });
 
   renderExamples();
   if (API) {
     refreshStatus();
   } else {
-    text($("notice"), "Les questions en direct ne sont pas ouvertes : les exemples ci-dessous sont des réponses enregistrées.");
+    setLive({ status: "unavailable", message: "Les questions en direct ne sont pas ouvertes : essayez un exemple." });
   }
 })();
   </script>

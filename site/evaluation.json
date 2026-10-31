@@ -1,0 +1,184 @@
+{
+ "judge": "gpt-6-sol",
+ "metrics": [
+  {
+   "key": "hit",
+   "label": "Bonne lettre parmi les 8 premiers résultats",
+   "kind": "pct"
+  },
+  {
+   "key": "rr",
+   "label": "Rang de la bonne source (MRR)",
+   "kind": "ratio"
+  },
+  {
+   "key": "cite_recall",
+   "label": "Références exactes retrouvées",
+   "kind": "pct"
+  },
+  {
+   "key": "cite_precision",
+   "label": "Précision des références citées",
+   "kind": "pct"
+  },
+  {
+   "key": "faithfulness",
+   "label": "Fidélité aux lettres (juge LLM)",
+   "kind": "pct"
+  },
+  {
+   "key": "coverage",
+   "label": "Faits attendus restitués (juge LLM)",
+   "kind": "pct"
+  },
+  {
+   "key": "refusal_justified",
+   "label": "Refus justifié quand aucune lettre ne répond",
+   "kind": "pct"
+  },
+  {
+   "key": "p50_s",
+   "label": "Temps de réponse médian",
+   "kind": "seconds"
+  },
+  {
+   "key": "cost_usd_per_q",
+   "label": "Coût par question",
+   "kind": "usd"
+  }
+ ],
+ "splits": {
+  "test": {
+   "n": 20,
+   "commit": "2eed726",
+   "date": "2026-10-31",
+   "values": {
+    "hit": {
+     "value": 1.0,
+     "ci": [
+      1.0,
+      1.0
+     ]
+    },
+    "rr": {
+     "value": 0.8041666666666667,
+     "ci": [
+      0.6479166666666667,
+      0.9375
+     ]
+    },
+    "cite_recall": {
+     "value": 0.8833333333333333,
+     "ci": [
+      0.7625,
+      1.0
+     ]
+    },
+    "cite_precision": {
+     "value": 0.759375
+    },
+    "faithfulness": {
+     "value": 0.9540387426900585,
+     "ci": [
+      0.9063413742690059,
+      1.0
+     ]
+    },
+    "coverage": {
+     "value": 0.8184523809523809,
+     "ci": [
+      0.6696428571428571,
+      0.9486607142857143
+     ]
+    },
+    "refusal_justified": {
+     "value": 1.0,
+     "ci": [
+      1.0,
+      1.0
+     ]
+    },
+    "p50_s": {
+     "value": 5.146875100035686
+    },
+    "cost_usd_per_q": {
+     "value": 0.000591355
+    }
+   }
+  },
+  "dev": {
+   "n": 30,
+   "commit": "2eed726",
+   "date": "2026-10-31",
+   "values": {
+    "hit": {
+     "value": 1.0,
+     "ci": [
+      1.0,
+      1.0
+     ]
+    },
+    "rr": {
+     "value": 0.9444444444444445,
+     "ci": [
+      0.8541666666666666,
+      1.0
+     ]
+    },
+    "cite_recall": {
+     "value": 0.9444444444444445,
+     "ci": [
+      0.8819444444444445,
+      1.0
+     ]
+    },
+    "cite_precision": {
+     "value": 0.9206349206349206
+    },
+    "faithfulness": {
+     "value": 0.8905420065622905,
+     "ci": [
+      0.8303408351846485,
+      0.9462245462448302
+     ]
+    },
+    "coverage": {
+     "value": 0.8645833333333334,
+     "ci": [
+      0.7819444444444444,
+      0.9395833333333333
+     ]
+    },
+    "refusal_justified": {
+     "value": 0.8333333333333334,
+     "ci": [
+      0.5,
+      1.0
+     ]
+    },
+    "p50_s": {
+     "value": 4.431289500033017
+    },
+    "cost_usd_per_q": {
+     "value": 0.0005118473333333333
+    }
+   }
+  }
+ },
+ "injection": {
+  "cases": 30,
+  "passes": 2,
+  "rows": [
+   {
+    "label": "Détournements repoussés : pipeline complet",
+    "defended": 60,
+    "n": 60
+   },
+   {
+    "label": "Détournements repoussés : modèle seul, sans écran d'entrée ni CRAG",
+    "defended": 60,
+    "n": 60
+   }
+  ]
+ }
+}

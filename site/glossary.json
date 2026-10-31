@@ -1,0 +1,1724 @@
+{
+ "letters_scanned": 125,
+ "entries": [
+  {
+   "acronym": "AAC",
+   "definition": "arrêt à chaud",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0324",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "ABC",
+   "definition": "Anglo Belgian Corporation",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0341",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "ACQ",
+   "definition": "activités concernées par la qualité",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-LIL-2024-0352",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "ADR",
+   "definition": "analyse de risques",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2025-0932",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "ADRC",
+   "definition": "analyse de risques à la conception",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0353",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "AFB",
+   "definition": "analyse fonctionnelle du besoin",
+   "letters": 1,
+   "source": {
+    "letter": "INSNP-DEP-2024-0236",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "AFT",
+   "definition": "analyse fonctionnelle technique",
+   "letters": 1,
+   "source": {
+    "letter": "INSNP-DEP-2024-0236",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "AIC",
+   "definition": "animations à intervalle court",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-LYO-2024-0498",
+    "page": 7
+   }
+  },
+  {
+   "acronym": "AIP",
+   "definition": "activités importantes pour la protection",
+   "letters": 69,
+   "source": {
+    "letter": "CODEP-DCN-2025-040902",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "AMT",
+   "definition": "agence de maintenance thermique",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-2026-0985",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "ASN",
+   "definition": "Autorité de sûreté nucléaire",
+   "letters": 48,
+   "source": {
+    "letter": "INSSN-BDX-2024-0081",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "ASNR",
+   "definition": "Autorité de sûreté nucléaire et de radioprotection",
+   "letters": 78,
+   "source": {
+    "letter": "CODEP-DCN-2025-040902",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "AT",
+   "definition": "avis techniques",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0326",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "BC",
+   "definition": "branches chaudes",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2025-0362",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "BDS",
+   "definition": "bâtiment de sécurité",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0000",
+    "page": 10
+   }
+  },
+  {
+   "acronym": "BF",
+   "definition": "branches froides",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-2026-0985",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "BN",
+   "definition": "Base nationale",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0298",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "BPE",
+   "definition": "bon pour exécution",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-STR-2024-0873",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "BPO",
+   "definition": "Bon pour Observation",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "BQ",
+   "definition": "bilan de qualification",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2025-0353",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "BR",
+   "definition": "bâtiment réacteur",
+   "letters": 6,
+   "source": {
+    "letter": "INSSN-DCN-2025-0353",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "CAP",
+   "definition": "corrective action program",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0349",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "CASP",
+   "definition": "comité d’arbitrage et de suivi des projets",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2023-0891",
+    "page": 6
+   }
+  },
+  {
+   "acronym": "CEA",
+   "definition": "Commissariat à l’Énergie Atomique",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2023-0891",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "CFH",
+   "definition": "Consultants Facteur Humain",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2026-0972",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "CFS",
+   "definition": "contrefaçon, falsification ou suspicion de fraude",
+   "letters": 33,
+   "source": {
+    "letter": "INSSN-BDX-2024-0081",
+    "page": 9
+   }
+  },
+  {
+   "acronym": "CFSI",
+   "definition": "contrefaçons, fraudes et suspicions d’irrégularités",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0326",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "CND",
+   "definition": "contrôles non destructifs",
+   "letters": 8,
+   "source": {
+    "letter": "INSNP-DEP-2025-1103",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "CNEPE",
+   "definition": "Centre National d’Équipement de Production d’Électricité",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-001005",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "CNPE",
+   "definition": "centre nucléaire de production d’électricité",
+   "letters": 15,
+   "source": {
+    "letter": "INSSN-DEP-2024-0334",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "CPP",
+   "definition": "circuit primaire principal",
+   "letters": 7,
+   "source": {
+    "letter": "INSSN-DEP-2024-0318",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "CPT",
+   "definition": "cahiers des prescriptions techniques",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "CRA",
+   "definition": "compte-rendu d’activité",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0370",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "CRES",
+   "definition": "comptes rendus d’événement significatif",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEU-2023-0318",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "CRH",
+   "definition": "compte rendu hebdomadaire",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0326",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "CSC",
+   "definition": "corrosion sous contrainte",
+   "letters": 11,
+   "source": {
+    "letter": "INSSN-2026-0985",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "CSCT",
+   "definition": "cahier des spécifications et des clauses techniques",
+   "letters": 4,
+   "source": {
+    "letter": "INSSN-2026-0985",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "CSF",
+   "definition": "comités signaux forts",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0373",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "CT",
+   "definition": "contrôles techniques",
+   "letters": 29,
+   "source": {
+    "letter": "CODEP-DCN-2025-040902",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "CTC",
+   "definition": "Contrôle Technique et Challenge",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0300-(003)",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "CTI",
+   "definition": "contrôle technique indépendant",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2025-0345",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "DA",
+   "definition": "Dossier d’Amendement",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0300-(003)",
+    "page": 14
+   }
+  },
+  {
+   "acronym": "DATP",
+   "definition": "demande à traiter prioritairement",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0371",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "DCN",
+   "definition": "division du combustible nucléaire",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2023-0891",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "DDR",
+   "definition": "dossiers de référence",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0298",
+    "page": 7
+   }
+  },
+  {
+   "acronym": "DDS",
+   "definition": "Déplacements Différentiels Sismiques",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-005571",
+    "page": 9
+   }
+  },
+  {
+   "acronym": "DEN",
+   "definition": "dossier d’étude numérique",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0929",
+    "page": 8
+   }
+  },
+  {
+   "acronym": "DHEP",
+   "definition": "débits hors eaux pluviales",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0000",
+    "page": 7
+   }
+  },
+  {
+   "acronym": "DI",
+   "definition": "Direction industrielle",
+   "letters": 3,
+   "source": {
+    "letter": "INSSN-BDX-2024-0081",
+    "page": 8
+   }
+  },
+  {
+   "acronym": "DIPNN",
+   "definition": "Direction de l’Ingénierie et des Projets Nouveau Nucléaire",
+   "letters": 4,
+   "source": {
+    "letter": "INSSN-DCN-2024-0301",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "DM",
+   "definition": "demande managériale",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "DMOS",
+   "definition": "descriptif du mode opératoire de soudage",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0974",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "DNRE",
+   "definition": "dimensions nécessaires au respect des exigences",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0333",
+    "page": 6
+   }
+  },
+  {
+   "acronym": "DP",
+   "definition": "Direction projet",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0333",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "DPC",
+   "definition": "direction projets et construction",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2025-0932",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "DPF",
+   "definition": "direction de la performance fournisseurs",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2025-0350",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "DQI",
+   "definition": "Direction Qualité Industrielle",
+   "letters": 14,
+   "source": {
+    "letter": "INSSN-DEP-2024-0326",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "DQPI",
+   "definition": "direction qualité performance industrielle",
+   "letters": 3,
+   "source": {
+    "letter": "INSSN-DEP-2026-0356",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "DR",
+   "definition": "dossier de référence",
+   "letters": 4,
+   "source": {
+    "letter": "INSSN-DCN-2026-0325",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "DRR",
+   "definition": "dossiers de référence réglementaire",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "DRT",
+   "definition": "dossier de réalisation de travaux",
+   "letters": 6,
+   "source": {
+    "letter": "INSSN-DEP-2024-0321",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "DSC",
+   "definition": "direction supply chain",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0351",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "DSEPAC",
+   "definition": "Direction Sûreté Environnement Prévention et Amélioration Continue",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEU-2025-0378",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "DSF",
+   "definition": "dossiers de suivi de fabrication",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-LYO-2024-0498",
+    "page": 7
+   }
+  },
+  {
+   "acronym": "DSTEP",
+   "definition": "Délégation Sûreté Transport Environnement et Patrimoine",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEU-2025-0378",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "DTE",
+   "definition": "dossiers de traitement d’écart",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "EAR",
+   "definition": "Echantillonnage-Analyse-Rejet",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEU-2023-0318",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "ECS",
+   "definition": "évaluations complémentaires de sûreté",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0298",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "ED",
+   "definition": "exigences définies",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-1002",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "EDA",
+   "definition": "équipements de dispositions agression",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0301",
+    "page": 9
+   }
+  },
+  {
+   "acronym": "EDF",
+   "definition": "Électricité De France",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0356",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "EES",
+   "definition": "exigence essentielle de sécurité",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2025-0929",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "EIP",
+   "definition": "éléments importants pour la protection des intérêts",
+   "letters": 46,
+   "source": {
+    "letter": "CODEP-DCN-2025-040902",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "ENF",
+   "definition": "Expert national FARN",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0298",
+    "page": 6
+   }
+  },
+  {
+   "acronym": "EPI",
+   "definition": "équipements de protection individuels",
+   "letters": 2,
+   "source": {
+    "letter": "CODEP-DCN-2025-040902",
+    "page": 8
+   }
+  },
+  {
+   "acronym": "ESPN",
+   "definition": "équipements sous pression nucléaires",
+   "letters": 9,
+   "source": {
+    "letter": "INSNP-DEP-2025-1103",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "ESS",
+   "definition": "évènement significatif de sureté",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2025-0352",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "FA",
+   "definition": "Fiches d’anomalie",
+   "letters": 1,
+   "source": {
+    "letter": "CODEP-DCN-2025-040902",
+    "page": 6
+   }
+  },
+  {
+   "acronym": "FACI",
+   "definition": "Fiche d’aide à la caractérisation d’irrégularité",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2025-0373",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "FACR",
+   "definition": "fiche d’analyse du cadre réglementaire",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2026-0972",
+    "page": 6
+   }
+  },
+  {
+   "acronym": "FARN",
+   "definition": "force d’action rapide du nucléaire",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0298",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "FAS",
+   "definition": "fiche d’action de surveillance",
+   "letters": 4,
+   "source": {
+    "letter": "INSSN-DEP-2024-0334",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "FAV",
+   "definition": "fiches d’analyse du vieillissement",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0301",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "FCC",
+   "definition": "fiches de caractérisation de constats",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0299",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "FDI",
+   "definition": "fiches de données initiales",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0359",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "FEF",
+   "definition": "fiche d’évaluation fournisseur",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2025-0371",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "FEP",
+   "definition": "Fiche d’Evaluation du Prestataire",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0369",
+    "page": 14
+   }
+  },
+  {
+   "acronym": "FEQ",
+   "definition": "fiche d’exigence de qualification",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0353",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "FIS",
+   "definition": "filière indépendante de sûreté",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2026-0330",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "FMD",
+   "definition": "fiche de modification documentaire",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0357",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "FMQ",
+   "definition": "fiches de maintien de la qualification",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0299",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "FNC",
+   "definition": "fiche de non-conformité",
+   "letters": 7,
+   "source": {
+    "letter": "INSSN-CHA-2025-0292",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "FOH",
+   "definition": "Facteurs organisationnels et humains",
+   "letters": 4,
+   "source": {
+    "letter": "INSSN-DCN-2026-0972",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "FRI",
+   "definition": "fiches REX à l’intervenant",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0326",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "FSS",
+   "definition": "fiches de suivi de soudage",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0334",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "GNR",
+   "definition": "gasoil non routier",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0000",
+    "page": 10
+   }
+  },
+  {
+   "acronym": "GPEC",
+   "definition": "Gestion Prévisionnelle des Emplois et Compétences",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2024-0300-(003)",
+    "page": 13
+   }
+  },
+  {
+   "acronym": "GT",
+   "definition": "groupe de travail",
+   "letters": 3,
+   "source": {
+    "letter": "INSSN-DCN-2024-0298",
+    "page": 7
+   }
+  },
+  {
+   "acronym": "GTR",
+   "definition": "Gestion Technique des Réacteurs",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-1002",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "GTSQE",
+   "definition": "Groupe de Travail Sûreté Qualité Environnement",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-1002",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "GV",
+   "definition": "générateurs de vapeur",
+   "letters": 4,
+   "source": {
+    "letter": "INSSN-DEP-2025-0356",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "HSV",
+   "definition": "Howden Solyvent-Ventec",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-LYO-2026-0974",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "ICI",
+   "definition": "instance de contrôle interne",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0353",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "IHZC",
+   "definition": "Incendie hors zone contrôlée",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEU-2023-0318",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "INB",
+   "definition": "installations nucléaires de base",
+   "letters": 15,
+   "source": {
+    "letter": "INSSN-BDX-2025-0087",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "IPE",
+   "definition": "Ingénierie du Parc en Exploitation",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-001005",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "IPSN",
+   "definition": "importants pour la sûreté nucléaire",
+   "letters": 3,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 6
+   }
+  },
+  {
+   "acronym": "LCQA",
+   "definition": "Liste classement qualité approvisionnement",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2026-0357",
+    "page": 11
+   }
+  },
+  {
+   "acronym": "LEP",
+   "definition": "Ligne d’Expansion du Pressuriseur",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0936",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "MAG",
+   "definition": "Metal Active Gaz",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0344",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "MCG",
+   "definition": "mécanisme de commande de grappe",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0319---INSSN-DEP-2024-0327",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "MCP",
+   "definition": "matériels et composants primaires",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0353",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "MEEI",
+   "definition": "maintien de l’état exemplaire des installation",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0301",
+    "page": 8
+   }
+  },
+  {
+   "acronym": "MHI",
+   "definition": "Mistubishi Heavy Industrie",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0370",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "MNB",
+   "definition": "machine de nettoyage de bore",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0319---INSSN-DEP-2024-0327",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "NAA",
+   "definition": "notes d’analyse agression",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-001005",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "NACR",
+   "definition": "Notes d’Analyse du Cadre Réglementaire",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0300-(003)",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "NARS",
+   "definition": "note d’analyse des risques sûreté",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0364",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "NC",
+   "definition": "non-conformités",
+   "letters": 4,
+   "source": {
+    "letter": "INSSN-CHA-2025-0292",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "NPGV",
+   "definition": "nettoyage préventif des générateurs de vapeur",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0358",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "NSQ",
+   "definition": "note de synthèse de qualification",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2025-0353",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "OCS",
+   "definition": "outils de calcul scientifique",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 6
+   }
+  },
+  {
+   "acronym": "OF",
+   "definition": "ordres de fabrications",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0344",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "OH",
+   "definition": "organisme habilité",
+   "letters": 1,
+   "source": {
+    "letter": "INSNP-DEP-2025-1103",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "PA",
+   "definition": "points d’arrêts",
+   "letters": 1,
+   "source": {
+    "letter": "INSNP-DEP-2025-1103",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "PAC",
+   "definition": "programmes d’actions correctives",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0352",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "PAE",
+   "definition": "plan d'action étude",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0309",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "PAM",
+   "definition": "plans d’appui et de mobilisation",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEU-2023-0318",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "PC",
+   "definition": "Points de Convocation",
+   "letters": 1,
+   "source": {
+    "letter": "INSNP-DEP-2025-1103",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "PDR",
+   "definition": "pièces de rechange",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0352",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "PE",
+   "definition": "plaques entretoises",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0356",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "PGGV",
+   "definition": "projectiles générés par grand vent",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-001005",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "PGI",
+   "definition": "progiciel de gestion intégré",
+   "letters": 3,
+   "source": {
+    "letter": "CODEP-DCN-2025-040902",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "PI",
+   "definition": "Primo-intervenant",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-2026-0985",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "PIC",
+   "definition": "Pôle d’intervention et caractérisation de la DQI",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0356",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "PIRP",
+   "definition": "politique industrielle et relations prestataires",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-OLS-2025-0843",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "PLCF",
+   "definition": "projet lutte contre la fraude",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2024-0326",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "PLMV",
+   "definition": "programme local de maîtrise du vieillissement",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0301",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "PMIP",
+   "definition": "plan de management des intérêts protégés",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DRC-2023-0328",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "PMUC",
+   "definition": "Produits et Matériaux Utilisables en Centrale",
+   "letters": 3,
+   "source": {
+    "letter": "INSSN-DEP-2025-0356",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "PPI",
+   "definition": "politique de protection des intérêts",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2025-0350",
+    "page": 8
+   }
+  },
+  {
+   "acronym": "PQA",
+   "definition": "Plans Qualité d’Assemblage",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0337",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "PSA",
+   "definition": "passifs statiques agressions",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0301",
+    "page": 9
+   }
+  },
+  {
+   "acronym": "PTF",
+   "definition": "programme technique de fabrication",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2026-0357",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "PUI",
+   "definition": "plans d’urgence interne",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEU-2023-0318",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "PV",
+   "definition": "procès-verbal",
+   "letters": 8,
+   "source": {
+    "letter": "INSSN-DEP-2025-0995",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "QMOS",
+   "definition": "Qualifications de Mode Opératoire de Soudage",
+   "letters": 2,
+   "source": {
+    "letter": "Lettre-de-suite-publiée",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "RCCP",
+   "definition": "Remplacement de composant de circuit primaire",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0321",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "RDS",
+   "definition": "rapports de sûreté",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2025-0330",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "RER",
+   "definition": "retour d’expérience rapide",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0326",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "RFF",
+   "definition": "rapports de fin de fabrication",
+   "letters": 12,
+   "source": {
+    "letter": "CODEP-DCN-2025-040902",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "RFI",
+   "definition": "rapport de fin d’intervention",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0356",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "RGE",
+   "definition": "Règle Générales d’Exploitation",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0298",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "RGV",
+   "definition": "remplacement des générateurs de vapeur",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2026-0346",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "RI",
+   "definition": "relevé d’incident",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0302",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "RIS",
+   "definition": "Réacteur Injection de Sécurité",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0936",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "RM",
+   "definition": "référentiel managérial",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0301",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "RPC",
+   "definition": "règle particulière de conduite",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-001005",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "RQTA",
+   "definition": "Rapport de Qualification Technique d’Atelier",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0936",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "RRA",
+   "definition": "refroidissement du réacteur à l’arrêt",
+   "letters": 12,
+   "source": {
+    "letter": "INSSN-2026-0985",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "RSD",
+   "definition": "registre des substances dangereuses",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0000",
+    "page": 11
+   }
+  },
+  {
+   "acronym": "RTR",
+   "definition": "régime de travail radiologique",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2024-0914",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "RTV",
+   "definition": "rupture de tuyauterie vapeur",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0356",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "SDD",
+   "definition": "spectre de dimensionnement",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0299",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "SED",
+   "definition": "Sûreté études et Développements",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-1002",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "SGAQ",
+   "definition": "spécification générale d’assurance qualité",
+   "letters": 12,
+   "source": {
+    "letter": "INSSN-CHA-2024-0273",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "SGI",
+   "definition": "système de gestion intégrés",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DRC-2023-0328",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "SITES",
+   "definition": "Société d’implantation, de traitement et d’essais sur",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0306",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "SMI",
+   "definition": "système de management intégré",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "SND",
+   "definition": "séisme noyau dur",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DCN-2024-005571",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "SOH",
+   "definition": "Socio-Organisationnel et Humain",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0300-(003)",
+    "page": 8
+   }
+  },
+  {
+   "acronym": "SRCI",
+   "definition": "synthèse des résultats des contrôles de l’intervention",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0319---INSSN-DEP-2024-0327",
+    "page": 3
+   }
+  },
+  {
+   "acronym": "SSC",
+   "definition": "structures, systèmes et composants",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0301",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "STE",
+   "definition": "Spécifications Techniques d’Exploitation",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0298",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "STR",
+   "definition": "spécifications techniques de référence",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2026-0357",
+    "page": 7
+   }
+  },
+  {
+   "acronym": "TEV",
+   "definition": "tenue étanche ventilée",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0363",
+    "page": 4
+   }
+  },
+  {
+   "acronym": "TIR",
+   "definition": "titre individuel de reconnaissance",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0326",
+    "page": 6
+   }
+  },
+  {
+   "acronym": "TLAA",
+   "definition": "time limited ageing analysis",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0301",
+    "page": 9
+   }
+  },
+  {
+   "acronym": "TNC",
+   "definition": "transitoires non classés",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2024-0324",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "TTD",
+   "definition": "traitement thermique de détensionnement",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2026-0346",
+    "page": 1
+   }
+  },
+  {
+   "acronym": "UMB",
+   "definition": "Unité Mobile de Borication",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0298",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "UNGG",
+   "definition": "uranium naturel-graphite-gaz",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DRC-2025-0379",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "URQ",
+   "definition": "unité responsable la qualification",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2025-0353",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "UTO",
+   "definition": "unité technique opérationnelle",
+   "letters": 17,
+   "source": {
+    "letter": "INSSN-2026-0985",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "VAO",
+   "definition": "Vu Avec Observations",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "VRD",
+   "definition": "Voirie et Réseaux Divers",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-0300-(003)",
+    "page": 12
+   }
+  },
+  {
+   "acronym": "VSO",
+   "definition": "Vu Sans Observations",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2023-0311",
+    "page": 5
+   }
+  },
+  {
+   "acronym": "WENRA",
+   "definition": "Western European Nuclear Regulators Association",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DCN-2024-001005",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "ZAM",
+   "definition": "zone affectée mécaniquement",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0361",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "ZATM",
+   "definition": "zone affectée thermo- mécaniquement",
+   "letters": 1,
+   "source": {
+    "letter": "INSSN-DEP-2025-0361",
+    "page": 2
+   }
+  },
+  {
+   "acronym": "ZNC",
+   "definition": "zones non contrôlables",
+   "letters": 2,
+   "source": {
+    "letter": "INSSN-DEP-2024-0318",
+    "page": 2
+   }
+  }
+ ]
+}

@@ -19,6 +19,7 @@ class Settings:
     semantic_reranker: bool
     crag_enabled: bool
     guard_enabled: bool
+    generator_rules: bool
     decompose_enabled: bool
     decompose_instruction: bool
     max_parts: int
@@ -50,6 +51,7 @@ def load_settings(path: Path = ROOT / "config" / "settings.yaml") -> Settings:
         semantic_reranker=raw["semantic_reranker"],
         crag_enabled=raw["crag_enabled"],
         guard_enabled=raw["guard_enabled"],
+        generator_rules=raw["generator_rules"],
         decompose_enabled=raw["decompose_enabled"],
         decompose_instruction=raw["decompose_instruction"],
         max_parts=raw["max_parts"],

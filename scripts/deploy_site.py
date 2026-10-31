@@ -1,10 +1,12 @@
 """Public page: renders site/index.html (chat box, recorded examples, invitation link) and publishes it as an Azure Blob static website.
 
-Four values are injected at publication time (a static page cannot read environment variables); the first stays out of the repository:
+Six values are injected at publication time (a static page cannot read environment variables); the first stays out of the repository:
 - FOUNDRY_PLAYGROUND_URL from .env: the invitation link to the agent in Foundry (project identifiers, tenant);
 - the address of the public API (Function App tagged purpose=public-api), when it exists: without it the page shows the examples only;
 - site/examples.json: recorded answers (scripts/build_demo_examples.py);
-- the header facts (number of letters, years, last inspection), read from data/corpus.csv.
+- the header facts (number of letters, years, last inspection), read from data/corpus.csv;
+- site/glossary.json: acronyms defined by the letters (scripts/build_glossary.py);
+- site/evaluation.json: the measured quality (scripts/build_evaluation_panel.py).
 
 Usage:
     python scripts/deploy_site.py              # create the storage account if needed, publish the page, print the address
@@ -33,6 +35,8 @@ from asnr_rag.config import ROOT, env  # noqa: E402
 
 TEMPLATE = ROOT / "site" / "index.html"
 EXAMPLES = ROOT / "site" / "examples.json"
+GLOSSARY = ROOT / "site" / "glossary.json"
+EVALUATION = ROOT / "site" / "evaluation.json"
 MANIFEST = ROOT / "data" / "corpus.csv"
 PLACEHOLDER = "__FOUNDRY_URL__"
 PORTAL_HOST = "ai.azure.com"
@@ -82,6 +86,16 @@ def corpus_stats(path: Path = MANIFEST) -> dict:
         return {}
     return {"letters": len({r["letter_ref"] for r in rows}), "from_year": min(dates).year, "to_year": max(dates).year,
             "last_inspection": max(dates).strftime("%d/%m/%Y")}
+
+
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def page_data() -> dict:
+    """Everything the page shows besides its code: recorded examples, header facts, glossary, measured quality."""
+    data = load_demo_data()
+    return data | {"corpus": corpus_stats(), "glossary": load_json(GLOSSARY), "evaluation": load_json(EVALUATION)}
 
 
 def account_name(subscription_id: str, rg: str) -> str:
@@ -171,7 +185,7 @@ def main() -> None:
 
     name = ensure_site_account(rg)
     api = public_api_url(rg)
-    page = render(TEMPLATE.read_text(encoding="utf-8"), env("FOUNDRY_PLAYGROUND_URL"), api, load_demo_data() | {"corpus": corpus_stats()})
+    page = render(TEMPLATE.read_text(encoding="utf-8"), env("FOUNDRY_PLAYGROUND_URL"), api, page_data())
     publish_page(name, page)
     print("page:", site_origin(rg, name) + "/", "| live API:", api or "none (examples only)")
 

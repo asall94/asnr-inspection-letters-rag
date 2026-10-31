@@ -14,7 +14,8 @@ from asnr_rag.llm import LlmResult
 from asnr_rag.prompts import DECOMPOSE_SYSTEM, GENERATOR_SYSTEM, GRADER_SYSTEM, PARTS_INSTRUCTION
 from asnr_rag.retrieval import Hit, RetrievalResult
 
-S = dataclasses.replace(load_settings(), crag_enabled=True, decompose_enabled=True, decompose_instruction=True, min_reranker_score=1.5)
+S = dataclasses.replace(load_settings(), crag_enabled=True, decompose_enabled=True, decompose_instruction=True, min_reranker_score=1.5,
+                        generator_rules=True)
 PARTS = ["Quelles demandes de surveillance pour ACME ?", "Quelles demandes de surveillance pour BETA ?"]
 
 

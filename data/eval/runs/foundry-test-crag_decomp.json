@@ -1,26 +1,26 @@
 {
  "split": "test",
  "variant": "crag_decomp",
- "commit": "3cde83a",
+ "commit": "2eed726",
  "judge": "gpt-6-sol",
- "date": "2026-10-28T10:10:39+00:00",
- "evaluation_id": "eval_16857f01ce424a0bae0cd76284e8c862",
- "run_id": "evalrun_ad335216584b4a01bd692b48f10ef276",
+ "date": "2026-10-31T12:54:34+00:00",
+ "evaluation_id": "eval_e7d7e2d606314fe0a6a32d15786f2d7a",
+ "run_id": "evalrun_f9cc7a0580c94c8ab0bf4c65f44851b6",
  "criteria": {
   "groundedness": {
    "n": 16,
    "passed": 15,
-   "mean_score": 4.6875
+   "mean_score": 4.75
   },
   "relevance": {
    "n": 16,
    "passed": 16,
-   "mean_score": 4.5625
+   "mean_score": 4.5
   },
   "response_completeness": {
    "n": 16,
    "passed": 15,
-   "mean_score": 4.5
+   "mean_score": 4.25
   }
  },
  "items": [
@@ -28,13 +28,13 @@
    "id": "C01",
    "groundedness": 5.0,
    "relevance": 5.0,
-   "response_completeness": 4.0
+   "response_completeness": 3.0
   },
   {
    "id": "C04",
    "groundedness": 2.0,
    "relevance": 5.0,
-   "response_completeness": 5.0
+   "response_completeness": 4.0
   },
   {
    "id": "C05",
@@ -44,9 +44,9 @@
   },
   {
    "id": "C08",
-   "groundedness": 4.0,
-   "relevance": 5.0,
-   "response_completeness": 2.0
+   "groundedness": 5.0,
+   "relevance": 4.0,
+   "response_completeness": 1.0
   },
   {
    "id": "C15",
@@ -80,13 +80,13 @@
   },
   {
    "id": "L12",
-   "groundedness": 5.0,
+   "groundedness": 4.0,
    "relevance": 4.0,
    "response_completeness": 5.0
   },
   {
    "id": "L16",
-   "groundedness": 4.0,
+   "groundedness": 5.0,
    "relevance": 5.0,
    "response_completeness": 4.0
   },
@@ -106,7 +106,7 @@
    "id": "L19",
    "groundedness": 5.0,
    "relevance": 4.0,
-   "response_completeness": 5.0
+   "response_completeness": 4.0
   },
   {
    "id": "L22",

@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-10-30T08:50:09+00:00",
+ "generated_at": "2026-10-31T12:51:12+00:00",
  "agent": "asnr-rag-dev",
- "agent_version": "8",
+ "agent_version": "9",
  "examples": [
   {
    "kind": "lookup",
    "question": "Que demande l'ASNR à EDF au sujet du fournisseur HORUS ?",
-   "answer": "L’ASNR demande à EDF de transmettre une note de synthèse récapitulant, depuis 2018, les constats d’irrégularités ou de suspicions d’irrégularité concernant HORUS sur les différents CNPE, les actions menées pour chaque situation et celles définies par EDF à l’égard de ce fournisseur. [INSSN-DEP-2025-0359, II.3]",
+   "answer": "L’ASNR demande à EDF de transmettre une note de synthèse recensant, depuis 2018, les irrégularités ou suspicions d’irrégularité détectées chez HORUS dans les différents CNPE, les actions menées pour chaque situation et celles définies par EDF à l’égard de ce fournisseur. [INSSN-DEP-2025-0359, II.3]",
    "sources": [
     {
      "letter": "INSSN-DEP-2025-0359",
@@ -30,7 +30,7 @@
   {
    "kind": "comparison",
    "question": "Quelles différences entre les demandes adressées à ARABELLE SOLUTIONS et à COMECA FRANCE sur la liste des sous-traitants ?",
-   "answer": "**ARABELLE SOLUTIONS :** EDF doit transmettre la liste exhaustive des sous-traitants d’ARABELLE SOLUTIONS qui fournissent des EIP ou réalisent des AIP, et justifier que ces fournisseurs font l’objet d’une surveillance conforme aux exigences de l’article 2.2.2 de l’arrêté cité. Aucun délai n’est précisé dans la lettre. [INSSN-DCN-2026-0331, II.3]\n\n**COMECA FRANCE :** EDF doit transmettre la liste exhaustive des sous-traitants de son fournisseur qui réalisent des AIP et justifier leur surveillance conformément à l’arrêté cité. Il est en particulier demandé de s’assurer que les AIP de soudage sont bien surveillées. Aucun délai n’est précisé dans la lettre. [INSSN-DCN-2026-0324, II.1]\n\n**Points communs et différences :** Les deux demandes portent sur l’exhaustivité de la liste des sous-traitants et la justification de leur surveillance. Pour ARABELLE SOLUTIONS, la liste concerne les sous-traitants fournissant des EIP ou réalisant des AIP. Pour COMECA FRANCE, elle vise les sous-traitants réalisant des AIP, avec une attention particulière aux activités de soudage. La lettre relative à COMECA mentionne aussi les listes discordantes, l’omission des sous-traitants de matériels qualifiés aux conditions accidentelles et l’absence de surveillance démontrée ; celle relative à ARABELLE relève des différences entre les listes transmises. [INSSN-DCN-2026-0331, II.3][INSSN-DCN-2026-0324, II.1]",
+   "answer": "Pour ARABELLE SOLUTIONS, la demande est de transmettre la liste exhaustive des sous-traitants fournissant des EIP ou réalisant des AIP, puis de justifier que ces fournisseurs font l’objet d’une surveillance conforme à l’article 2.2.2 de l’arrêté. Aucun délai n’est indiqué dans la lettre. [INSSN-DCN-2026-0331, II.3]\n\nPour COMECA FRANCE, la demande est de transmettre la liste exhaustive des sous-traitants de son fournisseur réalisant des AIP et de justifier leur surveillance conformément à l’arrêté ; il est précisé de s’assurer en particulier que les AIP de soudage sont surveillées. Aucun délai n’est indiqué dans la lettre. [INSSN-DCN-2026-0324, II.1]\n\nLes deux demandes portent sur l’exhaustivité de la liste des sous-traitants et la justification de leur surveillance. La différence est que celle concernant ARABELLE SOLUTIONS vise les sous-traitants fournissant des EIP ou réalisant des AIP, tandis que celle concernant COMECA FRANCE vise les sous-traitants réalisant des AIP et souligne spécifiquement le soudage. [INSSN-DCN-2026-0331, II.3][INSSN-DCN-2026-0324, II.1]",
    "sources": [
     {
      "letter": "INSSN-DCN-2026-0331",

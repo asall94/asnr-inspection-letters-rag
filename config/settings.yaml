@@ -4,6 +4,7 @@ retrieval_mode: hybrid      # keyword | vector | hybrid
 semantic_reranker: true     # semantic ranker on top; needs a text query (keyword or hybrid)
 crag_enabled: true          # grade retrieved chunks, one rewrite max, else refuse
 guard_enabled: true         # deterministic prompt-injection screen before any search or LLM call
+generator_rules: true       # confinement block ("RÈGLES ABSOLUES") at the head of the generator prompt: defence in depth behind the guard
 decompose_enabled: true     # comparison questions: one sub-question (and one retrieval) per compared letter or supplier
 decompose_instruction: true # generator restates every requirement of each sub-question before comparing
 max_parts: 4                # sub-questions kept at most

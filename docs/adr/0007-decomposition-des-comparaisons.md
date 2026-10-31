@@ -25,7 +25,7 @@ Comparaisons, avant (V1) → après (V2), juge `gpt-6-sol`, intervalles bootstra
 | p50 | 4,6 s → 11,2 s | 4,4 s → 12,6 s | |
 | $/question | 0,00063 → 0,00088 | 0,00072 → 0,00105 | |
 
-Pipeline complet (30 + 20 questions) : correction dev 81 % → **88 %**, test 71 % → **84 %** ; rappel des citations test 83 % → **92 %** ; faux refus test 6 % → **0 %** ; fidélité 94-95 % ; refus justifiés inchangés (dev 5/6, test 4/4) ; lookups : citation exacte 100 %, latence p50 3,1 s.
+Pipeline complet (30 + 20 questions) : correction dev 81 % → **88 %**, test 71 % → **84 %** ; rappel des citations test 83 % → **92 %** ; faux refus test 6 % → **0 %** ; fidélité 94-95 % ; refus justifiés inchangés (dev 5/6, test 4/4) ; lookups : citation exacte 100 %, latence p50 3,1 s. Mesure du 31/10/2026 sur le prompt déployé (ADR-0009) : correction dev 86 %, test 82 % ; rappel des citations dev 94 %, test 88 % ; fidélité dev 89 %, test 95 % ; faux refus 0 % ; refus justifiés dev 5/6, test 4/4.
 
 **Attribution** (dev, 9 comparaisons, trois variantes comparées sur les mêmes questions) :
 

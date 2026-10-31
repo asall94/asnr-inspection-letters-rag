@@ -1,32 +1,32 @@
 {
  "split": "dev",
  "variant": "crag_decomp",
- "commit": "3cde83a",
+ "commit": "2eed726",
  "judge": "gpt-6-sol",
- "date": "2026-10-28T10:13:06+00:00",
- "evaluation_id": "eval_c57ee063f02143ff8d95964ffd26cda3",
- "run_id": "evalrun_6873ecba6d554fd98bc3fc7858b7b70b",
+ "date": "2026-10-31T12:53:17+00:00",
+ "evaluation_id": "eval_13dbb8e868c3413089ee18d3a4c7adfd",
+ "run_id": "evalrun_359cc583cd244de2b91b770d0830295d",
  "criteria": {
   "groundedness": {
    "n": 25,
-   "passed": 24,
-   "mean_score": 4.84
+   "passed": 23,
+   "mean_score": 4.68
   },
   "relevance": {
    "n": 25,
    "passed": 25,
-   "mean_score": 4.44
+   "mean_score": 4.52
   },
   "response_completeness": {
    "n": 25,
    "passed": 24,
-   "mean_score": 4.44
+   "mean_score": 4.56
   }
  },
  "items": [
   {
    "id": "C02",
-   "groundedness": 5.0,
+   "groundedness": 2.0,
    "relevance": 5.0,
    "response_completeness": 4.0
   },
@@ -38,13 +38,13 @@
   },
   {
    "id": "C06",
-   "groundedness": 5.0,
+   "groundedness": 4.0,
    "relevance": 5.0,
    "response_completeness": 3.0
   },
   {
    "id": "C09",
-   "groundedness": 2.0,
+   "groundedness": 5.0,
    "relevance": 5.0,
    "response_completeness": 5.0
   },
@@ -52,7 +52,7 @@
    "id": "C10",
    "groundedness": 5.0,
    "relevance": 5.0,
-   "response_completeness": 4.0
+   "response_completeness": 5.0
   },
   {
    "id": "C11",
@@ -62,7 +62,7 @@
   },
   {
    "id": "C12",
-   "groundedness": 5.0,
+   "groundedness": 2.0,
    "relevance": 3.0,
    "response_completeness": 2.0
   },
@@ -76,7 +76,7 @@
    "id": "C16",
    "groundedness": 5.0,
    "relevance": 5.0,
-   "response_completeness": 3.0
+   "response_completeness": 4.0
   },
   {
    "id": "L01",
@@ -93,7 +93,7 @@
   {
    "id": "L06",
    "groundedness": 5.0,
-   "relevance": 4.0,
+   "relevance": 5.0,
    "response_completeness": 5.0
   },
   {
@@ -111,7 +111,7 @@
   {
    "id": "L14",
    "groundedness": 5.0,
-   "relevance": 4.0,
+   "relevance": 5.0,
    "response_completeness": 5.0
   },
   {
@@ -148,7 +148,7 @@
    "id": "L27",
    "groundedness": 5.0,
    "relevance": 5.0,
-   "response_completeness": 3.0
+   "response_completeness": 4.0
   },
   {
    "id": "L28",

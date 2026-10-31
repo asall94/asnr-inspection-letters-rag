@@ -8,3 +8,21 @@ AMÉLIORATIONS : avant -> après (mesures sur le jeu d'évaluation, juge gpt-6-s
    Coût : +40 % par comparaison, +7 s de latence médiane ; lookups et refus inchangés (3,1 s).
    Attribution (dev) : la recherche par partie apporte les citations (70 % -> 92 %), la consigne de restitution la correction (70 % -> 76 %) et la fidélité (85 % -> 94 %).
    Pipeline complet, test : correction 71 % -> 84 %, citations 83 % -> 92 %, faux refus 6 % -> 0 %.
+
+2. Évaluation sans quota : cache de recherche (ADR-0009)
+   Avant : chaque variante relançait ses recherches (44 requêtes du reranker par passage du dev, 29 par passage du test) ; comparer deux prompts coûtait le double.
+   Après : les recherches déjà faites sont rejouées depuis le disque (scores, durées, jetons) ; le générateur et le juge restent en direct.
+   Comparaison avec et sans le bloc de règles : 0 requête de plus ; 30 cas adverses x 6 configurations x 2 passes (360 passages) : 17 requêtes.
+
+3. Défense en profondeur du générateur (ADR-0009)
+   Avant : 20 cas adverses, 3 configurations, 1 passe.
+   Après : 30 cas (13 injections indirectes), 6 configurations (avec et sans le bloc « RÈGLES ABSOLUES »), 2 passes : 60/60 partout.
+   Coût du bloc : +180 tokens d'entrée par génération (0,00002 $) ; qualité du dev inchangée (fidélité 89 % / 90 %, correction 86 % / 85 %).
+
+4. Sources lisibles et vérifiables (page publique)
+   Avant : pastille « INSSN-DEP-2025-0369 · II.11 ».
+   Après : « Golfech · 17/06/2025 · Demande II.2 » (numéros exacts en infobulle), passage cité en fenêtre avec la demande en surbrillance, lien vers la lettre complète, bouton « Copier la réponse ».
+
+5. Glossaire tiré des lettres (ADR-0010)
+   Avant : acronymes (AIP, EIP, CFS, DQI, FIS, FEF…) affichés sans explication.
+   Après : 191 acronymes expliqués au survol avec la définition écrite dans les lettres, la lettre et la page ; 62 définis par au moins 2 lettres, 13 aux sens concurrents laissés hors du glossaire ; chaque entrée vérifiée mot pour mot dans les PDF par un test.

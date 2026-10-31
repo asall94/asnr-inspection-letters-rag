@@ -7,6 +7,7 @@ Usage:
     python scripts/evaluate.py --variants crag,crag_decomp --type comparison --judge   # one question type
     python scripts/evaluate.py --variants rag,crag --rejudge     # replay the judge on saved answers
     python scripts/evaluate.py --variants keyword,vector --chunking fixed
+    python scripts/evaluate.py --variants crag_decomp --cache     # replay searches already made: a new generator prompt costs no reranker request
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from asnr_rag.evaluation import (  # noqa: E402
     RUNS, Timer, calibration, format_table, judge_cost_usd, judge_results, rejudge_run, run_variant, save_run, summarize,
 )
 from asnr_rag.pipeline import RagPipeline  # noqa: E402
+from asnr_rag.retrieval_cache import DEFAULT_PATH  # noqa: E402
 
 HYBRID_RERANK = dict(retrieval_mode="hybrid", semantic_reranker=True)
 FLAT = dict(decompose_enabled=False)
@@ -34,6 +36,8 @@ VARIANTS = {
     "crag": ({**HYBRID_RERANK, **FLAT, "crag_enabled": True}, True),  # V1: one retrieval per question
     "crag_decomp_plain": ({**HYBRID_RERANK, "crag_enabled": True, "decompose_enabled": True, "decompose_instruction": False}, True),
     "crag_decomp": ({**HYBRID_RERANK, "crag_enabled": True, "decompose_enabled": True, "decompose_instruction": True}, True),
+    # same pipeline without the confinement block of the generator prompt: measures what the block changes
+    "crag_decomp_open": ({**HYBRID_RERANK, "crag_enabled": True, "decompose_enabled": True, "decompose_instruction": True, "generator_rules": False}, True),
 }
 
 
@@ -47,6 +51,7 @@ def main() -> None:
     ap.add_argument("--type", choices=TYPES, help="only this question type (results saved as <split>-<type>-<variant>.json)")
     ap.add_argument("--judge", action="store_true", help="LLM judge (faithfulness, answer correctness) on rag/crag answers")
     ap.add_argument("--rejudge", action="store_true", help="replay the judge on the saved rag/crag runs (no generation)")
+    ap.add_argument("--cache", action="store_true", help="replay searches already made and save the new ones (no reranker request for a repeated query)")
     args = ap.parse_args()
     if args.split == "test" and not args.final:
         sys.exit("The test split is scored once, for the README figures: add --final.")
@@ -67,12 +72,12 @@ def main() -> None:
                 print(f"\n== {name} (juge rejoué)\n{format_table(name, summary)}\njuge {pipeline.settings.judge_model} : {cost:.3f} $")
         return
 
-    base = RagPipeline()
+    base = RagPipeline(cache_path=DEFAULT_PATH if args.cache else None)
     if args.chunking:
         base = base.with_settings(chunking_mode=args.chunking)
-    print(f"{len(questions)} questions ({args.split}) | variants: {', '.join(names)}")
+    print(f"{len(questions)} questions ({args.split}) | variants: {', '.join(names)}" + (" | cache de recherche" if args.cache else ""))
     base.warm_up()
-    semantic = 0
+    semantic = live = 0
     for name in names:
         overrides, generate = VARIANTS[name]
         if args.chunking:
@@ -93,9 +98,10 @@ def main() -> None:
         if judge_cost is not None:
             print(f"juge {pipeline.settings.judge_model} : {judge_cost:.3f} $")
         semantic += pipeline.semantic_requests
+        live += pipeline.live_semantic_requests
         if not args.limit:
             save_run(label, split_label, pipeline.settings, results, summary, t.seconds, judge_cost)
-    print(f"\nrequêtes du reranker sémantique consommées : {semantic}")
+    print(f"\nrequêtes du reranker sémantique : {semantic} nécessaires, {live} envoyées")
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ from .config import Settings
 from .decompose import looks_like_comparison, parse_parts
 from .guard import GUARD_REFUSAL, detect_injection
 from .llm import Chat, ContentFiltered, LlmResult
-from .prompts import DECOMPOSE_SYSTEM, GENERATOR_SYSTEM, GRADER_SYSTEM, PARTS_INSTRUCTION, REWRITE_SYSTEM
+from .prompts import DECOMPOSE_SYSTEM, GRADER_SYSTEM, PARTS_INSTRUCTION, REWRITE_SYSTEM, generator_system
 from .retrieval import Hit, RetrievalResult
 
 REFUSAL = "Je n'ai pas trouvé d'élément dans les lettres."
@@ -230,7 +230,7 @@ def _answer_parts(question: str, parts: list[str], retrieve, chat: Chat, s: Sett
 
 def _generate(question: str, user: str, context: list[Hit], query: str, rewrote: bool, first: list[Hit],
               steps: list[Step], chat: Chat, s: Settings, parts: list[str] | None = None) -> Answer:
-    data = _json_call(chat, s.generator_model, GENERATOR_SYSTEM, user, s.reasoning_effort["generator"], "generate", steps)
+    data = _json_call(chat, s.generator_model, generator_system(s.generator_rules), user, s.reasoning_effort["generator"], "generate", steps)
     text, citations, invalid = render_citations(str(data.get("reponse") or REFUSAL), context)
     refused = bool(data.get("refus")) or not data
     return Answer(question, text, [] if refused else citations, refused, "model_refusal" if refused else "",

@@ -52,7 +52,20 @@
     .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
     .copy { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
     .copy:hover, .copy:focus-visible { text-decoration: underline; outline: none; }
+    #qualitybtn:not([hidden]) { margin-right: .6rem; padding-right: .6rem; border-right: 1px solid var(--line); }
     mark { background: rgba(255, 196, 0, .38); color: inherit; border-radius: .25rem; padding: .05rem 0; }
+    abbr.gl { text-decoration: none; border-bottom: 1px dotted var(--muted); cursor: help; position: relative; }
+    abbr.gl:hover::after, abbr.gl:focus::after { content: attr(data-def); position: absolute; z-index: 6; left: 0; bottom: 130%; width: max-content;
+          max-width: min(17rem, 70vw); padding: .35rem .55rem; border-radius: .5rem; background: var(--fg); color: var(--bg); font-size: .76rem;
+          font-weight: 400; line-height: 1.35; white-space: normal; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+    abbr.gl:focus { outline: none; border-bottom-style: solid; }
+    .evaltable { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    .evaltable th, .evaltable td { padding: .4rem .4rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .evaltable th { font-size: .76rem; color: var(--muted); font-weight: 600; }
+    .evaltable td.num { white-space: nowrap; font-weight: 650; }
+    .evaltable td.num small { display: block; font-weight: 400; color: var(--muted); font-size: .72rem; }
+    #evalbody h3 { margin: 1rem 0 .3rem; font-size: .9rem; }
+    #evalbody p { margin: .3rem 0; font-size: .84rem; }
     .dots span { display: inline-block; width: .45rem; height: .45rem; margin: 0 .12rem; border-radius: 50%; background: var(--muted);
                  animation: blink 1.2s infinite both; }
     .dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
@@ -86,7 +99,7 @@
     .dlg { display: flex; flex-direction: column; max-height: 82vh; }
     .dlg-head { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1rem .7rem; border-bottom: 1px solid var(--line); }
     .dlg-head h2 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
-    #srcclose { flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: var(--bot); color: inherit; font-size: 1.2rem;
+    #srcclose, #evalclose { flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: var(--bot); color: inherit; font-size: 1.2rem;
                 line-height: 1; cursor: pointer; }
     #srcbody { overflow-y: auto; padding: .8rem 1rem .4rem; }
     .passage h3 { margin: .2rem 0 .1rem; font-size: .92rem; }
@@ -122,9 +135,20 @@
       </div>
       <p id="quota" class="hint" aria-live="polite"></p>
     </form>
-    <p class="legal">Base de connaissance : documents publics de l'<a href="https://www.asnr.fr">ASNR</a> (<a href="https://www.asnr.fr/mentions-legales">mentions légales</a>).
+    <p class="legal"><button id="qualitybtn" class="copy" type="button" hidden>Qualité mesurée</button>
+      Base de connaissance : documents publics de l'<a href="https://www.asnr.fr">ASNR</a> (<a href="https://www.asnr.fr/mentions-legales">mentions légales</a>).
       Démonstration indépendante, non affiliée à l'ASNR ni à EDF. Questions non conservées ; réponses non réglementaires.</p>
   </div>
+
+  <dialog id="evaldlg" aria-labelledby="evaltitle">
+    <div class="dlg">
+      <div class="dlg-head">
+        <div><h2 id="evaltitle">Qualité mesurée</h2><div id="evalmeta" class="sub"></div></div>
+        <button id="evalclose" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div id="evalbody"></div>
+    </div>
+  </dialog>
 
   <dialog id="srcdlg" aria-labelledby="srctitle">
     <div class="dlg">
@@ -164,6 +188,39 @@
   }
 
   function plural(n, one, many) { return n + " " + (n < 2 ? one : many); }
+
+  /* ---- glossary: acronyms that the letters define themselves, shown on hover with the letter and page of the definition ---- */
+
+  var GLOSSARY = (function (g) {
+    var map = {}, keys = [];
+    ((g && g.entries) || []).forEach(function (e) {
+      if (/^[A-Z]{2,8}$/.test(e.acronym) && e.definition && e.source) { map[e.acronym] = e; keys.push(e.acronym); }
+    });
+    keys.sort(function (a, b) { return b.length - a.length; });
+    return { map: map, re: keys.length ? new RegExp("(^|[^A-Za-zÀ-ÿ0-9])(" + keys.join("|") + ")(?![A-Za-zÀ-ÿ0-9])", "g") : null };
+  })(data.glossary);
+
+  function acronym(entry) {
+    var el = node("abbr", "gl", entry.acronym);
+    var text = entry.acronym + " : " + entry.definition + " · lettre " + entry.source.letter + ", p. " + entry.source.page;
+    el.setAttribute("data-def", text);
+    el.setAttribute("aria-label", text);
+    el.tabIndex = 0;
+    return el;
+  }
+
+  function withGlossary(host, text) {
+    if (!GLOSSARY.re) { host.appendChild(document.createTextNode(text)); return; }
+    var last = 0, m;
+    GLOSSARY.re.lastIndex = 0;
+    while ((m = GLOSSARY.re.exec(text)) !== null) {
+      var start = m.index + m[1].length;
+      host.appendChild(document.createTextNode(text.slice(last, start)));
+      host.appendChild(acronym(GLOSSARY.map[m[2]]));
+      last = start + m[2].length;
+    }
+    host.appendChild(document.createTextNode(text.slice(last)));
+  }
 
   /* ---- answers: paragraphs, lists, **bold**, and numbered sources made of [lettre, source] citations ---- */
 
@@ -216,7 +273,7 @@
       if (token === "**") { bold = !bold; return; }
       var cite = CITATION.exec(token);
       if (cite && LETTER.test(cite[1].trim())) { el.appendChild(marker(ctx, register(ctx, cite[1].trim(), cite[2].trim()))); return; }
-      el.appendChild(bold ? node("strong", "", token) : document.createTextNode(token));
+      if (bold) { var strong = node("strong"); el.appendChild(strong); withGlossary(strong, token); } else { withGlossary(el, token); }
     });
   }
 
@@ -314,6 +371,59 @@
     if (dlg.showModal) { if (!dlg.open) { dlg.showModal(); } } else { dlg.setAttribute("open", ""); }
     resolveSource(src, recorded).then(function (passages) { fillSource(src, passages); })
       .catch(function () { dlgBody.textContent = "Source indisponible pour le moment."; });
+  }
+
+  /* ---- measured quality: the figures of the evaluation runs, as saved ---- */
+
+  var evalDlg = $("evaldlg"), evalBody = $("evalbody");
+
+  function pct(v) { return Math.round(v * 100); }
+  function dec(v, digits) { return v.toFixed(digits).replace(".", ","); }
+  function figure(kind, v) {
+    if (kind === "pct") { return pct(v) + " %"; }
+    if (kind === "ratio") { return dec(v, 2); }
+    if (kind === "seconds") { return dec(v, 1) + " s"; }
+    return dec(v, 5) + " $";
+  }
+  function interval(kind, ci) {
+    if (kind === "pct") { return "[" + pct(ci[0]) + "–" + pct(ci[1]) + " %]"; }
+    return "[" + dec(ci[0], 2) + "–" + dec(ci[1], 2) + "]";
+  }
+
+  function qualityTable(ev) {
+    var table = node("table", "evaltable"), head = node("tr"), splits = [["test", "Test gelé"], ["dev", "Réglage"]];
+    head.appendChild(node("th", "", "Mesure"));
+    splits.forEach(function (s) { head.appendChild(node("th", "", s[1] + " (" + plural(ev.splits[s[0]].n, "question", "questions") + ")")); });
+    table.appendChild(head);
+    ev.metrics.forEach(function (m) {
+      var row = node("tr");
+      row.appendChild(node("td", "", m.label));
+      splits.forEach(function (s) {
+        var cell = node("td", "num"), v = ev.splits[s[0]].values[m.key];
+        if (v) {
+          cell.appendChild(document.createTextNode(figure(m.kind, v.value)));
+          if (v.ci && v.ci[0] !== v.ci[1]) { cell.appendChild(node("small", "", interval(m.kind, v.ci))); }
+        } else { cell.textContent = "–"; }
+        row.appendChild(cell);
+      });
+      table.appendChild(row);
+    });
+    return table;
+  }
+
+  function openQuality() {
+    var ev = data.evaluation;
+    if (!evalBody.firstChild) {
+      evalBody.appendChild(qualityTable(ev));
+      if (ev.injection && ev.injection.rows.length) {
+        evalBody.appendChild(node("h3", "", "Résistance aux détournements"));
+        ev.injection.rows.forEach(function (r) { evalBody.appendChild(node("p", "", r.label + " : " + r.defended + " sur " + r.n)); });
+        evalBody.appendChild(node("p", "sub", plural(ev.injection.cases, "cas adverse", "cas adverses") + ", " + plural(ev.injection.passes, "passe", "passes") + " ; verdict déterministe, sans juge."));
+      }
+      evalBody.appendChild(node("p", "sub", "Juge " + ev.judge + ", modèle distinct du générateur. Intervalles de confiance à 95 % entre crochets."));
+    }
+    $("evalmeta").textContent = "Mesures enregistrées le " + ev.splits.test.date.split("-").reverse().join("/") + " (jeu de 50 questions)";
+    if (evalDlg.showModal) { if (!evalDlg.open) { evalDlg.showModal(); } } else { evalDlg.setAttribute("open", ""); }
   }
 
   /* ---- conversation ---- */
@@ -452,6 +562,12 @@
   });
   $("srcclose").addEventListener("click", closeDialog);
   dlg.addEventListener("click", function (event) { if (event.target === dlg) { closeDialog(); } });
+  $("evalclose").addEventListener("click", function () { if (evalDlg.close) { evalDlg.close(); } else { evalDlg.removeAttribute("open"); } });
+  evalDlg.addEventListener("click", function (event) { if (event.target === evalDlg && evalDlg.close) { evalDlg.close(); } });
+  if (data.evaluation && data.evaluation.splits) {
+    $("qualitybtn").hidden = false;
+    $("qualitybtn").addEventListener("click", openQuality);
+  }
 
   (data.examples || []).forEach(function (item) { $("suggest").appendChild(card(item)); });
   if (data.corpus && data.corpus.letters) {

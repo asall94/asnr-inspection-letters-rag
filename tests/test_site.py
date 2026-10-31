@@ -91,6 +91,32 @@ def test_header_facts_come_from_the_manifest_and_fall_back_to_the_static_wording
     assert "plural(c.letters, \"lettre\", \"lettres\")" in inline_script(template)
 
 
+def test_acronyms_are_wrapped_from_the_glossary_with_the_letter_and_page(template):
+    script = inline_script(template)
+    assert 'node("abbr", "gl"' in script and "function withGlossary(" in script and "abbr.gl:hover::after" in template
+    assert "abbr.gl:focus::after" in template  # the definition shows on keyboard focus too
+    assert "^[A-Z]{2,8}$" in script and '" · lettre " + entry.source.letter' in script  # only well-formed acronyms enter the pattern
+
+
+def test_quality_panel_is_a_dialog_filled_from_the_evaluation_data(template):
+    script = inline_script(template)
+    assert '<dialog id="evaldlg"' in template and 'id="qualitybtn"' in template and "function openQuality(" in script
+    assert "data.evaluation.splits" in script and "node(\"table\", \"evaltable\")" in script
+
+
+def test_page_data_gathers_examples_header_glossary_and_quality(site):
+    data = site.page_data()
+    assert set(data) >= {"examples", "corpus", "glossary", "evaluation"}
+    assert len(data["glossary"]["entries"]) >= 100 and data["evaluation"]["splits"]["test"]["n"] > 0
+
+
+def test_every_published_acronym_survives_the_page_pattern(site, template):
+    entries = site.load_json(site.GLOSSARY)["entries"]
+    assert all(re.fullmatch(r"[A-Z]{2,8}", e["acronym"]) and e["definition"] and e["source"]["letter"] for e in entries)
+    page = site.render(template, FOUNDRY, API, {"examples": [], "glossary": {"entries": entries}})
+    assert page.count('"acronym"') == len(entries) and "</script><script" not in page
+
+
 def test_render_injects_the_escaped_invitation_link_and_the_api(site, template):
     page = site.render(template, FOUNDRY, API, {"examples": []})
     assert "&amp;x=&quot;y&quot;" in page and page.count("tid=11111111-2222") == 1

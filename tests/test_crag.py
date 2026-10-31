@@ -10,7 +10,7 @@ from asnr_rag.llm import LlmResult
 from asnr_rag.prompts import GENERATOR_SYSTEM, GRADER_SYSTEM, REWRITE_SYSTEM
 from asnr_rag.retrieval import Hit, RetrievalResult
 
-SETTINGS = dataclasses.replace(load_settings(), crag_enabled=True, min_reranker_score=1.5)
+SETTINGS = dataclasses.replace(load_settings(), crag_enabled=True, min_reranker_score=1.5, generator_rules=True)
 
 
 def hit(letter="INSSN-DCN-2025-0351", item="II.1", score=2.5) -> Hit:
@@ -73,6 +73,34 @@ def test_generator_prompt_speaks_of_letters_and_cites_at_the_end_of_the_sentence
 
     assert "les lettres mentionnent" in GENERATOR_SYSTEM and "à la fin de la phrase ou de la puce" in GENERATOR_SYSTEM
     assert "extrait" not in GENERATOR_SYSTEM.lower() and "extrait" not in PARTS_INSTRUCTION.lower()
+
+
+def test_confinement_block_leads_the_generator_prompt_and_can_be_switched_off():
+    from asnr_rag.prompts import GENERATOR_BODY, GENERATOR_RULES, GENERATOR_SYSTEM, GENERATOR_SYSTEM_OPEN, generator_system
+
+    assert GENERATOR_SYSTEM.startswith("RÈGLES ABSOLUES") and GENERATOR_SYSTEM == GENERATOR_RULES + "\n" + GENERATOR_BODY
+    assert GENERATOR_SYSTEM_OPEN == GENERATOR_BODY and "RÈGLES ABSOLUES" not in GENERATOR_SYSTEM_OPEN
+    assert generator_system(True) is GENERATOR_SYSTEM and generator_system(False) is GENERATOR_SYSTEM_OPEN
+    assert "extrait" not in GENERATOR_RULES.lower()  # same vocabulary as the rest of the prompt
+
+
+def test_the_generator_receives_the_prompt_selected_by_the_setting():
+    from asnr_rag.prompts import GENERATOR_SYSTEM_OPEN
+
+    class RecordingChat(FakeChat):
+        def __init__(self):
+            super().__init__(grader={"pertinents": [1]}, generator=GOOD)
+            self._by_system[GENERATOR_SYSTEM_OPEN] = GOOD
+            self.systems = []
+
+        def complete(self, model, system, user, *, effort, max_tokens=0):
+            self.systems.append(system)
+            return super().complete(model, system, user, effort=effort, max_tokens=max_tokens)
+
+    for rules, expected in ((True, GENERATOR_SYSTEM), (False, GENERATOR_SYSTEM_OPEN)):
+        chat = RecordingChat()
+        answer_question("q", FakeRetriever([hit()]), chat, dataclasses.replace(SETTINGS, generator_rules=rules))
+        assert chat.systems[-1] == expected
 
 
 def test_answer_without_citation_is_flagged():

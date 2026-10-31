@@ -20,7 +20,8 @@
            font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
     a { color: var(--accent); }
     header { border-bottom: 1px solid var(--line); }
-    .bar { max-width: 46rem; margin: 0 auto; padding: .7rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .bar { max-width: 46rem; margin: 0 auto; padding: .7rem 1rem; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .1rem 1rem; }
+    .bar .sub { grid-column: 1 / -1; }
     h1 { margin: 0; font-size: 1.02rem; font-weight: 650; }
     .sub { color: var(--muted); font-size: .78rem; }
     .access { font-size: .8rem; white-space: nowrap; }
@@ -46,8 +47,12 @@
     .sources { margin-top: .6rem; padding-top: .5rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .35rem;
                align-items: center; font-size: .76rem; color: var(--muted); }
     .src { border: 0; border-radius: .7rem; padding: .1rem .55rem; background: var(--chip); color: var(--chipfg); font: inherit;
-           font-size: .76rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+           font-size: .76rem; font-weight: 600; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
     .src:hover, .src:focus-visible { background: var(--accent); color: #fff; outline: none; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
+    .copy { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+    .copy:hover, .copy:focus-visible { text-decoration: underline; outline: none; }
+    mark { background: rgba(255, 196, 0, .38); color: inherit; border-radius: .25rem; padding: .05rem 0; }
     .dots span { display: inline-block; width: .45rem; height: .45rem; margin: 0 .12rem; border-radius: 50%; background: var(--muted);
                  animation: blink 1.2s infinite both; }
     .dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
@@ -94,8 +99,9 @@
 <body>
   <header>
     <div class="bar">
-      <div><h1>Assistant ASNR</h1><div class="sub">Base de connaissance : lettres de suite d'inspection · EDF · 2023-2026</div></div>
-      <a class="access" href="__FOUNDRY_URL__">Accès Foundry (invitation)</a>
+      <h1>Assistant ASNR</h1>
+      <a class="access" href="__FOUNDRY_URL__" title="Agent complet dans Azure AI Foundry, avec un compte invité">Accès complet sur invitation</a>
+      <div id="corpus" class="sub">Base de connaissance : lettres de suite d'inspection · EDF · 2023-2026</div>
     </div>
   </header>
 
@@ -127,7 +133,7 @@
         <button id="srcclose" type="button" aria-label="Fermer">×</button>
       </div>
       <div id="srcbody"></div>
-      <div class="dlg-foot"><a id="srclink" href="https://www.asnr.fr" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la lettre complète sur asnr.fr</a></div>
+      <div class="dlg-foot"><a id="srclink" href="https://www.asnr.fr" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la lettre complète de l'ASNR.</a></div>
     </div>
   </dialog>
 
@@ -141,8 +147,8 @@
   var thread = $("thread"), main = $("main"), form = $("form"), box = $("q"), send = $("send"), quota = $("quota");
   var dlg = $("srcdlg"), dlgTitle = $("srctitle"), dlgMeta = $("srcmeta"), dlgBody = $("srcbody"), dlgLink = $("srclink");
   var CHAT_TIMEOUT_MS = 120000, SOURCE_TIMEOUT_MS = 20000;
-  var KINDS = { lookup: "Retrouver une exigence", comparison: "Comparer des fournisseurs", refusal: "Refus sans preuve",
-                robustness: "Résistance aux détournements" };
+  var KINDS = { lookup: "Retrouver une exigence", comparison: "Comparer des fournisseurs", refusal: "Réponse sur preuve uniquement",
+                robustness: "Sécurité" };
   var TYPES = { demande: "Demande", observation: "Observation", constat: "Constat", synthese: "Synthèse", section: "Section", fixed: "Passage" };
   var TOKENS = /(\*\*|\[[^\[\],]+,[^\[\],]+\])/;
   var CITATION = /^\[([^\[\],]+),([^\[\],]+)\]$/;
@@ -180,13 +186,25 @@
     return ctx.seen[key];
   }
 
-  function sourceLabel(src) { return src.letter + " · " + src.item; }
+  /* A source reads "site · date · demande"; the exact letter and item numbers stay in the tooltip and in the pop-up title. */
+  function exactRef(src) { return "lettre " + src.letter + ", " + src.item; }
+  function sourceLabel(src) { return src.label || src.letter + " · " + src.item; }
+  function firstDate(text) { var m = /\d{2}\/\d{2}\/\d{4}/.exec(text || ""); return m ? m[0] : ""; }
+  function shortSite(site) { return String(site || "").replace(/^Centrale nucléaire (?:de |d')/, "").replace(/ d'EDF$/, ""); }
+
+  function describe(src, passages) {
+    var p = passages && passages[0];
+    if (!p) { return; }
+    var numbered = p.type === "demande" || p.type === "observation" || p.type === "constat";
+    src.label = [shortSite(p.site), firstDate(p.date), numbered ? TYPES[p.type] + " " + src.item : src.item].filter(Boolean).join(" · ");
+    if (src.chip) { src.chip.textContent = src.n + " · " + sourceLabel(src); }
+  }
 
   function marker(ctx, src) {
     var b = node("button", "ref", String(src.n));
     b.type = "button";
-    b.title = "Source " + src.n + " : lettre " + src.letter + ", " + src.item;
-    b.setAttribute("aria-label", "Source " + src.n + " : lettre " + src.letter + ", " + src.item);
+    b.title = "Source " + src.n + " : " + exactRef(src);
+    b.setAttribute("aria-label", "Source " + src.n + " : " + exactRef(src));
     b.addEventListener("click", function () { openSource(src, ctx.recorded); });
     return b;
   }
@@ -218,10 +236,18 @@
     ctx.list.forEach(function (src) {
       var chip = node("button", "src", src.n + " · " + sourceLabel(src));
       chip.type = "button";
+      chip.title = "Source " + src.n + " : " + exactRef(src);
       chip.addEventListener("click", function () { openSource(src, ctx.recorded); });
+      src.chip = chip;
       row.appendChild(chip);
     });
     return row;
+  }
+
+  function readableSources(ctx) {
+    ctx.list.forEach(function (src) {
+      resolveSource(src, ctx.recorded).then(function (passages) { describe(src, passages); }, function () {});
+    });
   }
 
   /* ---- source pop-up: the cited passages only, never the whole letter ---- */
@@ -232,6 +258,23 @@
     try { var u = new URL(url); return u.protocol === "https:" && /(^|\.)asnr\.fr$/.test(u.hostname) ? u.href : ""; } catch (e) { return ""; }
   }
 
+  /* The cited demande (label to the end of the passage) is highlighted: the context stays readable, the proof stands out. */
+  function citedStart(text, item) {
+    var id = String(item).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/-/g, "\\s*-\\s*");
+    var re = new RegExp("(?:Demande|Observation|Constat)[^:.\\d\\n]{0,60}?\\s*(?:n\\s*[°o]\\s*)?" + id + "(?![A-Za-z0-9]|\\.\\d)", "gi");
+    var last = -1, m;
+    while ((m = re.exec(text)) !== null) { last = m.index; }
+    return last;
+  }
+
+  function passageText(p) {
+    var raw = node("div", "raw"), at = p.item ? citedStart(p.text, p.item) : -1;
+    if (at <= 0) { raw.textContent = p.text; return { el: raw, marked: false }; }
+    raw.appendChild(document.createTextNode(p.text.slice(0, at)));
+    raw.appendChild(node("mark", "", p.text.slice(at)));
+    return { el: raw, marked: true };
+  }
+
   function fillSource(src, passages) {
     dlgBody.textContent = "";
     dlgLink.hidden = true;
@@ -239,9 +282,10 @@
     var first = passages[0];
     dlgMeta.textContent = [first.site, first.date ? "inspection du " + first.date : "", first.title].filter(Boolean).join(" · ");
     passages.forEach(function (p) {
-      var part = node("div", "passage");
+      var part = node("div", "passage"), body = passageText(p);
       part.appendChild(node("h3", "", (TYPES[p.type] || "Passage") + (p.item ? " " + p.item : "") + (p.page ? " · page " + p.page : "")));
-      part.appendChild(node("div", "raw", p.text));
+      if (body.marked) { part.appendChild(node("div", "sub", "Élément cité en surbrillance")); }
+      part.appendChild(body.el);
       dlgBody.appendChild(part);
     });
     var url = asnrLink(first.url);
@@ -292,11 +336,28 @@
     msg.text.appendChild(dots);
   }
 
+  function plainAnswer(value) {
+    return String(value).replace(/\*\*/g, "").trim() + "\n\nSource : lettres de suite d'inspection de l'ASNR · réponse non réglementaire";
+  }
+
+  function copyButton(value) {
+    var b = node("button", "copy", "Copier la réponse");
+    b.type = "button";
+    b.addEventListener("click", function () {
+      navigator.clipboard.writeText(plainAnswer(value)).then(function () { b.textContent = "Copié"; }, function () { b.textContent = "Copie indisponible"; })
+        .then(function () { setTimeout(function () { b.textContent = "Copier la réponse"; }, 2000); });
+    });
+    return b;
+  }
+
   function answer(msg, value, recordedSources) {
     var ctx = { list: [], seen: {}, recorded: recordedSources || null };
     render(msg.text, value, ctx);
-    if (ctx.list.length) { msg.bubble.appendChild(sourcesRow(ctx)); }
-    if (recordedSources) { msg.bubble.appendChild(node("div", "meta", "Réponse enregistrée")); }
+    if (ctx.list.length) { msg.bubble.appendChild(sourcesRow(ctx)); readableSources(ctx); }
+    var tools = node("div", "meta tools");
+    if (navigator.clipboard && window.isSecureContext) { tools.appendChild(copyButton(value)); }
+    if (recordedSources) { tools.appendChild(node("span", "", "Question et réponse déjà enregistrées")); }
+    if (tools.childNodes.length) { msg.bubble.appendChild(tools); }
   }
 
   function fail(msg, value) {
@@ -393,6 +454,11 @@
   dlg.addEventListener("click", function (event) { if (event.target === dlg) { closeDialog(); } });
 
   (data.examples || []).forEach(function (item) { $("suggest").appendChild(card(item)); });
+  if (data.corpus && data.corpus.letters) {
+    var c = data.corpus;
+    $("corpus").textContent = "Base de connaissance : " + plural(c.letters, "lettre", "lettres") + " de suite d'inspection · EDF · " + c.from_year + "-" + c.to_year +
+      " · dernière inspection le " + c.last_inspection;
+  }
   if (API) {
     refreshStatus();
   } else {

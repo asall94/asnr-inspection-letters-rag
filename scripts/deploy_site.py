@@ -1,9 +1,10 @@
 """Public page: renders site/index.html (chat box, recorded examples, invitation link) and publishes it as an Azure Blob static website.
 
-Three values are injected at publication time (a static page cannot read environment variables) and stay out of the repository:
+Four values are injected at publication time (a static page cannot read environment variables); the first stays out of the repository:
 - FOUNDRY_PLAYGROUND_URL from .env: the invitation link to the agent in Foundry (project identifiers, tenant);
 - the address of the public API (Function App tagged purpose=public-api), when it exists: without it the page shows the examples only;
-- site/examples.json: recorded answers (scripts/build_demo_examples.py).
+- site/examples.json: recorded answers (scripts/build_demo_examples.py);
+- the header facts (number of letters, years, last inspection), read from data/corpus.csv.
 
 Usage:
     python scripts/deploy_site.py              # create the storage account if needed, publish the page, print the address
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import hashlib
 import html
 import json
@@ -21,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -30,12 +33,14 @@ from asnr_rag.config import ROOT, env  # noqa: E402
 
 TEMPLATE = ROOT / "site" / "index.html"
 EXAMPLES = ROOT / "site" / "examples.json"
+MANIFEST = ROOT / "data" / "corpus.csv"
 PLACEHOLDER = "__FOUNDRY_URL__"
 PORTAL_HOST = "ai.azure.com"
 API_SUFFIX = ".azurewebsites.net"
 PREFERRED_NAME = "asnrrag"  # https://asnrrag.<zone>.web.core.windows.net ; a hashed name is the fallback when it is taken
 UPLOAD_ATTEMPTS = 8  # a fresh role assignment takes a few minutes to apply
 _SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)
+_DATE = re.compile(r"\d{2}/\d{2}/\d{4}")
 
 
 def api_origin(api_url: str) -> str:
@@ -66,6 +71,17 @@ def render(template: str, foundry_url: str, api_url: str = "", demo_data: dict |
 
 def load_demo_data(path: Path = EXAMPLES) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"examples": []}
+
+
+def corpus_stats(path: Path = MANIFEST) -> dict:
+    """Facts for the page header, read from the corpus manifest: distinct letter numbers and the span of the inspections."""
+    with path.open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    dates = [datetime.strptime(d, "%d/%m/%Y") for r in rows for d in _DATE.findall(r["inspection_date"])]
+    if not rows or not dates:
+        return {}
+    return {"letters": len({r["letter_ref"] for r in rows}), "from_year": min(dates).year, "to_year": max(dates).year,
+            "last_inspection": max(dates).strftime("%d/%m/%Y")}
 
 
 def account_name(subscription_id: str, rg: str) -> str:
@@ -155,7 +171,7 @@ def main() -> None:
 
     name = ensure_site_account(rg)
     api = public_api_url(rg)
-    page = render(TEMPLATE.read_text(encoding="utf-8"), env("FOUNDRY_PLAYGROUND_URL"), api, load_demo_data())
+    page = render(TEMPLATE.read_text(encoding="utf-8"), env("FOUNDRY_PLAYGROUND_URL"), api, load_demo_data() | {"corpus": corpus_stats()})
     publish_page(name, page)
     print("page:", site_origin(rg, name) + "/", "| live API:", api or "none (examples only)")
 

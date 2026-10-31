@@ -62,9 +62,33 @@ def test_interface_uses_business_vocabulary_and_four_example_cards(template):
     assert "Base de connaissance : lettres de suite d'inspection · EDF · 2023-2026" in template
     script = inline_script(template)
     assert "Plus d'exemples" not in template
-    for label in ("Retrouver une exigence", "Comparer des fournisseurs", "Refus sans preuve", "Résistance aux détournements"):
+    for label in ("Retrouver une exigence", "Comparer des fournisseurs", "Réponse sur preuve uniquement", "Sécurité"):
         assert label in script
     assert ".card:hover .full" in template and ".card:focus-visible .full" in template  # full question on hover and keyboard focus
+    assert "Accès complet sur invitation" in template and "Accès Foundry" not in template
+
+
+def test_sources_read_as_site_date_item_and_keep_the_exact_reference_in_the_tooltip(template):
+    script = inline_script(template)
+    assert "function describe(" in script and "function exactRef(" in script and 'chip.title = "Source " + src.n + " : " + exactRef(src)' in script
+    assert 'b.title = "Source " + src.n + " : " + exactRef(src)' in script
+
+
+def test_cited_demande_is_highlighted_and_the_answer_can_be_copied(template):
+    script = inline_script(template)
+    assert 'node("mark"' in script and "function citedStart(" in script and "mark {" in template
+    assert "navigator.clipboard.writeText(plainAnswer(value))" in script and 'node("button", "copy", "Copier la réponse")' in script
+
+
+def test_header_facts_come_from_the_manifest_and_fall_back_to_the_static_wording(site, template, tmp_path):
+    manifest = tmp_path / "corpus.csv"
+    manifest.write_text("doc_id,letter_ref,inspection_date\n1,A-1,12/01/2023\n2,A-2,01/07/2026 au 02/07/2026\n3,A-2,16/09/2025\n", encoding="utf-8")
+    assert site.corpus_stats(manifest) == {"letters": 2, "from_year": 2023, "to_year": 2026, "last_inspection": "02/07/2026"}
+    manifest.write_text("doc_id,letter_ref,inspection_date\n", encoding="utf-8")
+    assert site.corpus_stats(manifest) == {}
+    real = site.corpus_stats()
+    assert real["letters"] >= 100 and real["from_year"] <= real["to_year"]
+    assert "plural(c.letters, \"lettre\", \"lettres\")" in inline_script(template)
 
 
 def test_render_injects_the_escaped_invitation_link_and_the_api(site, template):

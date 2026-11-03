@@ -68,6 +68,23 @@ def test_unnumbered_passage_is_cited_with_its_page():
     assert render_citations("y [1]", [section])[0] == "y [INSSN-DCN-2025-0351, section p. 2]"
 
 
+def test_two_unnumbered_passages_on_the_same_page_get_distinct_labels():
+    """Regression: two "section p. 8" citations used to collide on one marker, and a click fetched both, ambiguously."""
+    a = dataclasses.replace(hit(item=""), chunk_id="100-003", item_type="section", page=8, content="premier bloc")
+    b = dataclasses.replace(hit(item=""), chunk_id="100-007", item_type="section", page=8, content="second bloc")
+    text, cited, _ = render_citations("x [1] y [2]", [a, b])
+    assert text == "x [INSSN-DCN-2025-0351, section p. 8 (bloc 3)] y [INSSN-DCN-2025-0351, section p. 8 (bloc 7)]"
+    assert len({c.item_id for c in cited}) == 1  # both still score as the same (letter, no item) for the dev/test metrics
+
+
+def test_a_lone_unnumbered_passage_keeps_the_plain_label_even_with_a_sibling_elsewhere():
+    on_page_8 = dataclasses.replace(hit(item=""), chunk_id="100-003", item_type="section", page=8)
+    on_page_9 = dataclasses.replace(hit(item=""), chunk_id="100-004", item_type="section", page=9)
+    other_letter = dataclasses.replace(hit(letter="INSSN-DEP-2025-0001", item=""), chunk_id="200-001", item_type="section", page=8)
+    text = render_citations("x [1] y [2] z [3]", [on_page_8, on_page_9, other_letter])[0]
+    assert "section p. 8]" in text and "section p. 9]" in text and "(bloc" not in text  # no collision: page or letter differs
+
+
 def test_generator_prompt_speaks_of_letters_and_cites_at_the_end_of_the_sentence():
     from asnr_rag.prompts import GENERATOR_SYSTEM, PARTS_INSTRUCTION
 

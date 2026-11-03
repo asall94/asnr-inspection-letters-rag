@@ -32,7 +32,7 @@ _BRACKET_V6 = re.compile(r"^\[([0-9a-fA-F:]+)\](?::\d+)?$")
 
 LETTER = re.compile(r"[A-Z0-9][A-Z0-9-]{4,39}")
 ITEM = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,11}")
-UNNUMBERED = re.compile(r"(synthèse|section|extrait)(?: p\. (\d{1,3}))?")
+UNNUMBERED = re.compile(r"(synthèse|section|extrait)(?: p\. (\d{1,3}))?(?: \(bloc (\d{1,4})\))?")
 UNNUMBERED_TYPES = {"synthèse": "synthese", "section": "section", "extrait": "fixed"}
 CITATION = re.compile(r"\[([^\[\],]+),([^\[\],]+)\]")
 
@@ -285,11 +285,16 @@ def doc_urls_from_manifest(path: Path) -> dict[str, str]:
 
 
 def lookup_sources(search: Callable[[str], list[dict]], letter: str, item: str, doc_urls: Mapping[str, str]) -> list[dict] | None:
-    """The cited passages themselves (never the whole letter), at most SOURCE_PASSAGES, by page; None for a malformed reference."""
+    """The cited passages themselves (never the whole letter), at most SOURCE_PASSAGES, by page; None for a malformed reference.
+    A `(bloc N)` suffix on an unnumbered reference picks that one exact chunk among its page, never a wider group."""
     flt = source_filter(letter, item)
     if flt is None:
         return None
-    rows = sorted(search(flt), key=lambda r: (r.get("page") or 0, r.get("chunk_id") or ""))[:SOURCE_PASSAGES]
+    rows = search(flt)
+    if m := UNNUMBERED.fullmatch(item.strip()):
+        if block := m.group(3):
+            rows = [r for r in rows if str(r.get("chunk_id") or "").endswith(f"-{int(block):03d}")]
+    rows = sorted(rows, key=lambda r: (r.get("page") or 0, r.get("chunk_id") or ""))[:SOURCE_PASSAGES]
     return [{
         "letter": r["letter_ref"], "item": r.get("item_id") or "", "type": r.get("item_type") or "", "page": r.get("page"),
         "site": r.get("site") or "", "date": r.get("inspection_date") or "", "title": r.get("title") or "",

@@ -242,6 +242,7 @@ LETTER = "INSSN-DEP-2025-0363"
     (LETTER, "A-1", f"letter_ref eq '{LETTER}' and item_id eq 'A-1'"),
     (LETTER, "synthèse p. 4", f"letter_ref eq '{LETTER}' and item_type eq 'synthese' and page eq 4"),
     (LETTER, "section", f"letter_ref eq '{LETTER}' and item_type eq 'section'"),
+    (LETTER, "section p. 8 (bloc 3)", f"letter_ref eq '{LETTER}' and item_type eq 'section' and page eq 8"),
     ("CODEP-STR-2023-007074", "synthèse p. 12", "letter_ref eq 'CODEP-STR-2023-007074' and item_type eq 'synthese' and page eq 12"),
 ])
 def test_source_filters_for_numbered_and_unnumbered_passages(letter, item, expected):
@@ -294,6 +295,27 @@ def test_lookup_truncates_long_text_and_drops_unsafe_links():
     found = lookup_sources(lambda f: [row(1, content="x" * 9000)], LETTER, "II.2", {"42": "https://evil.example/l.pdf"})
     assert len(found[0]["text"]) == 6000 and found[0]["url"] == ""
     assert lookup_sources(lambda f: pytest.fail("no search for a malformed reference"), "bad letter", "II.2", {}) is None
+
+
+def test_a_bloc_suffix_selects_only_that_one_chunk_even_among_several_on_the_same_page():
+    """Regression: two unnumbered chunks sharing a page used to come back together, with no way to tell which one was cited."""
+    rows = [
+        {"chunk_id": "42-003", "doc_id": "42", "letter_ref": LETTER, "item_id": "", "item_type": "section", "page": 8,
+         "site": "S", "inspection_date": "01/01/2025", "title": "T", "content": "premier bloc"},
+        {"chunk_id": "42-007", "doc_id": "42", "letter_ref": LETTER, "item_id": "", "item_type": "section", "page": 8,
+         "site": "S", "inspection_date": "01/01/2025", "title": "T", "content": "second bloc"},
+    ]
+    asked = []
+    found = lookup_sources(lambda f: asked.append(f) or rows, LETTER, "section p. 8 (bloc 7)", {})
+    assert asked == [f"letter_ref eq '{LETTER}' and item_type eq 'section' and page eq 8"]  # the OData filter stays on type+page
+    assert len(found) == 1 and found[0]["text"] == "second bloc"
+    assert lookup_sources(lambda f: rows, LETTER, "section p. 8 (bloc 3)", {})[0]["text"] == "premier bloc"
+
+
+def test_a_bloc_suffix_with_no_matching_chunk_returns_no_passage():
+    rows = [{"chunk_id": "42-003", "doc_id": "42", "letter_ref": LETTER, "item_id": "", "item_type": "section", "page": 8,
+             "site": "S", "inspection_date": "01/01/2025", "title": "T", "content": "x"}]
+    assert lookup_sources(lambda f: rows, LETTER, "section p. 8 (bloc 99)", {}) == []
 
 
 def test_source_requests_are_validated_counted_and_released_on_search_failure():

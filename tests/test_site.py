@@ -59,7 +59,7 @@ def test_the_interface_never_writes_optional_plurals_and_counts_dynamically(temp
 
 
 def test_interface_uses_business_vocabulary_and_four_example_cards(template):
-    assert "Base de connaissance : lettres de suite d'inspection · EDF · 2023-2026" in template
+    assert "Lettres de suite d'inspection · EDF · 2023-2026" in template
     script = inline_script(template)
     assert "Plus d'exemples" not in template
     for label in ("Retrouver une exigence", "Comparer des fournisseurs", "Réponse sur preuve uniquement", "Sécurité"):
@@ -76,8 +76,36 @@ def test_sources_read_as_site_date_item_and_keep_the_exact_reference_in_the_tool
 
 def test_cited_demande_is_highlighted_and_the_answer_can_be_copied(template):
     script = inline_script(template)
-    assert 'node("mark"' in script and "function citedStart(" in script and "mark {" in template
+    assert 'node("div", "hl")' in script and "function citedStart(" in script and ".raw .hl {" in template
     assert "navigator.clipboard.writeText(plainAnswer(value))" in script and 'node("button", "copy", "Copier la réponse")' in script
+
+
+def test_passage_readability_fixes_glued_words_bullets_and_footnotes(template):
+    script = inline_script(template)
+    assert "function tidy(" in script and "GLUED" in script  # glued-word repair, display-only
+    assert "function passageBody(" in script and "BULLET_MARK" in script  # bullets become a real list
+    assert "function footnoteSpan(" in script and "notes propres de la lettre" in script  # internal cross-references explained, not left dangling
+
+
+def test_popup_title_is_the_readable_label_not_the_raw_letter_number(template):
+    script = inline_script(template)
+    assert 'dlgTitle.textContent = [shortSite(first.site), firstDate(first.date)]' in script
+    assert 'dlgMeta.textContent = ["Lettre " + src.letter' in script
+
+
+def test_quota_counter_is_deferred_until_the_first_live_question(template):
+    script = inline_script(template)
+    assert 'asked = true;' in script and 'else if (asked) { showQuota(info); } else { quota.textContent = ""; }' in script
+
+
+def test_legal_mentions_are_collapsed_behind_an_about_disclosure(template):
+    assert "<details class=\"legal\">" in template and "<summary>À propos</summary>" in template
+
+
+def test_cards_show_the_question_only_the_category_stays_in_the_tooltip(template):
+    script = inline_script(template)
+    assert 'b.title = tag;' in script and "aria-label\", tag + \" : \" + item.question" in script
+    assert 'node("span", "tag"' not in script  # no second, duplicate text line on the card
 
 
 def test_header_facts_come_from_the_manifest_and_fall_back_to_the_static_wording(site, template, tmp_path):
@@ -165,7 +193,7 @@ def test_api_origin_drops_a_trailing_slash(site):
 
 def test_readable_name_comes_first_and_the_hashed_name_is_the_fallback(site):
     names = site.candidate_names(SUBSCRIPTION, "rg-asnr-rag-dev")
-    assert names[0] == "asnrrag" and names[1] == site.account_name(SUBSCRIPTION, "rg-asnr-rag-dev")
+    assert names[0] == "asnrragazurefoundry" and names[1] == site.account_name(SUBSCRIPTION, "rg-asnr-rag-dev")
     assert all(3 <= len(n) <= 24 and n.isalnum() and n == n.lower() for n in names)
     assert names[1] != site.account_name(SUBSCRIPTION, "rg-asnr-rag-prod")
 

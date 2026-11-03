@@ -9,6 +9,7 @@ import contextvars
 import json
 import logging
 import re
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
@@ -116,8 +117,26 @@ def source_label(hit: Hit) -> str:
     return hit.item_id or f"{_UNNUMBERED.get(hit.item_type, hit.item_type)} p. {hit.page}"
 
 
+def source_labels(hits: list[Hit]) -> list[str]:
+    """One label per hit, in the same order: source_label, with the hit's own extraction block number appended
+    (`section p. 8 (bloc 12)`) only when another hit in this context shares the same letter, type and page — so a
+    click on the citation always fetches the one passage the model actually read, never an ambiguous group."""
+    counts: dict[tuple[str, str, int], int] = defaultdict(int)
+    for h in hits:
+        if not h.item_id:
+            counts[(h.letter_ref, h.item_type, h.page)] += 1
+    labels = []
+    for h in hits:
+        base = source_label(h)
+        if not h.item_id and counts[(h.letter_ref, h.item_type, h.page)] > 1:
+            base += f" (bloc {int(h.chunk_id.rsplit('-', 1)[-1])})"
+        labels.append(base)
+    return labels
+
+
 def render_citations(text: str, hits: list[Hit]) -> tuple[str, list[Citation], list[int]]:
     """Replace [n] markers by [letter, demande] taken from the index metadata: a reference cannot be invented."""
+    labels = source_labels(hits)
     cited: list[Citation] = []
     invalid: list[int] = []
 
@@ -131,7 +150,7 @@ def render_citations(text: str, hits: list[Hit]) -> tuple[str, list[Citation], l
             citation = Citation(h.letter_ref, h.item_id)
             if citation not in cited:
                 cited.append(citation)
-            out.append(f"[{h.letter_ref}, {source_label(h)}]")
+            out.append(f"[{h.letter_ref}, {labels[n - 1]}]")
         return "".join(out)
 
     return CITE_RE.sub(label, text), cited, invalid

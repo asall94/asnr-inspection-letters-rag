@@ -77,11 +77,11 @@
     .card { position: relative; display: flex; flex-direction: column; justify-content: center; text-align: left; font: inherit; color: inherit;
             background: var(--card); border: 1px solid var(--line); border-radius: .9rem; padding: .55rem .8rem; cursor: pointer; }
     .card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
-    .card .q { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: .88rem; }
+    .card .q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .88rem; }
     .card .full { display: none; position: absolute; z-index: 5; left: -1px; right: -1px; top: -1px; min-height: calc(100% + 2px);
                   padding: .55rem .8rem; background: var(--card); border: 1px solid var(--accent); border-radius: .9rem;
-                  box-shadow: 0 8px 22px rgba(0, 0, 0, .2); font-size: .88rem; display: flex; align-items: center; }
-    .card:hover .full, .card:focus-visible .full { display: block; }
+                  box-shadow: 0 8px 22px rgba(0, 0, 0, .2); font-size: .88rem; align-items: center; }
+    .card:hover .full, .card:focus-visible .full { display: flex; }
     .composer { border-top: 1px solid var(--line); background: var(--bg); }
     .composer .in { max-width: 46rem; margin: 0 auto; padding: .7rem 1rem .5rem; }
     .box { display: flex; align-items: flex-end; gap: .5rem; border: 1px solid var(--line); border-radius: 1.4rem; padding: .35rem .4rem .35rem 1rem; }
@@ -92,20 +92,27 @@
             display: grid; place-items: center; }
     #send[disabled] { opacity: .35; cursor: default; }
     .hint { margin: .35rem .2rem 0; min-height: 1.1rem; font-size: .76rem; color: var(--muted); }
-    .foot { max-width: 46rem; margin: 0 auto; padding: 0 1rem .8rem; display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
-    .legal { color: var(--muted); font-size: .76rem; }
-    .legal summary { cursor: pointer; color: var(--accent); font-weight: 600; }
-    .legal summary::marker { color: var(--muted); }
-    .legal p { margin: .4rem 0 0; }
+    .foot { max-width: 46rem; margin: 0 auto; padding: 0 1rem .8rem; display: flex; align-items: center; gap: .6rem; }
+    .foot .copy { font-size: .78rem; color: var(--muted); }
+    .foot .copy:hover, .foot .copy:focus-visible { color: var(--accent); }
+    .foot .sep { color: var(--line); }
+    #aboutbody p { margin: .2rem 0 .6rem; font-size: .9rem; }
     dialog { border: 0; border-radius: 1rem; padding: 0; width: min(42rem, 92vw); background: var(--bg); color: var(--fg);
              box-shadow: 0 20px 50px rgba(0, 0, 0, .35); }
     dialog::backdrop { background: rgba(0, 0, 0, .45); }
     .dlg { display: flex; flex-direction: column; max-height: 82vh; }
     .dlg-head { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1rem .7rem; border-bottom: 1px solid var(--line); }
     .dlg-head h2 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
-    #srcclose, #evalclose { flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: var(--bot); color: inherit; font-size: 1.2rem;
+    #srcclose, #evalclose, #aboutclose { flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: var(--bot); color: inherit; font-size: 1.2rem;
                 line-height: 1; cursor: pointer; }
-    #srcbody { overflow-y: auto; padding: .8rem 1rem .4rem; }
+    /* scrollable dialog bodies: a soft shadow at the top or bottom edge shows that more content waits beyond it */
+    .dlgbody { overflow-y: auto; min-height: 0; padding: .8rem 1rem .4rem; background-color: var(--bg); background-repeat: no-repeat;
+               background-image: linear-gradient(var(--bg) 30%, rgba(0, 0, 0, 0)), linear-gradient(rgba(0, 0, 0, 0), var(--bg) 70%),
+                                 radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, .22), rgba(0, 0, 0, 0)),
+                                 radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, .22), rgba(0, 0, 0, 0));
+               background-position: top, bottom, top, bottom; background-size: 100% 2.5rem, 100% 2.5rem, 100% .7rem, 100% .7rem;
+               background-attachment: local, local, scroll, scroll; }
+    .sumline { font-size: .95rem; margin: 0 0 .6rem; }
     .passage h3 { margin: .2rem 0 .1rem; font-size: .92rem; }
     .passage .sub { margin-bottom: .35rem; }
     .passage .raw { font-size: .9rem; background: var(--bot); padding: .7rem .8rem; border-radius: .7rem; margin: 0 0 1rem;
@@ -144,15 +151,27 @@
       </div>
       <p id="quota" class="hint" aria-live="polite"></p>
     </form>
-    <div class="foot">
+    <nav class="foot" aria-label="Informations">
       <button id="qualitybtn" class="copy" type="button" hidden>Qualité mesurée</button>
-      <details class="legal">
-        <summary>À propos</summary>
-        <p>Base de connaissance : documents publics de l'<a href="https://www.asnr.fr">ASNR</a> (<a href="https://www.asnr.fr/mentions-legales">mentions légales</a>).
-          Démonstration indépendante, non affiliée à l'ASNR ni à EDF. Questions non conservées ; réponses non réglementaires.</p>
-      </details>
-    </div>
+      <span class="sep" aria-hidden="true" hidden>|</span>
+      <button id="aboutbtn" class="copy" type="button">À propos</button>
+    </nav>
   </div>
+
+  <dialog id="aboutdlg" aria-labelledby="abouttitle">
+    <div class="dlg">
+      <div class="dlg-head">
+        <h2 id="abouttitle">À propos</h2>
+        <button id="aboutclose" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div id="aboutbody" class="dlgbody">
+        <p>Base de connaissance : documents publics de l'<a href="https://www.asnr.fr" target="_blank" rel="noopener noreferrer">ASNR</a>
+          (<a href="https://www.asnr.fr/mentions-legales" target="_blank" rel="noopener noreferrer">mentions légales</a>).</p>
+        <p>Démonstration indépendante, non affiliée à l'ASNR ni à EDF.</p>
+        <p>Questions non conservées ; réponses non réglementaires.</p>
+      </div>
+    </div>
+  </dialog>
 
   <dialog id="evaldlg" aria-labelledby="evaltitle">
     <div class="dlg">
@@ -160,7 +179,7 @@
         <div><h2 id="evaltitle">Qualité mesurée</h2><div id="evalmeta" class="sub"></div></div>
         <button id="evalclose" type="button" aria-label="Fermer">×</button>
       </div>
-      <div id="evalbody"></div>
+      <div id="evalbody" class="dlgbody"></div>
     </div>
   </dialog>
 
@@ -170,7 +189,7 @@
         <div><h2 id="srctitle"></h2><div id="srcmeta" class="sub"></div></div>
         <button id="srcclose" type="button" aria-label="Fermer">×</button>
       </div>
-      <div id="srcbody"></div>
+      <div id="srcbody" class="dlgbody"></div>
       <div class="dlg-foot"><a id="srclink" href="https://www.asnr.fr" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la lettre complète de l'ASNR.</a></div>
     </div>
   </dialog>
@@ -471,19 +490,34 @@
     return table;
   }
 
+  function showDialog(d) { if (d.showModal) { if (!d.open) { d.showModal(); } } else { d.setAttribute("open", ""); } }
+  function hideDialog(d) { if (d.close) { d.close(); } else { d.removeAttribute("open"); } }
+
+  function sentenceOf(ev) {
+    var t = ev.splits.test, v = t.values;
+    if (!v.hit || !v.faithfulness || !v.refusal_justified) { return ""; }
+    return "Sur le test gelé (" + plural(t.n, "question", "questions") + ") : la bonne lettre est retrouvée dans " + figure("pct", v.hit.value) +
+      " des cas, les réponses sont fidèles aux lettres à " + figure("pct", v.faithfulness.value) + ", et " + figure("pct", v.refusal_justified.value) +
+      " des refus sont justifiés.";
+  }
+
   function openQuality() {
     var ev = data.evaluation;
     if (!evalBody.firstChild) {
+      var lead = sentenceOf(ev);
+      if (lead) { evalBody.appendChild(node("p", "sumline", lead)); }
       evalBody.appendChild(qualityTable(ev));
       if (ev.injection && ev.injection.rows.length) {
         evalBody.appendChild(node("h3", "", "Résistance aux détournements"));
         ev.injection.rows.forEach(function (r) { evalBody.appendChild(node("p", "", r.label + " : " + r.defended + " sur " + r.n)); });
         evalBody.appendChild(node("p", "sub", plural(ev.injection.cases, "cas adverse", "cas adverses") + ", " + plural(ev.injection.passes, "passe", "passes") + " ; verdict déterministe, sans juge."));
       }
-      evalBody.appendChild(node("p", "sub", "Juge " + ev.judge + ", modèle distinct du générateur. Intervalles de confiance à 95 % entre crochets."));
+      evalBody.appendChild(node("p", "sub", "Entre crochets : fourchette plausible à 95 % ; elle s'élargit quand les questions sont peu nombreuses. Juge " + ev.judge + ", modèle distinct du générateur."));
     }
-    $("evalmeta").textContent = "Mesures enregistrées le " + ev.splits.test.date.split("-").reverse().join("/") + " (jeu de 50 questions)";
-    if (evalDlg.showModal) { if (!evalDlg.open) { evalDlg.showModal(); } } else { evalDlg.setAttribute("open", ""); }
+    var total = ev.splits.test.n + ev.splits.dev.n;
+    $("evalmeta").textContent = "Mesures du " + ev.splits.test.date.split("-").reverse().join("/") + " · " + plural(total, "question", "questions") + " : " +
+      ev.splits.test.n + " gelées pour le test, " + ev.splits.dev.n + " pour le réglage";
+    showDialog(evalDlg);
   }
 
   /* ---- conversation ---- */
@@ -624,10 +658,15 @@
   });
   $("srcclose").addEventListener("click", closeDialog);
   dlg.addEventListener("click", function (event) { if (event.target === dlg) { closeDialog(); } });
-  $("evalclose").addEventListener("click", function () { if (evalDlg.close) { evalDlg.close(); } else { evalDlg.removeAttribute("open"); } });
-  evalDlg.addEventListener("click", function (event) { if (event.target === evalDlg && evalDlg.close) { evalDlg.close(); } });
+  var aboutDlg = $("aboutdlg");
+  $("evalclose").addEventListener("click", function () { hideDialog(evalDlg); });
+  evalDlg.addEventListener("click", function (event) { if (event.target === evalDlg) { hideDialog(evalDlg); } });
+  $("aboutclose").addEventListener("click", function () { hideDialog(aboutDlg); });
+  aboutDlg.addEventListener("click", function (event) { if (event.target === aboutDlg) { hideDialog(aboutDlg); } });
+  $("aboutbtn").addEventListener("click", function () { showDialog(aboutDlg); });
   if (data.evaluation && data.evaluation.splits) {
     $("qualitybtn").hidden = false;
+    document.querySelector(".foot .sep").hidden = false;
     $("qualitybtn").addEventListener("click", openQuality);
   }
 

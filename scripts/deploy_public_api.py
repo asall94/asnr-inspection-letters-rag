@@ -142,9 +142,10 @@ def grant(principal: str, role: str, scope: str) -> None:
     print(f"role: {role}")
 
 
-def http(method: str, url: str, payload: dict | None = None, timeout: float = 130.0) -> tuple[int, dict]:
+def http(method: str, url: str, payload: dict | None = None, timeout: float = 130.0, origin: str = "") -> tuple[int, dict]:
     data = json.dumps(payload).encode() if payload is not None else None
-    request = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json", **({"Origin": origin} if origin else {})}
+    request = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.status, json.loads(response.read())
@@ -152,7 +153,19 @@ def http(method: str, url: str, payload: dict | None = None, timeout: float = 13
         return exc.code, json.loads(exc.read() or b"{}")
 
 
-def smoke(base: str, live_question: bool) -> None:
+def stale_origins(allowed: list[str], origin: str) -> list[str]:
+    """CORS origins to remove: every one except the current page address (an old address keeps the function open to a dead page)."""
+    return [o for o in allowed if o != origin]
+
+
+def allowed_origin(url: str, origin: str) -> str:
+    """The Access-Control-Allow-Origin the API returns for a page served from `origin` ('' when the browser would block the call)."""
+    request = urllib.request.Request(url, headers={"Origin": origin})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return response.headers.get("Access-Control-Allow-Origin", "")
+
+
+def smoke(base: str, live_question: bool, origin: str = "") -> None:
     for attempt in range(1, 13):  # role assignments and the first start take a few minutes
         try:
             code, body = http("GET", f"{base}/api/status")
@@ -165,6 +178,11 @@ def smoke(base: str, live_question: bool) -> None:
     else:
         sys.exit("smoke test failed: the status endpoint does not answer (see the function logs)")
     print("status:", body)
+    if origin:  # the page lives on another origin: without this header the browser blocks every call and shows "Direct indisponible"
+        header = allowed_origin(f"{base}/api/status", origin)
+        if header != origin:
+            sys.exit(f"smoke test failed: CORS does not allow the page origin {origin} (got {header!r})")
+        print("CORS: page origin allowed")
     for attempt in range(1, 13):  # the search role can take a few minutes to apply
         try:
             code, body = http("GET", f"{base}/api/source?letter=INSSN-DEP-2025-0363&item=II.2")
@@ -252,7 +270,10 @@ def main() -> None:
        "PUBLIC_MAX_QUESTIONS_PER_DAY", "-o", "none", check=False)
 
     origin = site_origin(rg, site)
-    if origin not in az("functionapp", "cors", "show", "-g", rg, "-n", app, "--query", "allowedOrigins", check=False):
+    allowed = [o for o in az("functionapp", "cors", "show", "-g", rg, "-n", app, "--query", "allowedOrigins", check=False).split() if o]
+    for stale in stale_origins(allowed, origin):  # a renamed page leaves its former origin behind
+        az("functionapp", "cors", "remove", "-g", rg, "-n", app, "--allowed-origins", stale, "-o", "none", check=False)
+    if origin not in allowed:
         az("functionapp", "cors", "add", "-g", rg, "-n", app, "--allowed-origins", origin, "-o", "none")
 
     package = build_zip()
@@ -264,7 +285,7 @@ def main() -> None:
            "-o", "none")
     base = f"https://{az('functionapp', 'show', '-g', rg, '-n', app, '--query', 'properties.defaultHostName')}"
     print("api:", base)
-    smoke(base, args.live_question)
+    smoke(base, args.live_question, origin)
 
 
 if __name__ == "__main__":

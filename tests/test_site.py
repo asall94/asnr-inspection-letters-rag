@@ -98,14 +98,42 @@ def test_quota_counter_is_deferred_until_the_first_live_question(template):
     assert 'asked = true;' in script and 'else if (asked) { showQuota(info); } else { quota.textContent = ""; }' in script
 
 
-def test_legal_mentions_are_collapsed_behind_an_about_disclosure(template):
-    assert "<details class=\"legal\">" in template and "<summary>À propos</summary>" in template
+def test_legal_mentions_live_in_an_about_dialog(template):
+    assert 'id="aboutbtn"' in template and "<summary>" not in template
 
 
 def test_cards_show_the_question_only_the_category_stays_in_the_tooltip(template):
     script = inline_script(template)
     assert 'b.title = tag;' in script and "aria-label\", tag + \" : \" + item.question" in script
     assert 'node("span", "tag"' not in script  # no second, duplicate text line on the card
+
+
+def test_about_and_quality_are_two_equal_footer_buttons_opening_their_own_dialogs(template):
+    script = inline_script(template)
+    foot = re.search(r'<nav class="foot".*?</nav>', template, re.S).group(0)
+    assert 'id="qualitybtn"' in foot and 'id="aboutbtn"' in foot and "<details" not in template  # two siblings, no nesting
+    assert '<dialog id="aboutdlg"' in template and "mentions-legales" in template and "non affiliée à l'ASNR ni à EDF" in template
+    assert 'showDialog(aboutDlg)' in script and "function hideDialog(" in script
+
+
+def test_quality_panel_opens_with_a_plain_sentence_and_explains_the_brackets(template):
+    script = inline_script(template)
+    assert "function sentenceOf(" in script and 'node("p", "sumline", lead)' in script
+    assert "fourchette plausible à 95 %" in script and "gelées pour le test" in script  # sample sizes stated, brackets explained
+
+
+def test_both_dialog_bodies_scroll_and_show_it(template):
+    assert 'id="srcbody" class="dlgbody"' in template and 'id="evalbody" class="dlgbody"' in template
+    rule = re.search(r"\.dlgbody \{(.*?)\}", template, re.S).group(1)
+    assert "overflow-y: auto" in rule and "min-height: 0" in rule and "background-attachment: local, local, scroll, scroll" in rule
+
+
+def test_hidden_card_overlay_is_only_shown_on_hover_or_focus(template):
+    """Regression: a second `display` declaration in the same rule made every card overlay visible at once, stacked over the next row."""
+    rule = re.search(r"\.card \.full \{(.*?)\}", template, re.S).group(1)
+    assert re.findall(r"(?<![-\w])display\s*:\s*([\w-]+)", rule) == ["none"]
+    shown = re.search(r"\.card:hover \.full, \.card:focus-visible \.full \{(.*?)\}", template, re.S).group(1)
+    assert "display: flex" in shown
 
 
 def test_header_facts_come_from_the_manifest_and_fall_back_to_the_static_wording(site, template, tmp_path):

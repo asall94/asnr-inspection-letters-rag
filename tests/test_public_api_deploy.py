@@ -77,6 +77,23 @@ def test_function_storage_is_a_valid_account_name_distinct_from_the_site_account
     assert all(3 <= len(n) <= 24 and n.isalnum() and n == n.lower() for n in api) and not set(api) & set(site)
 
 
+def test_cors_keeps_only_the_current_page_origin(deploy):
+    """Regression: after the page moved to a new address the API still allowed the old one, so the browser blocked every call
+    and the page showed "Direct indisponible"."""
+    new = "https://asnrragazurefoundry.z28.web.core.windows.net"
+    old = "https://asnrrag.z28.web.core.windows.net"
+    assert deploy.stale_origins([old], new) == [old]
+    assert deploy.stale_origins([old, new], new) == [old]
+    assert deploy.stale_origins([new], new) == [] and deploy.stale_origins([], new) == []
+
+
+def test_smoke_test_checks_that_the_page_origin_is_allowed(deploy):
+    import inspect
+
+    source = inspect.getsource(deploy.smoke)
+    assert "allowed_origin(" in source and "CORS does not allow the page origin" in source
+
+
 def test_limits_come_from_env_through_the_functions_own_parser(deploy, monkeypatch):
     for name in ("PUBLIC_MAX_QUESTIONS_PER_USER", "PUBLIC_MAX_QUESTION_CHARS", "PUBLIC_DEMO_ENABLED"):
         monkeypatch.delenv(name, raising=False)

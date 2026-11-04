@@ -32,7 +32,8 @@ _BRACKET_V6 = re.compile(r"^\[([0-9a-fA-F:]+)\](?::\d+)?$")
 
 LETTER = re.compile(r"[A-Z0-9][A-Z0-9-]{4,39}")
 ITEM = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,11}")
-UNNUMBERED = re.compile(r"(synthèse|section|extrait)(?: p\. (\d{1,3}))?(?: \(bloc (\d{1,4})\))?")
+UNNUMBERED = re.compile(r"(synthèse|section|extrait) p\. (\d{1,3}) \(bloc (\d{1,4})\)")
+UNNUMBERED_WORDS = frozenset({"synthèse", "section", "extrait"})
 UNNUMBERED_TYPES = {"synthèse": "synthese", "section": "section", "extrait": "fixed"}
 CITATION = re.compile(r"\[([^\[\],]+),([^\[\],]+)\]")
 
@@ -258,16 +259,23 @@ def citations_in(text: str) -> list[tuple[str, str]]:
 
 def source_filter(letter: str, item: str) -> str | None:
     """OData filter for one cited source, or None when the reference is not a well-formed citation (nothing is ever concatenated
-    unless it matched a strict pattern made of letters, digits, dots and hyphens)."""
+    unless it matched a strict pattern made of letters, digits, dots and hyphens). An unnumbered passage must name its bloc: the
+    filter then narrows to its page, and lookup_sources keeps the one chunk of that bloc."""
     letter, item = (letter or "").strip(), (item or "").strip()
     if not LETTER.fullmatch(letter):
         return None
     if m := UNNUMBERED.fullmatch(item):
-        clause = f"letter_ref eq '{letter}' and item_type eq '{UNNUMBERED_TYPES[m.group(1)]}'"
-        return clause + (f" and page eq {int(m.group(2))}" if m.group(2) else "")
-    if ITEM.fullmatch(item):
+        return f"letter_ref eq '{letter}' and item_type eq '{UNNUMBERED_TYPES[m.group(1)]}' and page eq {int(m.group(2))}"
+    if ITEM.fullmatch(item) and item.casefold() not in UNNUMBERED_WORDS:  # a bare "section" names no demande
         return f"letter_ref eq '{letter}' and item_id eq '{item}'"
     return None
+
+
+def chunk_number(chunk_id: str | None) -> int | None:
+    """The `-NNN` of a chunk id: its bloc inside the letter."""
+    m = re.search(r"-(\d+)$", chunk_id or "")
+    return int(m.group(1)) if m else None
+
 
 
 def safe_pdf_url(url: str | None) -> str:
@@ -286,20 +294,21 @@ def doc_urls_from_manifest(path: Path) -> dict[str, str]:
 
 def lookup_sources(search: Callable[[str], list[dict]], letter: str, item: str, doc_urls: Mapping[str, str]) -> list[dict] | None:
     """The cited passages themselves (never the whole letter), at most SOURCE_PASSAGES, by page; None for a malformed reference.
-    A `(bloc N)` suffix on an unnumbered reference picks that one exact chunk among its page, never a wider group."""
+    An unnumbered reference returns only the chunk of its `(bloc N)`, never the other passages of the same page."""
     flt = source_filter(letter, item)
     if flt is None:
         return None
     rows = search(flt)
     if m := UNNUMBERED.fullmatch(item.strip()):
-        if block := m.group(3):
-            rows = [r for r in rows if str(r.get("chunk_id") or "").endswith(f"-{int(block):03d}")]
+        rows = [r for r in rows if chunk_number(r.get("chunk_id")) == int(m.group(3))]
     rows = sorted(rows, key=lambda r: (r.get("page") or 0, r.get("chunk_id") or ""))[:SOURCE_PASSAGES]
     return [{
         "letter": r["letter_ref"], "item": r.get("item_id") or "", "type": r.get("item_type") or "", "page": r.get("page"),
+        "block": None if r.get("item_id") else chunk_number(r.get("chunk_id")),
         "site": r.get("site") or "", "date": r.get("inspection_date") or "", "title": r.get("title") or "",
         "text": (r.get("content") or "")[:SOURCE_TEXT_CHARS], "url": safe_pdf_url(doc_urls.get(str(r.get("doc_id")))),
     } for r in rows]
+
 
 
 def handle_source(letter: str, item: str, limits: Limits, counters: Counters, visitor: str, day: str,

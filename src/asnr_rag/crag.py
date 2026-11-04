@@ -9,7 +9,6 @@ import contextvars
 import json
 import logging
 import re
-from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
@@ -112,31 +111,24 @@ def format_parts(parts: list[str], groups: list[list[Hit]]) -> str:
     return "\n\n".join(blocks)
 
 
+def block_of(hit: Hit) -> int | None:
+    """The chunk's number inside its letter (the `-NNN` of chunk_id): what tells two unnumbered passages of one page apart."""
+    m = re.search(r"-(\d+)$", hit.chunk_id)
+    return int(m.group(1)) if m else None
+
+
 def source_label(hit: Hit) -> str:
-    """What the answer shows after the letter: the demande id, or `synthèse p. 2` for an unnumbered passage (page = exact source)."""
-    return hit.item_id or f"{_UNNUMBERED.get(hit.item_type, hit.item_type)} p. {hit.page}"
-
-
-def source_labels(hits: list[Hit]) -> list[str]:
-    """One label per hit, in the same order: source_label, with the hit's own extraction block number appended
-    (`section p. 8 (bloc 12)`) only when another hit in this context shares the same letter, type and page — so a
-    click on the citation always fetches the one passage the model actually read, never an ambiguous group."""
-    counts: dict[tuple[str, str, int], int] = defaultdict(int)
-    for h in hits:
-        if not h.item_id:
-            counts[(h.letter_ref, h.item_type, h.page)] += 1
-    labels = []
-    for h in hits:
-        base = source_label(h)
-        if not h.item_id and counts[(h.letter_ref, h.item_type, h.page)] > 1:
-            base += f" (bloc {int(h.chunk_id.rsplit('-', 1)[-1])})"
-        labels.append(base)
-    return labels
+    """What the answer shows after the letter: the demande id, or `section p. 8 (bloc 12)` for an unnumbered passage.
+    The bloc number is always written for an unnumbered passage: a page can hold several, and the citation must name one."""
+    if hit.item_id:
+        return hit.item_id
+    label = f"{_UNNUMBERED.get(hit.item_type, hit.item_type)} p. {hit.page}"
+    block = block_of(hit)
+    return f"{label} (bloc {block})" if block is not None else label
 
 
 def render_citations(text: str, hits: list[Hit]) -> tuple[str, list[Citation], list[int]]:
     """Replace [n] markers by [letter, demande] taken from the index metadata: a reference cannot be invented."""
-    labels = source_labels(hits)
     cited: list[Citation] = []
     invalid: list[int] = []
 
@@ -150,10 +142,11 @@ def render_citations(text: str, hits: list[Hit]) -> tuple[str, list[Citation], l
             citation = Citation(h.letter_ref, h.item_id)
             if citation not in cited:
                 cited.append(citation)
-            out.append(f"[{h.letter_ref}, {labels[n - 1]}]")
+            out.append(f"[{h.letter_ref}, {source_label(h)}]")
         return "".join(out)
 
     return CITE_RE.sub(label, text), cited, invalid
+
 
 
 def _json_call(chat: Chat, model: str, system: str, user: str, effort: str, step: str, steps: list[Step]) -> dict:

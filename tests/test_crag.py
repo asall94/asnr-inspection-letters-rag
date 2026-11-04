@@ -61,11 +61,11 @@ def test_citations_come_from_metadata_and_unknown_extracts_are_reported():
     assert [c.item_id for c in cited] == ["II.1", "II.2"] and invalid == [7, 9]
 
 
-def test_unnumbered_passage_is_cited_with_its_page():
-    synthese = dataclasses.replace(hit(item=""), item_type="synthese", page=4)
-    assert render_citations("x [1]", [synthese])[0] == "x [INSSN-DCN-2025-0351, synthèse p. 4]"
-    section = dataclasses.replace(hit(item=""), item_type="section", page=2)
-    assert render_citations("y [1]", [section])[0] == "y [INSSN-DCN-2025-0351, section p. 2]"
+def test_unnumbered_passage_is_cited_with_its_page_and_its_bloc():
+    synthese = dataclasses.replace(hit(item=""), chunk_id="100-004", item_type="synthese", page=4)
+    assert render_citations("x [1]", [synthese])[0] == "x [INSSN-DCN-2025-0351, synthèse p. 4 (bloc 4)]"
+    section = dataclasses.replace(hit(item=""), chunk_id="100-012", item_type="section", page=2)
+    assert render_citations("y [1]", [section])[0] == "y [INSSN-DCN-2025-0351, section p. 2 (bloc 12)]"
 
 
 def test_two_unnumbered_passages_on_the_same_page_get_distinct_labels():
@@ -77,12 +77,11 @@ def test_two_unnumbered_passages_on_the_same_page_get_distinct_labels():
     assert len({c.item_id for c in cited}) == 1  # both still score as the same (letter, no item) for the dev/test metrics
 
 
-def test_a_lone_unnumbered_passage_keeps_the_plain_label_even_with_a_sibling_elsewhere():
-    on_page_8 = dataclasses.replace(hit(item=""), chunk_id="100-003", item_type="section", page=8)
-    on_page_9 = dataclasses.replace(hit(item=""), chunk_id="100-004", item_type="section", page=9)
-    other_letter = dataclasses.replace(hit(letter="INSSN-DEP-2025-0001", item=""), chunk_id="200-001", item_type="section", page=8)
-    text = render_citations("x [1] y [2] z [3]", [on_page_8, on_page_9, other_letter])[0]
-    assert "section p. 8]" in text and "section p. 9]" in text and "(bloc" not in text  # no collision: page or letter differs
+def test_a_lone_unnumbered_passage_also_names_its_bloc():
+    """The bloc is written even without a sibling in the context: a later lookup must return this chunk and no other on its page."""
+    lone = dataclasses.replace(hit(item=""), chunk_id="100-004", item_type="section", page=9)
+    assert render_citations("x [1]", [lone])[0] == "x [INSSN-DCN-2025-0351, section p. 9 (bloc 4)]"
+    assert render_citations("x [1]", [dataclasses.replace(lone, chunk_id="fixed")])[0] == "x [INSSN-DCN-2025-0351, section p. 9]"
 
 
 def test_generator_prompt_speaks_of_letters_and_cites_at_the_end_of_the_sentence():

@@ -8,11 +8,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__CSP_HASH__'; style-src 'unsafe-inline'; connect-src __CONNECT_SRC__; base-uri 'none'; form-action 'none'">
   <title>Assistant ASNR</title>
   <style>
-    :root { --bg:#fff; --fg:#1b1b1b; --muted:#667085; --line:#e4e7ec; --bot:#f2f4f7; --user:#0f6cbd; --accent:#0f6cbd;
-            --chip:#e3eefa; --chipfg:#0b4f8a; --card:#fff; --err:#d92d20; }
+    :root { --bg:#fff; --fg:#1b1b1b; --muted:#667085; --line:#e4e7ec; --bot:#f2f4f7; --user:#0f6cbd; --accent:#0b4f8a;
+            --chip:#e3eefa; --chipfg:#0b4f8a; --cardline:#b8d3eb; --card:#fff; --err:#d92d20; }
     @media (prefers-color-scheme: dark) {
-      :root { --bg:#14171c; --fg:#e8eaed; --muted:#9aa4b2; --line:#2a2f37; --bot:#1f242b; --user:#2b7bd0; --accent:#5aa9f0;
-              --chip:#1d3350; --chipfg:#a9d0f5; --card:#181c22; --err:#f97066; }
+      :root { --bg:#14171c; --fg:#e8eaed; --muted:#9aa4b2; --line:#2a2f37; --bot:#1f242b; --user:#2b7bd0; --accent:#a9d0f5;
+              --chip:#1d3350; --chipfg:#a9d0f5; --cardline:#2c4a66; --card:#181c22; --err:#f97066; }
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
@@ -74,8 +74,8 @@
     @media (prefers-reduced-motion: reduce) { .dots span { animation: none; opacity: .6; } }
     #suggest { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
     @media (max-width: 34rem) { #suggest { grid-template-columns: 1fr; } }
-    .card { position: relative; display: flex; flex-direction: column; justify-content: center; text-align: left; font: inherit; color: inherit;
-            background: var(--card); border: 1px solid var(--line); border-radius: .9rem; padding: .55rem .8rem; cursor: pointer; }
+    .card { position: relative; display: flex; flex-direction: column; justify-content: center; text-align: left; font: inherit; color: var(--chipfg);
+            background: var(--card); border: 1px solid var(--cardline); border-radius: .9rem; padding: .55rem .8rem; cursor: pointer; }
     .card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
     .card .q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .88rem; }
     .card .full { display: none; position: absolute; z-index: 5; left: -1px; right: -1px; top: -1px; min-height: calc(100% + 2px);
@@ -88,7 +88,7 @@
     .box:focus-within { border-color: var(--accent); }
     textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; max-height: 10rem; padding: .35rem 0; }
     textarea::placeholder { color: var(--muted); }
-    #send { flex: none; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: var(--accent); color: #fff; cursor: pointer;
+    #send { flex: none; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: var(--fg); color: var(--bg); cursor: pointer;
             display: grid; place-items: center; }
     #send[disabled] { opacity: .35; cursor: default; }
     .hint { margin: .35rem .2rem 0; min-height: 1.1rem; font-size: .76rem; color: var(--muted); }
@@ -305,7 +305,12 @@
       if (!token) { return; }
       if (token === "**") { bold = !bold; return; }
       var cite = CITATION.exec(token);
-      if (cite && LETTER.test(cite[1].trim())) { el.appendChild(marker(ctx, register(ctx, cite[1].trim(), cite[2].trim()))); return; }
+      if (cite && LETTER.test(cite[1].trim())) {
+        var src = register(ctx, cite[1].trim(), cite[2].trim());
+        (src.claims = src.claims || []).push(sentenceAround(text, token));
+        el.appendChild(marker(ctx, src));
+        return;
+      }
       if (bold) { var strong = node("strong"); el.appendChild(strong); withGlossary(strong, token); } else { withGlossary(el, token); }
     });
   }
@@ -397,14 +402,57 @@
     return { el: wrap, footnote: FOOTNOTE.test(text) };
   }
 
-  function passageText(p) {
-    var text = tidy(p.text), at = p.item ? citedStart(text, p.item) : -1, raw = node("div", "raw");
-    if (at <= 0) { var body = passageBody(text); raw.appendChild(body.el); return { el: raw, marked: false, footnote: body.footnote }; }
-    var before = passageBody(text.slice(0, at)), after = passageBody(text.slice(at)), hl = node("div", "hl");
-    hl.appendChild(after.el);
-    raw.appendChild(before.el);
-    raw.appendChild(hl);
-    return { el: raw, marked: true, footnote: before.footnote || after.footnote };
+  /* Highlight in a passage: the cited demande runs from its label to the end of the passage; an unnumbered passage (synthesis,
+  section) highlights the one sentence that shares the most words with the answer sentence citing it (at least 3 words, fixed rule). */
+  var HL_STOP = { "dans": 1, "pour": 1, "avec": 1, "sans": 1, "elle": 1, "elles": 1, "sont": 1, "etre": 1, "avoir": 1, "cette": 1, "ces": 1, "sous": 1, "entre": 1, "plus": 1, "aussi": 1, "leur": 1, "leurs": 1, "votre": 1, "vos": 1, "vous": 1, "nous": 1, "notre": 1, "nos": 1, "dont": 1, "tout": 1, "toute": 1, "tous": 1, "toutes": 1, "comme": 1, "mais": 1, "donc": 1, "afin": 1, "ainsi": 1, "notamment": 1, "lettre": 1, "lettres": 1, "asnr": 1, "edf": 1, "selon": 1, "mentionnent": 1 };
+
+  function hlFold(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+
+  function hlStems(s) {
+    var out = {};
+    (hlFold(s).match(/[a-z0-9]{4,}/g) || []).forEach(function (w) { if (!HL_STOP[w]) { out[w.slice(0, 6)] = true; } });
+    return out;
+  }
+
+  /* The answer sentence that cites a source, without the citation tokens: the text the passage must support. */
+  function sentenceAround(text, token) {
+    var at = text.indexOf(token);
+    if (at < 0) { return text; }
+    var start = Math.max(text.lastIndexOf(".", at), text.lastIndexOf(";", at), text.lastIndexOf("!", at), text.lastIndexOf("?", at)) + 1;
+    var rest = text.slice(at + token.length), stop = rest.search(/[.;!?]/);
+    return text.slice(start, at + token.length + (stop < 0 ? rest.length : stop + 1)).replace(/\[[^\[\]]*\]/g, " ").replace(/\*\*/g, "").trim();
+  }
+
+  function bestSentence(text, claims) {
+    var want = {};
+    claims.forEach(function (c) { Object.keys(hlStems(c)).forEach(function (k) { want[k] = true; }); });
+    var best = null, bestN = 0, re = /[^.;!?\n]+[.;!?]*/g, m;
+    while ((m = re.exec(text)) !== null) {
+      var n = Object.keys(hlStems(m[0])).filter(function (k) { return want[k]; }).length;
+      if (n > bestN) { bestN = n; best = [m.index, m.index + m[0].length]; }
+    }
+    return bestN >= 3 ? best : null;
+  }
+
+  function markRange(text, start, end) {
+    var raw = node("div", "raw"), footnote = false;
+    [[0, start, false], [start, end, true], [end, text.length, false]].forEach(function (seg) {
+      var part = text.slice(seg[0], seg[1]);
+      if (!part) { return; }
+      var body = passageBody(part);
+      footnote = footnote || body.footnote;
+      if (seg[2]) { var hl = node("div", "hl"); hl.appendChild(body.el); raw.appendChild(hl); } else { raw.appendChild(body.el); }
+    });
+    return { el: raw, footnote: footnote };
+  }
+
+  function passageText(p, claims) {
+    var text = tidy(p.text), span = null;
+    if (p.item) { var at = citedStart(text, p.item); if (at >= 0) { span = [at, text.length]; } }
+    if (!span && claims && claims.length) { span = bestSentence(text, claims); }
+    if (!span) { var body = passageBody(text), plain = node("div", "raw"); plain.appendChild(body.el); return { el: plain, marked: false, footnote: body.footnote }; }
+    var m = markRange(text, span[0], span[1]);
+    return { el: m.el, marked: true, footnote: m.footnote };
   }
 
   function fillSource(src, passages) {
@@ -415,8 +463,9 @@
     dlgTitle.textContent = [shortSite(first.site), firstDate(first.date)].filter(Boolean).join(" · ") || ("Lettre " + src.letter);
     dlgMeta.textContent = ["Lettre " + src.letter, first.title].filter(Boolean).join(" · ");
     passages.forEach(function (p) {
-      var part = node("div", "passage"), body = passageText(p);
-      part.appendChild(node("h3", "", (TYPES[p.type] || "Passage") + (p.item ? " " + p.item : "") + (p.page ? " · page " + p.page : "")));
+      var part = node("div", "passage"), body = passageText(p, src.claims);
+      var label = (TYPES[p.type] || "Passage") + (p.item ? " " + p.item : "") + (p.page ? " · page " + p.page : "") + (p.block ? " · bloc " + p.block : "");
+      part.appendChild(node("h3", "", label));
       if (body.marked) { part.appendChild(node("div", "sub", "Élément cité en surbrillance")); }
       part.appendChild(body.el);
       anyFootnote = anyFootnote || body.footnote;

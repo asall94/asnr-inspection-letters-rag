@@ -240,10 +240,9 @@ LETTER = "INSSN-DEP-2025-0363"
 @pytest.mark.parametrize(("letter", "item", "expected"), [
     (LETTER, "II.2", f"letter_ref eq '{LETTER}' and item_id eq 'II.2'"),
     (LETTER, "A-1", f"letter_ref eq '{LETTER}' and item_id eq 'A-1'"),
-    (LETTER, "synthèse p. 4", f"letter_ref eq '{LETTER}' and item_type eq 'synthese' and page eq 4"),
-    (LETTER, "section", f"letter_ref eq '{LETTER}' and item_type eq 'section'"),
+    (LETTER, "synthèse p. 4 (bloc 3)", f"letter_ref eq '{LETTER}' and item_type eq 'synthese' and page eq 4"),
     (LETTER, "section p. 8 (bloc 3)", f"letter_ref eq '{LETTER}' and item_type eq 'section' and page eq 8"),
-    ("CODEP-STR-2023-007074", "synthèse p. 12", "letter_ref eq 'CODEP-STR-2023-007074' and item_type eq 'synthese' and page eq 12"),
+    ("CODEP-STR-2023-007074", "synthèse p. 12 (bloc 120)", "letter_ref eq 'CODEP-STR-2023-007074' and item_type eq 'synthese' and page eq 12"),
 ])
 def test_source_filters_for_numbered_and_unnumbered_passages(letter, item, expected):
     assert source_filter(letter, item) == expected
@@ -253,6 +252,7 @@ def test_source_filters_for_numbered_and_unnumbered_passages(letter, item, expec
     ("X' or 1 eq 1 or letter_ref eq 'Y", "II.1"), (LETTER, "II.1' or item_id ne 'x"), (LETTER, "II.\n1"), (LETTER, ""),
     ("", "II.1"), ("inssn-dep-2025-0363", "II.1"), (LETTER[:5] + "\n" + LETTER[5:], "II.1"), (LETTER, "synthèse p. 4 or 1"),
     (LETTER, "x" * 13), ("A" * 41, "II.1"), (None, "II.1"), (LETTER, None),
+    (LETTER, "section"), (LETTER, "section p. 8"), (LETTER, "synthèse p. 4 (bloc x)"),  # an unnumbered passage must name its bloc
 ])
 def test_malformed_references_never_reach_the_search(letter, item):
     assert source_filter(letter, item) is None
@@ -288,7 +288,8 @@ def test_lookup_returns_only_the_cited_passages_sorted_by_page_and_capped():
     found = lookup_sources(lambda f: asked.append(f) or rows, LETTER, "II.2", {"42": "https://www.asnr.fr/l.pdf"})
     assert asked == [f"letter_ref eq '{LETTER}' and item_id eq 'II.2'"] and len(found) == SOURCE_PASSAGES
     assert [s["page"] for s in found] == [1, 3, 5] and found[0]["text"] == "texte p1" and found[0]["url"] == "https://www.asnr.fr/l.pdf"
-    assert set(found[0]) == {"letter", "item", "type", "page", "site", "date", "title", "text", "url"}
+    assert set(found[0]) == {"letter", "item", "type", "page", "block", "site", "date", "title", "text", "url"}
+    assert found[0]["block"] is None  # a numbered demande has no bloc
 
 
 def test_lookup_truncates_long_text_and_drops_unsafe_links():
@@ -308,8 +309,10 @@ def test_a_bloc_suffix_selects_only_that_one_chunk_even_among_several_on_the_sam
     asked = []
     found = lookup_sources(lambda f: asked.append(f) or rows, LETTER, "section p. 8 (bloc 7)", {})
     assert asked == [f"letter_ref eq '{LETTER}' and item_type eq 'section' and page eq 8"]  # the OData filter stays on type+page
-    assert len(found) == 1 and found[0]["text"] == "second bloc"
+    assert len(found) == 1 and found[0]["text"] == "second bloc" and found[0]["block"] == 7
     assert lookup_sources(lambda f: rows, LETTER, "section p. 8 (bloc 3)", {})[0]["text"] == "premier bloc"
+    assert lookup_sources(lambda f: rows, LETTER, "section p. 8 (bloc 7)", {})[0]["text"] == "second bloc"
+
 
 
 def test_a_bloc_suffix_with_no_matching_chunk_returns_no_passage():

@@ -6,6 +6,8 @@ import hashlib
 import importlib.util
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -53,8 +55,19 @@ def test_citations_become_numbered_markers_and_source_chips_opening_a_dialog(tem
     assert r"\[([^\[\],]+),([^\[\],]+)\]" in script  # same citation grammar as the backend
 
 
+def visible_text(template: str) -> str:
+    """What a visitor reads: the HTML outside the scripts, plus the string literals of the script (never identifiers or calls)."""
+    markup = re.sub(r"<script\b[^>]*>.*?</script>", " ", template, flags=re.S)
+    literals = re.findall(r'"((?:[^"\\\n]|\\.)*)"', inline_script(template))
+    return markup + " " + " ".join(literals)
+
+
+PLURAL_MARKER = r"\b[A-ZÀ-Ý]?[a-zà-ÿ]+\(s\)"
+
+
 def test_the_interface_never_writes_optional_plurals_and_counts_dynamically(template):
-    assert not re.search(r"\w\(s\)", template)
+    assert re.search(PLURAL_MARKER, "3 question(s) restante(s)")  # the detector does catch the forbidden form
+    assert not re.search(PLURAL_MARKER, visible_text(template))
     assert 'plural(info.remaining_user, "question", "questions")' in inline_script(template)
 
 
@@ -96,6 +109,101 @@ def test_popup_title_is_the_readable_label_not_the_raw_letter_number(template):
 def test_quota_counter_is_deferred_until_the_first_live_question(template):
     script = inline_script(template)
     assert 'asked = true;' in script and 'else if (asked) { showQuota(info); } else { quota.textContent = ""; }' in script
+
+
+def js_function(script: str, name: str) -> str:
+    """Source of one top-level helper of the page's script (brace matching; the helpers have no braces inside strings)."""
+    start = re.search(rf"\n\s*function {name}\(", script).start()
+    depth = 0
+    for j in range(script.index("{", start), len(script)):
+        if script[j] == "{":
+            depth += 1
+        elif script[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return script[start:j + 1]
+    raise AssertionError(name)
+
+
+def run_helpers(template: str, expression: str):
+    """Evaluate `expression` with the page's own highlight helpers, in Node (no browser)."""
+    script = inline_script(template)
+    stop = re.search(r"\n\s*var HL_STOP = .*?\};", script).group(0)
+    helpers = [js_function(script, n) for n in ("citedStart", "hlFold", "hlStems", "sentenceAround", "bestSentence")]
+    code = "\n".join([stop, *helpers, f"console.log(JSON.stringify({expression}));"])
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node runs the page's own helpers")
+
+
+@needs_node
+def test_the_whole_inline_script_parses(template):
+    """Syntax check of the page's whole script (read from stdin: it is too long for the command line)."""
+    code = f"new Function({json.dumps(inline_script(template))});"
+    done = subprocess.run(["node"], input=code, capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+
+
+@needs_node
+def test_unnumbered_passage_highlights_the_one_sentence_the_answer_cites(template):
+    passage = ("Contexte général sans rapport. Les inspecteurs ont demandé à vos représentants de présenter les actions engagées "
+               "sur la surveillance des fournisseurs. Autre sujet traité ailleurs.")
+    claim = "L'ASNR demande à EDF de présenter les actions engagées et le renforcement de la surveillance [X, section p. 8 (bloc 3)]."
+    span = run_helpers(template, f"bestSentence({json.dumps(passage)}, [sentenceAround({json.dumps(claim)}, '[X, section p. 8 (bloc 3)]')])")
+    assert span is not None and "présenter les actions engagées" in passage[span[0]:span[1]]
+    assert "Contexte" not in passage[span[0]:span[1]] and "Autre sujet" not in passage[span[0]:span[1]]
+
+
+@needs_node
+def test_no_highlight_without_three_shared_words(template):
+    passage = "Les inspecteurs ont constaté une fuite d'huile sur le circuit auxiliaire."
+    claim = "Les lettres ne précisent aucun délai [X, section p. 8 (bloc 3)]."
+    assert run_helpers(template, f"bestSentence({json.dumps(passage)}, [sentenceAround({json.dumps(claim)}, '[X, section p. 8 (bloc 3)]')])") is None
+
+
+@needs_node
+def test_sentence_around_a_citation_drops_the_tokens_and_keeps_its_own_sentence(template):
+    text = "Première phrase. Demande dont la portée est vaste [A, II.1] et une autre. Dernière phrase [B, II.2]."
+    last = run_helpers(template, f"sentenceAround({json.dumps(text)}, '[B, II.2]')")
+    assert "Dernière phrase" in last and "Première" not in last and "[" not in last
+    first = run_helpers(template, f"sentenceAround({json.dumps(text)}, '[A, II.1]')")
+    assert "Demande dont la portée est vaste" in first and "et une autre" in first and "Dernière" not in first and "[" not in first
+
+
+@needs_node
+def test_stems_ignore_case_accents_and_short_words(template):
+    stems = run_helpers(template, "hlStems('Présenter les ACTIONS engagées')")
+    assert "presen" in stems and "action" in stems and "engage" in stems and "les" not in stems
+
+
+@needs_node
+def test_cited_demande_starts_at_its_own_label_not_at_a_sibling(template):
+    text = "Contexte. Demande II.20 : autre sujet. Plus loin, Demande II.2 : la cible exacte."
+    at = run_helpers(template, f"citedStart({json.dumps(text)}, 'II.2')")
+    assert text[at:].startswith("Demande II.2 : la cible exacte")
+    assert run_helpers(template, f"citedStart({json.dumps('Demande II.20 : seulement.')}, 'II.2')") == -1
+
+
+def test_saturated_blue_is_reserved_for_the_user_bubble(template):
+    """The user's bubble is the only saturated blue: links, hover states and the send button use the dark navy or a neutral."""
+    assert template.count("var(--user)") == 1 and ".user .bubble { background: var(--user)" in template
+    assert "--accent:#0b4f8a;" in template and "--cardline:#b8d3eb;" in template
+    assert "background: var(--fg); color: var(--bg)" in template  # send button: neutral, not blue
+
+
+def test_suggested_cards_are_white_with_a_light_blue_border_and_dark_blue_text(template):
+    rule = re.search(r"\.card \{(.*?)\}", template, re.S).group(1)
+    assert "background: var(--card)" in rule and "border: 1px solid var(--cardline)" in rule and "color: var(--chipfg)" in rule
+
+
+def test_passages_show_the_bloc_and_claims_come_from_the_cited_sentence(template):
+    script = inline_script(template)
+    assert '(p.block ? " · bloc " + p.block : "")' in script  # Section · page 8 · bloc 12: two passages of a page stay apart
+    assert "(src.claims = src.claims || []).push(sentenceAround(text, token))" in script
+    assert "passageText(p, src.claims)" in script
 
 
 def test_legal_mentions_live_in_an_about_dialog(template):

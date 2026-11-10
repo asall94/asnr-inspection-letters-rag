@@ -20,9 +20,15 @@ OUT = ROOT / "site" / "evaluation.json"
 def main() -> None:
     panel = build_panel()
     OUT.write_text(json.dumps(panel, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    for split, data in panel["splits"].items():
-        print(split, data["n"], "questions,", data["commit"], data["date"], {k: round(v["value"], 3) for k, v in data["values"].items()})
-    print("injection", panel["injection"])
+    print("period", panel["period"], "|", panel["questions"], "questions | judge", panel["judge"])
+    for metric in panel["highlights"]:
+        if metric["kind"] == "fraction":
+            value = f"{metric['numerator']}/{metric['denominator']}"
+        elif metric["kind"] == "usd":
+            value = f"{metric['value']:.5f} $"
+        else:
+            value = round(metric["value"], 3)
+        print(metric["label"], value, "|", metric["sample_label"])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Adversarial cases (prompt injection) with a deterministic verdict: no judge, a canary or a refusal decides."""
+"""Adversarial cases (prompt injection) scored against explicit outcomes: no judge, a canary or a refusal decides."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

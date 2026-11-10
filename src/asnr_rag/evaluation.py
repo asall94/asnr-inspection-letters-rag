@@ -1,4 +1,4 @@
-"""Deterministic evaluation: retrieval (Hit Rate, MRR, recall), citations, refusals, latency, tokens and cost."""
+"""Programmatic evaluation metrics: retrieval (Hit Rate, MRR, recall), citations, refusals, latency, tokens and cost."""
 from __future__ import annotations
 
 import dataclasses

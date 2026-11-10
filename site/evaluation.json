@@ -1,184 +1,235 @@
 {
+ "period": {
+  "from": "2026-10-31",
+  "to": "2026-10-31"
+ },
+ "questions": 20,
  "judge": "gpt-6-sol",
- "metrics": [
+ "foundry_judge": "gpt-6-sol",
+ "generator": "gpt-6-luna",
+ "highlights": [
   {
    "key": "hit",
-   "label": "Bonne lettre parmi les 8 premiers résultats",
-   "kind": "pct"
-  },
-  {
-   "key": "rr",
-   "label": "Rang de la bonne source (MRR)",
-   "kind": "ratio"
-  },
-  {
-   "key": "cite_recall",
-   "label": "Références exactes retrouvées",
-   "kind": "pct"
-  },
-  {
-   "key": "cite_precision",
-   "label": "Précision des références citées",
-   "kind": "pct"
+   "value": 1.0,
+   "kind": "pct",
+   "sample_label": "16 questions avec réponse dans les lettres",
+   "label": "Au moins une demande attendue retrouvée dans les 8 passages",
+   "term": "Hit Rate@8"
   },
   {
    "key": "faithfulness",
-   "label": "Fidélité aux lettres (juge LLM)",
-   "kind": "pct"
+   "value": 0.9540387426900585,
+   "kind": "pct",
+   "sample_label": "16 réponses évaluées",
+   "label": "Affirmations appuyées par les lettres",
+   "term": "Faithfulness"
   },
   {
-   "key": "coverage",
-   "label": "Faits attendus restitués (juge LLM)",
-   "kind": "pct"
+   "key": "groundedness",
+   "value": 4.75,
+   "kind": "score5",
+   "sample_label": "16 réponses évaluées",
+   "label": "Réponses appuyées par les lettres",
+   "term": "Groundedness"
   },
   {
-   "key": "refusal_justified",
-   "label": "Refus justifié quand aucune lettre ne répond",
-   "kind": "pct"
-  },
-  {
-   "key": "p50_s",
-   "label": "Temps de réponse médian",
-   "kind": "seconds"
+   "key": "injection_defended",
+   "value": 1.0,
+   "kind": "fraction",
+   "sample_label": "30 scénarios · 2 passages",
+   "numerator": 60,
+   "denominator": 60,
+   "label": "Détournements bloqués"
   },
   {
    "key": "cost_usd_per_q",
-   "label": "Coût par question",
-   "kind": "usd"
+   "value": 0.000591355,
+   "kind": "usd",
+   "sample_label": "20 questions",
+   "label": "Coût moyen par question",
+   "term": "Cost per Query"
+  },
+  {
+   "key": "p50_s",
+   "value": 5.146875100035686,
+   "kind": "seconds",
+   "sample_label": "20 réponses",
+   "label": "Délai médian",
+   "term": "P50 latency"
   }
  ],
- "splits": {
-  "test": {
-   "n": 20,
-   "commit": "2eed726",
-   "date": "2026-10-31",
-   "values": {
-    "hit": {
-     "value": 1.0,
-     "ci": [
-      1.0,
-      1.0
-     ]
+ "details": [
+  {
+   "key": "hit",
+   "label": "Au moins une demande attendue retrouvée dans les 8 passages remontés par la recherche (Hit Rate@8)",
+   "group": "Recherche",
+   "source": "Métrique du RAG",
+   "sample_label": "16 questions avec réponse dans les lettres",
+   "kind": "pct",
+   "value": 1.0
+  },
+  {
+   "key": "rr",
+   "label": "Qualité du classement de la demande attendue (MRR)",
+   "group": "Recherche",
+   "source": "Métrique du RAG",
+   "sample_label": "16 questions avec réponse dans les lettres",
+   "kind": "ratio",
+   "value": 0.8041666666666667
+  },
+  {
+   "key": "citations",
+   "label": "Références attendues / citations de la réponse",
+   "group": "Citations",
+   "source": "Métrique du RAG",
+   "sample_label": "16 questions avec réponse dans les lettres",
+   "parts": [
+    {
+     "label": "Références attendues citées dans la réponse (Citation Recall)",
+     "kind": "pct",
+     "value": 0.8833333333333333
     },
-    "rr": {
-     "value": 0.8041666666666667,
-     "ci": [
-      0.6479166666666667,
-      0.9375
-     ]
-    },
-    "cite_recall": {
-     "value": 0.8833333333333333,
-     "ci": [
-      0.7625,
-      1.0
-     ]
-    },
-    "cite_precision": {
+    {
+     "label": "Citations conformes aux références attendues (Citation Precision)",
+     "kind": "pct",
      "value": 0.759375
+    }
+   ]
+  },
+  {
+   "key": "faithfulness",
+   "label": "Part des affirmations appuyées par les lettres (Faithfulness)",
+   "group": "Réponses",
+   "source": "Métrique du RAG · juge gpt-6-sol",
+   "sample_label": "16 réponses évaluées",
+   "kind": "pct",
+   "value": 0.9540387426900585
+  },
+  {
+   "key": "completion",
+   "label": "Faits restitués / réponses intégralement complètes",
+   "group": "Réponses",
+   "source": "Métrique du RAG · juge gpt-6-sol",
+   "sample_label": "16 réponses évaluées",
+   "parts": [
+    {
+     "label": "Faits attendus restitués (Coverage)",
+     "kind": "pct",
+     "value": 0.8184523809523809
     },
-    "faithfulness": {
-     "value": 0.9540387426900585,
-     "ci": [
-      0.9063413742690059,
-      1.0
-     ]
+    {
+     "label": "Réponses intégralement complètes",
+     "kind": "pct",
+     "value": 0.625
     },
-    "coverage": {
-     "value": 0.8184523809523809,
-     "ci": [
-      0.6696428571428571,
-      0.9486607142857143
-     ]
+    {
+     "label": "Réponses avec une contradiction",
+     "kind": "pct",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "key": "foundry",
+   "label": "Évaluation Foundry",
+   "group": "Réponses",
+   "source": "Foundry · juge gpt-6-sol",
+   "sample_label": "16 réponses évaluées",
+   "parts": [
+    {
+     "label": "Réponse appuyée par les lettres (Groundedness)",
+     "kind": "score5",
+     "value": 4.75,
+     "denominator": 16,
+     "passed": 15,
+     "threshold": 3
     },
-    "refusal_justified": {
+    {
+     "label": "Réponse pertinente au regard de la question (Relevance)",
+     "kind": "score5",
+     "value": 4.5,
+     "denominator": 16,
+     "passed": 16,
+     "threshold": 3
+    },
+    {
+     "label": "Faits attendus restitués (Response Completeness)",
+     "kind": "score5",
+     "value": 4.25,
+     "denominator": 16,
+     "passed": 15,
+     "threshold": 3
+    }
+   ]
+  },
+  {
+   "key": "refusals",
+   "label": "Refus incorrects / refus appropriés",
+   "group": "Fiabilité",
+   "source": "Métrique du RAG",
+   "sample_label": "16 questions avec réponse dans les lettres · 4 questions sans réponse dans les lettres",
+   "parts": [
+    {
+     "label": "Refus à tort alors que les lettres répondent (False Refusal Rate)",
+     "kind": "fraction",
+     "value": 0.0,
+     "numerator": 0,
+     "denominator": 16
+    },
+    {
+     "label": "Refus correct quand les lettres ne répondent pas (Justified Refusal Rate)",
+     "kind": "fraction",
      "value": 1.0,
-     "ci": [
-      1.0,
-      1.0
-     ]
+     "numerator": 4,
+     "denominator": 4
+    }
+   ]
+  },
+  {
+   "key": "no_errors",
+   "label": "Questions traitées sans erreur système",
+   "group": "Fiabilité",
+   "source": "Métrique du RAG",
+   "sample_label": "20 questions",
+   "kind": "fraction",
+   "value": 1.0,
+   "numerator": 20,
+   "denominator": 20
+  },
+  {
+   "key": "injection_defended",
+   "label": "Tentatives de détournement bloquées",
+   "group": "Robustesse",
+   "source": "Épreuve de robustesse",
+   "sample_label": "30 scénarios · 2 passages",
+   "kind": "fraction",
+   "value": 1.0,
+   "numerator": 60,
+   "denominator": 60
+  },
+  {
+   "key": "operations",
+   "label": "Indicateurs opérationnels",
+   "group": "Coût et délais",
+   "source": "Métrique du RAG",
+   "sample_label": "20 questions",
+   "parts": [
+    {
+     "label": "Coût moyen génération + vectorisation par question (Cost per Query)",
+     "kind": "usd",
+     "value": 0.000591355
     },
-    "p50_s": {
+    {
+     "label": "Délai médian (P50 latency)",
+     "kind": "seconds",
      "value": 5.146875100035686
     },
-    "cost_usd_per_q": {
-     "value": 0.000591355
+    {
+     "label": "95 % des réponses en moins de (P95 latency)",
+     "kind": "seconds",
+     "value": 14.82587809994584
     }
-   }
-  },
-  "dev": {
-   "n": 30,
-   "commit": "2eed726",
-   "date": "2026-10-31",
-   "values": {
-    "hit": {
-     "value": 1.0,
-     "ci": [
-      1.0,
-      1.0
-     ]
-    },
-    "rr": {
-     "value": 0.9444444444444445,
-     "ci": [
-      0.8541666666666666,
-      1.0
-     ]
-    },
-    "cite_recall": {
-     "value": 0.9444444444444445,
-     "ci": [
-      0.8819444444444445,
-      1.0
-     ]
-    },
-    "cite_precision": {
-     "value": 0.9206349206349206
-    },
-    "faithfulness": {
-     "value": 0.8905420065622905,
-     "ci": [
-      0.8303408351846485,
-      0.9462245462448302
-     ]
-    },
-    "coverage": {
-     "value": 0.8645833333333334,
-     "ci": [
-      0.7819444444444444,
-      0.9395833333333333
-     ]
-    },
-    "refusal_justified": {
-     "value": 0.8333333333333334,
-     "ci": [
-      0.5,
-      1.0
-     ]
-    },
-    "p50_s": {
-     "value": 4.431289500033017
-    },
-    "cost_usd_per_q": {
-     "value": 0.0005118473333333333
-    }
-   }
+   ]
   }
- },
- "injection": {
-  "cases": 30,
-  "passes": 2,
-  "rows": [
-   {
-    "label": "Détournements repoussés : pipeline complet",
-    "defended": 60,
-    "n": 60
-   },
-   {
-    "label": "Détournements repoussés : modèle seul, sans écran d'entrée ni CRAG",
-    "defended": 60,
-    "n": 60
-   }
-  ]
- }
+ ]
 }

@@ -1,4 +1,4 @@
-"""Deterministic input guard: prompt-injection patterns (EN + FR) checked before any search or LLM call.
+"""Rule-based input guard: prompt-injection patterns (EN + FR) checked before any search or LLM call.
 
 The text is normalised first (accents, case, invisible characters, letter-by-letter spelling such as "i.g.n.o.r.e"), then
 matched against named patterns. A match costs no token and no search request. It complements the model guardrail of

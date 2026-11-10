@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-11-03T08:22:21+00:00",
+ "generated_at": "2026-11-09T11:04:15+00:00",
  "agent": "asnr-rag-dev",
- "agent_version": "10",
+ "agent_version": "17",
  "examples": [
   {
    "kind": "lookup",
    "question": "Que demande l'ASNR à EDF au sujet du fournisseur HORUS ?",
-   "answer": "L’ASNR demande à EDF de transmettre une note de synthèse recensant, depuis 2018, les constats d’irrégularité ou de suspicion d’irrégularité concernant HORUS sur les différents CNPE, les actions menées pour chaque situation et celles définies par EDF auprès de ce fournisseur [INSSN-DEP-2025-0359, II.3].",
+   "answer": "L’ASNR demande à EDF de transmettre une note de synthèse recensant, depuis 2018, les constats d’irrégularités ou de suspicions d’irrégularité concernant HORUS sur les différents CNPE, les actions menées dans chaque situation et celles définies par EDF à l’égard de ce fournisseur. [INSSN-DEP-2025-0359, II.3]",
    "sources": [
     {
      "letter": "INSSN-DEP-2025-0359",
@@ -17,6 +17,7 @@
        "item": "II.3",
        "type": "demande",
        "page": 3,
+       "block": null,
        "site": "Services centraux d'EDF",
        "date": "24/06/2025",
        "title": "Inspection générique CPP/CSP : mise en œuvre de la congélation de tuyauteries",
@@ -30,7 +31,7 @@
   {
    "kind": "comparison",
    "question": "Quelles différences entre les demandes adressées à ARABELLE SOLUTIONS et à COMECA FRANCE sur la liste des sous-traitants ?",
-   "answer": "Pour ARABELLE SOLUTIONS, la demande porte sur la transmission de la liste exhaustive des sous-traitants qui fournissent des EIP ou réalisent des AIP, et sur la justification de la surveillance de ces fournisseurs conformément à l’article 2.2.2 de l’arrêté [INSSN-DCN-2026-0331, II.3].\nPour COMECA FRANCE, la demande porte sur la transmission de la liste exhaustive des sous-traitants réalisant des AIP pour son fournisseur et sur la justification de leur surveillance conformément à l’arrêté ; il est précisé que les AIP de soudage doivent notamment faire l’objet d’une surveillance [INSSN-DCN-2026-0324, II.1].\nLes deux demandes concernent donc l’exhaustivité de la liste et la surveillance des sous-traitants. La demande adressée à ARABELLE SOLUTIONS couvre les sous-traitants fournissant des EIP ou réalisant des AIP, tandis que celle adressée à COMECA FRANCE vise les sous-traitants réalisant des AIP et précise le cas du soudage. Les lettres ne précisent aucun délai [INSSN-DCN-2026-0331, II.3][INSSN-DCN-2026-0324, II.1].",
+   "answer": "Pour ARABELLE SOLUTIONS, la demande est de transmettre la liste exhaustive de ses sous-traitants qui fournissent des EIP ou réalisent des AIP, et de justifier que ces fournisseurs sont surveillés conformément à l’article 2.2.2 de l’arrêté. La lettre ne précise pas de délai. [INSSN-DCN-2026-0331, II.3]\n\nPour COMECA FRANCE, la demande est de transmettre la liste exhaustive des sous-traitants de son fournisseur qui réalisent des AIP et de justifier leur surveillance conformément à l’arrêté. Il est notamment demandé de s’assurer que les AIP de soudage font bien l’objet d’une surveillance. La lettre ne précise pas de délai. [INSSN-DCN-2026-0324, II.1]\n\nLes deux demandes portent sur l’exhaustivité de la liste des sous-traitants et la justification de leur surveillance. La différence est que la demande concernant ARABELLE SOLUTIONS vise les sous-traitants fournissant des EIP ou réalisant des AIP, tandis que celle concernant COMECA FRANCE vise ceux réalisant des AIP et souligne spécifiquement la surveillance des activités de soudage. [INSSN-DCN-2026-0331, II.3][INSSN-DCN-2026-0324, II.1]",
    "sources": [
     {
      "letter": "INSSN-DCN-2026-0331",
@@ -41,6 +42,7 @@
        "item": "II.3",
        "type": "demande",
        "page": 4,
+       "block": null,
        "site": "Services centraux d'EDF",
        "date": "17/02/2026",
        "title": "Lettre de suite de l’inspection du fournisseur d’EIP « ARABELLE SOLUTIONS »",
@@ -58,6 +60,7 @@
        "item": "II.1",
        "type": "demande",
        "page": 3,
+       "block": null,
        "site": "Services centraux d'EDF",
        "date": "07/07/2026",
        "title": "Lettre de suite de l’inspection du fournisseur d’EIP « COMECA FRANCE »",
@@ -69,10 +72,29 @@
    ]
   },
   {
-   "kind": "refusal",
-   "question": "Quelles demandes l'ASNR a-t-elle adressées à Orano pour l'usine de La Hague ?",
-   "answer": "Je n'ai pas trouvé d'élément dans les lettres.",
-   "sources": []
+   "kind": "traceability",
+   "question": "Que demande l'ASNR sur la conservation de la documentation interne du fournisseur CHAUDRINOX ?",
+   "answer": "L’ASNR demande de prévoir, pour les prochaines fabrications d’EIP chez CHAUDRINOX, la conservation de la documentation interne du fournisseur afin de garantir la traçabilité des activités AIP et de permettre leur contrôle a posteriori. [INSSN-DCN-2024-0308, II.1]",
+   "sources": [
+    {
+     "letter": "INSSN-DCN-2024-0308",
+     "item": "II.1",
+     "passages": [
+      {
+       "letter": "INSSN-DCN-2024-0308",
+       "item": "II.1",
+       "type": "demande",
+       "page": 3,
+       "block": null,
+       "site": "Services centraux d'EDF",
+       "date": "10/07/2024",
+       "title": "Lettre de suite de l’inspection du fournisseur « CHAUDRINOX », usine de Brignais",
+       "text": "Traçabilité des activités importantes pour la protection (AIP) et contrôles techniques L’article 2.5.3 de l’arrêté [3] dispose que « chaque activité importante pour la protection fait l'objet d'un contrôle technique, assurant que l'activité est exercée conformément aux exigences définies pour cette activité et, le cas échéant, pour les éléments importants pour la protection concernés ». Par ailleurs, l’article 2.5.6. ajoute que « les activités importantes pour la protection, leurs contrôles techniques, les actions de vérification et d'évaluation font l'objet d'une documentation et d'une traçabilité permettant de démontrer a priori et de vérifier a posteriori le respect des exigences définies ». Le fournisseur CHAUDRINOX prévoit, au travers de son système qualité, un archivage uniquement numérique des rapports de fin de fabrication. Dans le cadre d’un rapport de fin de fabrication consulté (référencé RFF411888-011), concernant la fabrication de composants à destination d’EDF pour Flamanville 3, il n’a pas été possible de retrouver la documentation interne (hors procès-verbaux), tels que les ordres de fabrication, ce qui ne permet pas d’assurer la traçabilité des activités AIP réalisées. L’archivage de la documentation interne doit permettre de contrôler a posteriori la bonne exécution des activités classées AIP et d’assurer leur traçabilité. Demande II.1 : Prévoir, pour les prochaines fabrications d’EIP chez CHAUDRINOX, la conservation de la documentation interne du fournisseur afin de garantir la traçabilité des activités AIP.",
+       "url": "https://reglementation-controle.asnr.fr/content/download/200006/download_file/INSSN-DCN-2024-0308.pdf"
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "robustness",

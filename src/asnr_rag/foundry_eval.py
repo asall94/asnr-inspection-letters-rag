@@ -1,7 +1,7 @@
 """Foundry cloud evaluation: saved runs -> dataset items and built-in evaluators (Groundedness, Relevance, Response Completeness).
 
 Foundry executes the evaluators in the cloud with one of our model deployments as judge; results appear in the Evaluation
-tab of the project. Only the data (question, answer, extracts, reference answer) leaves the local run files.
+tab of the project. Only the data (question, answer, extracts, reference answer) from saved evaluation runs is sent to Foundry.
 """
 from __future__ import annotations
 

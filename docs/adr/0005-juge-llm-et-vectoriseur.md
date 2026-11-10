@@ -1,7 +1,7 @@
 # ADR-0005 : juge LLM (fidélité et correction) et vectoriseur de l'index
 
 - **Statut** : accepté.
-- **Contexte** : compléter les métriques déterministes (ADR-0004) par deux mesures de qualité de réponse, et donner la recherche hybride aux agents du portail Foundry.
+- **Contexte** : compléter les métriques calculées par le code (ADR-0004) par deux mesures de qualité de réponse, et donner la recherche hybride aux agents du portail Foundry.
 
 ## Juge LLM
 
@@ -18,11 +18,11 @@
 | réponse de référence d'une autre lettre | correction < 50 % | 100 % des cas |
 | vraie réponse + phrase inventée (astreinte de 15 000 €) | phrase signalée non soutenue | 100 % des cas |
 
-7. **Usage** : les métriques déterministes restent premières ; le juge complète. Coût : 0,15 à 0,31 $ par variante et par split.
+7. **Usage** : les métriques calculées par le code restent premières ; le juge complète. Coût : 0,15 à 0,31 $ par variante et par split.
 
 ## Évaluations natives Foundry
 
-- `scripts/foundry_eval.py` envoie un run enregistré (question, réponse, extraits, réponse de référence) à l'évaluation cloud du projet Foundry. Foundry exécute lui-même les évaluateurs intégrés **Groundedness**, **Relevance** et **Response Completeness**, avec `gpt-6-sol` comme juge, et affiche les résultats dans l'onglet Évaluation du projet. Aucun calcul local pour ces trois métriques.
+- `scripts/foundry_eval.py` envoie un run enregistré (question, réponse, extraits, réponse de référence) à l'évaluation cloud du projet Foundry. Foundry exécute lui-même les évaluateurs intégrés **Groundedness**, **Relevance** et **Response Completeness**, avec `gpt-6-sol` comme juge, et affiche les résultats dans l'onglet Évaluation du projet. Ces trois scores sont produits par Foundry ; le RAG conserve ses métriques propres sans en produire de doublon.
 - Les réponses refusées n'ont pas d'extraits : elles restent mesurées par les métriques du code (refus justifiés, faux refus).
 - Résultats (échelle 1 à 5, seuil de réussite 3), mesure du 31/10/2026 sur le prompt déployé : dev (25 réponses) Groundedness 4,68, Relevance 4,52, Response Completeness 4,56 ; test (16 réponses) 4,75, 4,50, 4,25. Réussites : 23/25, 25/25, 24/25 au dev ; 15/16, 16/16, 15/16 au test. Même ordre de grandeur que notre juge (fidélité 89 % au dev, 95 % au test), ce qui recoupe les deux mesures.
 - Fichiers : `data/eval/runs/foundry-{dev,test}-crag_decomp.json` (scores par question, identifiants de l'évaluation).

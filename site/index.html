@@ -8,10 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__CSP_HASH__'; style-src 'unsafe-inline'; connect-src __CONNECT_SRC__; base-uri 'none'; form-action 'none'">
   <title>Assistant ASNR</title>
   <style>
-    :root { --bg:#fff; --fg:#1b1b1b; --muted:#667085; --line:#e4e7ec; --bot:#f2f4f7; --user:#0f6cbd; --accent:#0b4f8a;
+    :root { --bg:#fff; --fg:#1b1b1b; --muted:#475467; --line:#e4e7ec; --bot:#f2f4f7; --user:#0f6cbd; --accent:#0b4f8a;
             --chip:#e3eefa; --chipfg:#0b4f8a; --cardline:#b8d3eb; --card:#fff; --err:#d92d20; }
     @media (prefers-color-scheme: dark) {
-      :root { --bg:#14171c; --fg:#e8eaed; --muted:#9aa4b2; --line:#2a2f37; --bot:#1f242b; --user:#2b7bd0; --accent:#a9d0f5;
+      :root { --bg:#14171c; --fg:#e8eaed; --muted:#bcc4d0; --line:#2a2f37; --bot:#1f242b; --user:#2b7bd0; --accent:#a9d0f5;
               --chip:#1d3350; --chipfg:#a9d0f5; --cardline:#2c4a66; --card:#181c22; --err:#f97066; }
     }
     * { box-sizing: border-box; }
@@ -53,18 +53,53 @@
     .copy { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
     .copy:hover, .copy:focus-visible { text-decoration: underline; outline: none; }
     #qualitybtn:not([hidden]) { padding: 0; }
-    mark, .raw .hl { background: rgba(255, 196, 0, .38); color: inherit; border-radius: .4rem; }
-    .raw .hl { display: block; padding: .3rem .5rem; margin-top: .3rem; }
+    mark.hl { background: rgba(255, 196, 0, .38); color: inherit; border-radius: .25rem; padding: .05rem .1rem; }
+    .fb { display: inline-flex; align-items: center; gap: .2rem; }
+    .thumb { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; padding: 0; border: 0; border-radius: .5rem; background: none;
+             color: var(--muted); cursor: pointer; }
+    .thumb svg { width: 1.05rem; height: 1.05rem; fill: currentColor; }
+    .thumb:hover, .thumb:focus-visible { background: var(--chip); color: var(--accent); outline: none; }
+    .thumb[disabled] { opacity: .45; cursor: default; }
+    .thumb.on { background: var(--chip); color: var(--accent); opacity: 1; }
+    .flip svg { transform: rotate(180deg); }
+    .fbnote { margin-left: .3rem; }
     abbr.gl { text-decoration: none; border-bottom: 1px dotted var(--muted); cursor: help; position: relative; }
     abbr.gl:hover::after, abbr.gl:focus::after { content: attr(data-def); position: absolute; z-index: 6; left: 0; bottom: 130%; width: max-content;
           max-width: min(17rem, 70vw); padding: .35rem .55rem; border-radius: .5rem; background: var(--fg); color: var(--bg); font-size: .76rem;
           font-weight: 400; line-height: 1.35; white-space: normal; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
     abbr.gl:focus { outline: none; border-bottom-style: solid; }
-    .evaltable { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    .evaltable { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .84rem; }
+    .evaltable .eval-metric-col { width: 56%; }
+    .evaltable .eval-result-col { width: 44%; }
     .evaltable th, .evaltable td { padding: .4rem .4rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
     .evaltable th { font-size: .76rem; color: var(--muted); font-weight: 600; }
-    .evaltable td.num { white-space: nowrap; font-weight: 650; }
-    .evaltable td.num small { display: block; font-weight: 400; color: var(--muted); font-size: .72rem; }
+    .evaltable td.num { white-space: normal; overflow-wrap: anywhere; font-weight: 650; }
+    .evaltable td.num small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; }
+    .evaltable td.metric { min-width: 0; overflow-wrap: anywhere; }
+    .evaltable td.metric small { display: block; margin-top: .12rem; color: var(--muted); font-size: .78rem; font-weight: 400; }
+    .evaltable tr.evalgroup th { padding-top: .75rem; color: var(--accent); }
+    .eval-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: .85rem; }
+    .eval-highlight { min-width: 0; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--card); }
+    .eval-value { display: block; font-size: 1.12rem; line-height: 1.25; font-weight: 750; color: var(--accent); }
+    .eval-term { margin-left: .3rem; color: var(--muted); font-size: .76rem; font-weight: 500; }
+    .eval-label { display: block; margin-top: .12rem; font-size: .78rem; line-height: 1.3; }
+    .eval-sample { display: block; margin-top: .15rem; color: var(--muted); font-size: .76rem; line-height: 1.3; }
+    .eval-details { margin-top: .65rem; border-top: 1px solid var(--line); }
+    .eval-details > summary { padding: .65rem 0 .45rem; color: var(--accent); font-size: .86rem; font-weight: 650; cursor: pointer; }
+    .eval-parts { display: grid; gap: .45rem; }
+    .eval-part { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: .55rem; align-items: baseline; }
+    .eval-part-label { min-width: 0; font-weight: 400; overflow-wrap: anywhere; }
+    .eval-part strong { white-space: nowrap; }
+    .eval-part small { display: block; color: var(--muted); font-size: .76rem; font-weight: 400; }
+    .eval-parts > small { display: block; margin: -.35rem 0 .15rem; color: var(--muted); font-size: .76rem; font-weight: 400; }
+    @media (max-width: 34rem) {
+      .evaltable { font-size: .77rem; }
+      .evaltable th, .evaltable td { padding: .35rem .3rem; }
+      .evaltable .eval-metric-col { width: 43%; }
+      .evaltable .eval-result-col { width: 57%; }
+      .eval-part { grid-template-columns: minmax(0, 1fr); gap: .05rem; }
+      .eval-part strong { justify-self: start; }
+    }
     #evalbody h3 { margin: 1rem 0 .3rem; font-size: .9rem; }
     #evalbody p { margin: .3rem 0; font-size: .84rem; }
     .dots span { display: inline-block; width: .45rem; height: .45rem; margin: 0 .12rem; border-radius: 50%; background: var(--muted);
@@ -120,7 +155,7 @@
     .raw p { margin: 0 0 .5rem; }
     .raw ul { margin: 0 0 .5rem; padding-left: 1.2rem; }
     .raw li { margin: .25rem 0; }
-    .raw p:last-child, .raw ul:last-child, .raw .hl > :last-child { margin-bottom: 0; }
+    .raw p:last-child, .raw ul:last-child { margin-bottom: 0; }
     .fn { color: var(--muted); font-size: .82em; }
     .dlg-foot { padding: .5rem 1rem 1rem; font-size: .82rem; }
   </style>
@@ -144,7 +179,7 @@
   <div class="composer">
     <form id="form" class="in" autocomplete="off">
       <div class="box">
-        <textarea id="q" rows="1" maxlength="400" aria-label="Votre question" placeholder="Connexion…" disabled></textarea>
+        <textarea id="q" rows="1" maxlength="400" aria-label="Votre question" placeholder="Connexion en cours…" disabled></textarea>
         <button id="send" type="submit" aria-label="Envoyer" disabled>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -152,7 +187,7 @@
       <p id="quota" class="hint" aria-live="polite"></p>
     </form>
     <nav class="foot" aria-label="Informations">
-      <button id="qualitybtn" class="copy" type="button" hidden>Qualité mesurée</button>
+      <button id="qualitybtn" class="copy" type="button" hidden>Évaluation du RAG</button>
       <span class="sep" aria-hidden="true" hidden>|</span>
       <button id="aboutbtn" class="copy" type="button">À propos</button>
     </nav>
@@ -165,10 +200,10 @@
         <button id="aboutclose" type="button" aria-label="Fermer">×</button>
       </div>
       <div id="aboutbody" class="dlgbody">
-        <p>Base de connaissance : documents publics de l'<a href="https://www.asnr.fr" target="_blank" rel="noopener noreferrer">ASNR</a>
+        <p>Solution indépendante, non affiliée à l'ASNR ni à EDF.</p>
+        <p>Base de connaissance : documents publics de l'ASNR.
           (<a href="https://www.asnr.fr/mentions-legales" target="_blank" rel="noopener noreferrer">mentions légales</a>).</p>
-        <p>Démonstration indépendante, non affiliée à l'ASNR ni à EDF.</p>
-        <p>Questions non conservées ; réponses non réglementaires.</p>
+        <p>Questions non conservées.</p>
       </div>
     </div>
   </dialog>
@@ -176,7 +211,7 @@
   <dialog id="evaldlg" aria-labelledby="evaltitle">
     <div class="dlg">
       <div class="dlg-head">
-        <div><h2 id="evaltitle">Qualité mesurée</h2><div id="evalmeta" class="sub"></div></div>
+        <div><h2 id="evaltitle">Évaluation du RAG</h2><div id="evalmeta" class="sub"></div></div>
         <button id="evalclose" type="button" aria-label="Fermer">×</button>
       </div>
       <div id="evalbody" class="dlgbody"></div>
@@ -204,7 +239,7 @@
   var thread = $("thread"), main = $("main"), form = $("form"), box = $("q"), send = $("send"), quota = $("quota");
   var dlg = $("srcdlg"), dlgTitle = $("srctitle"), dlgMeta = $("srcmeta"), dlgBody = $("srcbody"), dlgLink = $("srclink");
   var CHAT_TIMEOUT_MS = 120000, SOURCE_TIMEOUT_MS = 20000;
-  var KINDS = { lookup: "Retrouver une exigence", comparison: "Comparer des fournisseurs", refusal: "Réponse sur preuve uniquement",
+  var KINDS = { lookup: "Retrouver une exigence", comparison: "Comparer des fournisseurs", traceability: "Traçabilité",
                 robustness: "Sécurité" };
   var TYPES = { demande: "Demande", observation: "Observation", constat: "Constat", synthese: "Synthèse", section: "Section", fixed: "Passage" };
   var TOKENS = /(\*\*|\[[^\[\],]+,[^\[\],]+\])/;
@@ -222,7 +257,7 @@
 
   function plural(n, one, many) { return n + " " + (n < 2 ? one : many); }
 
-  /* ---- glossary: acronyms that the letters define themselves, shown on hover with the letter and page of the definition ---- */
+  /* ---- glossary: acronyms that the letters define themselves, expanded on hover with their definition ---- */
 
   var GLOSSARY = (function (g) {
     var map = {}, keys = [];
@@ -235,9 +270,8 @@
 
   function acronym(entry) {
     var el = node("abbr", "gl", entry.acronym);
-    var text = entry.acronym + " : " + entry.definition + " · lettre " + entry.source.letter + ", p. " + entry.source.page;
-    el.setAttribute("data-def", text);
-    el.setAttribute("aria-label", text);
+    el.setAttribute("data-def", entry.definition);
+    el.setAttribute("aria-label", entry.definition);
     el.tabIndex = 0;
     return el;
   }
@@ -276,9 +310,11 @@
     return ctx.seen[key];
   }
 
-  /* A source reads "site · date · demande"; the exact letter and item numbers stay in the tooltip and in the pop-up title. */
-  function exactRef(src) { return "lettre " + src.letter + ", " + src.item; }
-  function sourceLabel(src) { return src.label || src.letter + " · " + src.item; }
+  /* A source reads "site · date · demande"; the exact letter and item numbers stay in the tooltip and in the pop-up title.
+  The block number only tells two passages of one page apart for the lookup: it never reaches the screen. */
+  function plainItem(item) { return String(item).replace(/\s*\(bloc \d+\)/g, ""); }
+  function exactRef(src) { return "lettre " + src.letter + ", " + plainItem(src.item); }
+  function sourceLabel(src) { return src.label || src.letter + " · " + plainItem(src.item); }
   function firstDate(text) { var m = /\d{2}\/\d{2}\/\d{4}/.exec(text || ""); return m ? m[0] : ""; }
   function shortSite(site) { return String(site || "").replace(/^Centrale nucléaire (?:de |d')/, "").replace(/ d'EDF$/, ""); }
 
@@ -286,8 +322,24 @@
     var p = passages && passages[0];
     if (!p) { return; }
     var numbered = p.type === "demande" || p.type === "observation" || p.type === "constat";
-    src.label = [shortSite(p.site), firstDate(p.date), numbered ? TYPES[p.type] + " " + src.item : src.item].filter(Boolean).join(" · ");
+    src.passage = p;
+    src.label = [shortSite(p.site), firstDate(p.date), numbered ? TYPES[p.type] + " " + src.item : plainItem(src.item)].filter(Boolean).join(" · ");
     if (src.chip) { src.chip.textContent = src.n + " · " + sourceLabel(src); }
+  }
+
+  /* Two sources reading the same label are told apart by their letter, or by the first words of the passage when the letter is the same. */
+  function distinguish(list) {
+    var groups = {};
+    list.forEach(function (src) { if (src.label) { (groups[src.label] = groups[src.label] || []).push(src); } });
+    Object.keys(groups).forEach(function (label) {
+      var group = groups[label];
+      if (group.length < 2) { return; }
+      var sameLetter = group.every(function (s) { return s.letter === group[0].letter; });
+      group.forEach(function (src) {
+        src.label = label + " · " + (sameLetter ? tidy(src.passage.text).split(/\s+/).slice(0, 4).join(" ") + "…" : src.letter);
+        if (src.chip) { src.chip.textContent = src.n + " · " + src.label; }
+      });
+    });
   }
 
   function marker(ctx, src) {
@@ -300,14 +352,16 @@
   }
 
   function inline(el, text, ctx) {
-    var bold = false;
+    var bold = false, pos = 0;
     text.split(TOKENS).forEach(function (token) {
+      var at = pos;
+      pos += token.length;
       if (!token) { return; }
       if (token === "**") { bold = !bold; return; }
       var cite = CITATION.exec(token);
       if (cite && LETTER.test(cite[1].trim())) {
         var src = register(ctx, cite[1].trim(), cite[2].trim());
-        (src.claims = src.claims || []).push(sentenceAround(text, token));
+        (src.claims = src.claims || []).push(sentenceAround(text, at, token.length));
         el.appendChild(marker(ctx, src));
         return;
       }
@@ -340,9 +394,9 @@
   }
 
   function readableSources(ctx) {
-    ctx.list.forEach(function (src) {
-      resolveSource(src, ctx.recorded).then(function (passages) { describe(src, passages); }, function () {});
-    });
+    Promise.all(ctx.list.map(function (src) {
+      return resolveSource(src, ctx.recorded).then(function (passages) { describe(src, passages); }, function () {});
+    })).then(function () { distinguish(ctx.list); });
   }
 
   /* ---- source pop-up: the cited passages only, never the whole letter ---- */
@@ -365,8 +419,8 @@
   /* Raw letter text is flattened by extraction (bullets and line breaks lost, occasional "wordGlued" joins). This is a
   display-only repair: it never touches the indexed text, the citation, or the highlight boundary computed on the original text. */
   var GLUED = /([a-z0-9\u00df-\u00f6\u00f8-\u00ff]{3,})([A-Z\u00c0-\u00d6\u00d8-\u00de][a-z\u00df-\u00f6\u00f8-\u00ff]{2,})/g;
-  var BULLET_MARK = /\s*(?:•|‣|●|▪)\s*/;
-  var FOOTNOTE = /\[(\d{1,3})\]/g;
+  /* A list item starts at a bullet sign, or at a dash followed by a capital after a colon, comma, semicolon, full stop or the start. */
+  var UNIT_START = /([:;,.]\s+|^)-\s+(?=[A-Z\u00c0-\u00dd])|\s*[\u2022\u2023\u25cf\u25aa]\s*/g;
 
   function tidy(text) { return text.replace(GLUED, "$1 $2"); }
 
@@ -376,34 +430,34 @@
     return s;
   }
 
+  /* Writes the text with the letter's own footnotes [n] set apart; true when it holds one. */
   function withFootnotes(host, text) {
-    var last = 0, m;
-    FOOTNOTE.lastIndex = 0;
-    while ((m = FOOTNOTE.exec(text)) !== null) {
+    var last = 0, m, found = false, re = /\[(\d{1,3})\]/g;
+    while ((m = re.exec(text)) !== null) {
       host.appendChild(document.createTextNode(text.slice(last, m.index)));
       host.appendChild(footnoteSpan(m[1]));
       last = m.index + m[0].length;
+      found = true;
     }
     host.appendChild(document.createTextNode(text.slice(last)));
+    return found;
   }
 
-  function passageBody(text) {
-    var parts = text.split(BULLET_MARK).map(function (s) { return s.trim(); }).filter(Boolean);
-    var wrap = node("div");
-    if (parts.length > 1) {
-      var intro = parts.shift();
-      if (intro) { var p = node("p"); withFootnotes(p, intro); wrap.appendChild(p); }
-      var ul = node("ul");
-      parts.forEach(function (part) { var li = node("li"); withFootnotes(li, part); ul.appendChild(li); });
-      wrap.appendChild(ul);
-    } else {
-      var p2 = node("p"); withFootnotes(p2, text); wrap.appendChild(p2);
+  /* Paragraph, then list items: where the extracted text carries bullets, each one is a unit [start, end) of the text. */
+  function splitUnits(text) {
+    var units = [], last = 0, item = false, m;
+    UNIT_START.lastIndex = 0;
+    while ((m = UNIT_START.exec(text)) !== null) {
+      units.push({ start: last, end: m.index + (m[1] ? m[1].replace(/\s+$/, "").length : 0), item: item });
+      last = m.index + m[0].length;
+      item = true;
     }
-    return { el: wrap, footnote: FOOTNOTE.test(text) };
+    units.push({ start: last, end: text.length, item: item });
+    return units.filter(function (u) { return u.end > u.start; });
   }
 
   /* Highlight in a passage: the cited demande runs from its label to the end of the passage; an unnumbered passage (synthesis,
-  section) highlights the one sentence that shares the most words with the answer sentence citing it (at least 3 words, fixed rule). */
+  section) highlights the sentences that share the most words with the answer sentences citing it (at least 3 words, fixed rule). */
   var HL_STOP = { "dans": 1, "pour": 1, "avec": 1, "sans": 1, "elle": 1, "elles": 1, "sont": 1, "etre": 1, "avoir": 1, "cette": 1, "ces": 1, "sous": 1, "entre": 1, "plus": 1, "aussi": 1, "leur": 1, "leurs": 1, "votre": 1, "vos": 1, "vous": 1, "nous": 1, "notre": 1, "nos": 1, "dont": 1, "tout": 1, "toute": 1, "tous": 1, "toutes": 1, "comme": 1, "mais": 1, "donc": 1, "afin": 1, "ainsi": 1, "notamment": 1, "lettre": 1, "lettres": 1, "asnr": 1, "edf": 1, "selon": 1, "mentionnent": 1 };
 
   function hlFold(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
@@ -414,45 +468,101 @@
     return out;
   }
 
-  /* The answer sentence that cites a source, without the citation tokens: the text the passage must support. */
-  function sentenceAround(text, token) {
-    var at = text.indexOf(token);
-    if (at < 0) { return text; }
-    var start = Math.max(text.lastIndexOf(".", at), text.lastIndexOf(";", at), text.lastIndexOf("!", at), text.lastIndexOf("?", at)) + 1;
-    var rest = text.slice(at + token.length), stop = rest.search(/[.;!?]/);
-    return text.slice(start, at + token.length + (stop < 0 ? rest.length : stop + 1)).replace(/\[[^\[\]]*\]/g, " ").replace(/\*\*/g, "").trim();
-  }
-
-  function bestSentence(text, claims) {
-    var want = {};
-    claims.forEach(function (c) { Object.keys(hlStems(c)).forEach(function (k) { want[k] = true; }); });
-    var best = null, bestN = 0, re = /[^.;!?\n]+[.;!?]*/g, m;
-    while ((m = re.exec(text)) !== null) {
-      var n = Object.keys(hlStems(m[0])).filter(function (k) { return want[k]; }).length;
-      if (n > bestN) { bestN = n; best = [m.index, m.index + m[0].length]; }
+  /* The answer sentence a citation closes, without the citation tokens: the text the passage must support. The generator writes
+  the token after the full stop ("… la lettre. [X, II.2]"): the sentence is then the one that has just closed. */
+  function sentenceAround(text, at, len) {
+    var before = text.slice(0, at).replace(/(?:\s*(?:\*\*|\[[^\[\],]+,[^\[\],]+\]))*\s*$/, ""), after = text.slice(at + len), stops = /[.;!?](?=\s|$)/g, m;
+    var closed = /[.;!?]$/.test(before), head = closed ? before.slice(0, -1) : before, start = 0;
+    while ((m = stops.exec(head)) !== null) { start = m.index + 1; }
+    var claim = before.slice(start);
+    if (!closed) {
+      var rest = after.search(/[.;!?](?=\s|$)/);
+      claim += " " + after.slice(0, rest < 0 ? after.length : rest + 1);
     }
-    return bestN >= 3 ? best : null;
+    return claim.replace(/\[[^\[\]]*\]/g, " ").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   }
 
-  function markRange(text, start, end) {
-    var raw = node("div", "raw"), footnote = false;
-    [[0, start, false], [start, end, true], [end, text.length, false]].forEach(function (seg) {
-      var part = text.slice(seg[0], seg[1]);
-      if (!part) { return; }
-      var body = passageBody(part);
-      footnote = footnote || body.footnote;
-      if (seg[2]) { var hl = node("div", "hl"); hl.appendChild(body.el); raw.appendChild(hl); } else { raw.appendChild(body.el); }
+  function trimmed(text, a, b) {
+    while (a < b && /\s/.test(text.charAt(a))) { a++; }
+    while (b > a && /\s/.test(text.charAt(b - 1))) { b--; }
+    return a < b ? [a, b] : null;
+  }
+
+  /* The passage cut into sentences, list items and clauses closed by a semicolon: ranges [start, end) of the text. */
+  function passageSegments(text) {
+    var out = [];
+    splitUnits(text).forEach(function (u) {
+      var from = u.start, re = /[.!?]\s+(?=[A-Z\u00c0-\u00dd])|;\s+/g, m, part = text.slice(u.start, u.end), r;
+      while ((m = re.exec(part)) !== null) {
+        r = trimmed(text, from, u.start + m.index + m[0].length);
+        if (r) { out.push(r); }
+        from = u.start + m.index + m[0].length;
+      }
+      r = trimmed(text, from, u.end);
+      if (r) { out.push(r); }
+    });
+    return out;
+  }
+
+  /* Segments that carry the claim: at least 3 shared words and a fair share of the shorter side; a short segment fully covered by
+  the claim comes along with them. Nothing is highlighted when the highlight would cover almost the whole passage. */
+  function evidenceSpans(text, claims) {
+    var want = {}, size = 0;
+    (claims || []).forEach(function (c) {
+      var stems = Object.keys(hlStems(c));
+      if (stems.length >= 3) { stems.forEach(function (k) { if (!want[k]) { want[k] = true; size++; } }); }
+    });
+    if (!size) { return []; }
+    var scored = passageSegments(text).map(function (r) {
+      var stems = Object.keys(hlStems(text.slice(r[0], r[1])));
+      return { range: r, all: stems.length, n: stems.filter(function (k) { return want[k]; }).length };
+    });
+    var fair = function (s) { return s.n >= 3 && s.n >= 0.3 * Math.min(size, s.all); }, best = 0;
+    scored.forEach(function (s) { if (fair(s)) { best = Math.max(best, s.n); } });
+    if (!best) { return []; }
+    var spans = scored.filter(function (s) { return (fair(s) && s.n >= 0.6 * best) || (s.n >= 2 && s.n === s.all); })
+      .map(function (s) { return s.range; });
+    var covered = spans.reduce(function (t, r) { return t + r[1] - r[0]; }, 0);
+    return covered >= 0.9 * text.length ? [] : spans;
+  }
+
+  /* Writes text[start, end) into host, the parts inside the spans wrapped in <mark>; true when a footnote was written. */
+  function appendMarked(host, text, start, end, spans) {
+    var at = start, found = false;
+    spans.forEach(function (s) {
+      var a = Math.max(s[0], at), b = Math.min(s[1], end);
+      if (a >= b) { return; }
+      found = withFootnotes(host, text.slice(at, a)) || found;
+      var mk = node("mark", "hl");
+      found = withFootnotes(mk, text.slice(a, b)) || found;
+      host.appendChild(mk);
+      at = b;
+    });
+    return withFootnotes(host, text.slice(at, end)) || found;
+  }
+
+  function renderPassage(text, spans) {
+    var raw = node("div", "raw"), footnote = false, list = null;
+    splitUnits(text).forEach(function (u) {
+      var host;
+      if (u.item) { if (!list) { list = node("ul"); raw.appendChild(list); } host = node("li"); list.appendChild(host); }
+      else { host = node("p"); raw.appendChild(host); }
+      footnote = appendMarked(host, text, u.start, u.end, spans) || footnote;
     });
     return { el: raw, footnote: footnote };
   }
 
   function passageText(p, claims) {
-    var text = tidy(p.text), span = null;
-    if (p.item) { var at = citedStart(text, p.item); if (at >= 0) { span = [at, text.length]; } }
-    if (!span && claims && claims.length) { span = bestSentence(text, claims); }
-    if (!span) { var body = passageBody(text), plain = node("div", "raw"); plain.appendChild(body.el); return { el: plain, marked: false, footnote: body.footnote }; }
-    var m = markRange(text, span[0], span[1]);
-    return { el: m.el, marked: true, footnote: m.footnote };
+    var text = tidy(p.text), at = p.item ? citedStart(text, p.item) : -1;
+    var spans = at > 0 ? [[at, text.length]] : evidenceSpans(text, claims), shown = renderPassage(text, spans);
+    return { el: shown.el, marked: spans.length > 0, footnote: shown.footnote };
+  }
+
+  function revealHighlight(container) {
+    var mark = container.querySelector("mark.hl");
+    if (!mark) { return; }
+    var markRect = mark.getBoundingClientRect(), bodyRect = container.getBoundingClientRect();
+    container.scrollTop += markRect.top - bodyRect.top - container.clientHeight * .2;
   }
 
   function fillSource(src, passages) {
@@ -464,16 +574,17 @@
     dlgMeta.textContent = ["Lettre " + src.letter, first.title].filter(Boolean).join(" · ");
     passages.forEach(function (p) {
       var part = node("div", "passage"), body = passageText(p, src.claims);
-      var label = (TYPES[p.type] || "Passage") + (p.item ? " " + p.item : "") + (p.page ? " · page " + p.page : "") + (p.block ? " · bloc " + p.block : "");
+      var label = (TYPES[p.type] || "Passage") + (p.item ? " " + p.item : "") + (p.page ? " · page " + p.page : "");
       part.appendChild(node("h3", "", label));
-      if (body.marked) { part.appendChild(node("div", "sub", "Élément cité en surbrillance")); }
+      if (body.marked) { part.appendChild(node("div", "sub", "Passage cité en surbrillance")); }
       part.appendChild(body.el);
       anyFootnote = anyFootnote || body.footnote;
       dlgBody.appendChild(part);
     });
-    if (anyFootnote) { dlgBody.appendChild(node("p", "sub", "Les renvois entre crochets (ex. [2]) sont les notes propres de la lettre ; l'assistant ne les résout pas.")); }
+    if (anyFootnote) { dlgBody.appendChild(node("p", "sub", "Les renvois entre crochets (ex. [2]) sont les notes propres de la lettre.")); }
     var url = asnrLink(first.url);
     if (url) { dlgLink.href = url; dlgLink.hidden = false; }
+    revealHighlight(dlgBody);
   }
 
   function resolveSource(src, recorded) {
@@ -492,8 +603,9 @@
 
   function openSource(src, recorded) {
     dlgTitle.textContent = "Chargement…";
-    dlgMeta.textContent = "Lettre " + src.letter + " · " + src.item;
+    dlgMeta.textContent = "Lettre " + src.letter + " · " + plainItem(src.item);
     dlgBody.textContent = "";
+    dlgBody.scrollTop = 0;
     dlgBody.appendChild(node("p", "sub", "Chargement…"));
     dlgLink.hidden = true;
     if (dlg.showModal) { if (!dlg.open) { dlg.showModal(); } } else { dlg.setAttribute("open", ""); }
@@ -511,29 +623,67 @@
     if (kind === "pct") { return pct(v) + " %"; }
     if (kind === "ratio") { return dec(v, 2); }
     if (kind === "seconds") { return dec(v, 1) + " s"; }
+    if (kind === "score5") { return dec(v, 2) + " / 5"; }
     return dec(v, 5) + " $";
   }
-  function interval(kind, ci) {
-    if (kind === "pct") { return "[" + pct(ci[0]) + "–" + pct(ci[1]) + " %]"; }
-    return "[" + dec(ci[0], 2) + "–" + dec(ci[1], 2) + "]";
+  function metricValue(m) {
+    if (m.kind === "fraction") { return m.numerator + "/" + m.denominator + " (" + figure("pct", m.value) + ")"; }
+    return figure(m.kind, m.value);
+  }
+
+  function qualityHighlights(ev) {
+    var grid = node("div", "eval-highlights");
+    grid.setAttribute("role", "list");
+    ev.highlights.forEach(function (m) {
+      var card = node("div", "eval-highlight"), value = m.kind === "usd" && m.value < .001 ? "< 0,001 $" :
+        m.kind === "fraction" ? m.numerator + "/" + m.denominator : figure(m.kind, m.value);
+      card.setAttribute("role", "listitem");
+      var figureNode = node("strong", "eval-value", value);
+      if (m.term) { figureNode.appendChild(node("span", "eval-term", " (" + m.term + ")")); }
+      card.appendChild(figureNode);
+      card.appendChild(node("span", "eval-label", m.label));
+      card.appendChild(node("small", "eval-sample", m.sample_label));
+      grid.appendChild(card);
+    });
+    return grid;
+  }
+
+  function metricParts(metric) {
+    var list = node("div", "eval-parts");
+    metric.parts.forEach(function (part) {
+      var row = node("div", "eval-part"), text = node("span", "eval-part-label", part.label);
+      row.appendChild(text);
+      row.appendChild(node("strong", "", metricValue(part)));
+      list.appendChild(row);
+      if (part.passed !== undefined) { list.appendChild(node("small", "", part.passed + "/" + part.denominator + " ont atteint le seuil de " + part.threshold + "/5")); }
+    });
+    return list;
   }
 
   function qualityTable(ev) {
-    var table = node("table", "evaltable"), head = node("tr"), splits = [["test", "Test gelé"], ["dev", "Réglage"]];
-    head.appendChild(node("th", "", "Mesure"));
-    splits.forEach(function (s) { head.appendChild(node("th", "", s[1] + " (" + plural(ev.splits[s[0]].n, "question", "questions") + ")")); });
+    var table = node("table", "evaltable"), cols = node("colgroup"), head = node("tr"), group = "";
+    cols.appendChild(node("col", "eval-metric-col"));
+    cols.appendChild(node("col", "eval-result-col"));
+    table.appendChild(cols);
+    head.appendChild(node("th", "", "Indicateur"));
+    head.appendChild(node("th", "", "Résultat"));
     table.appendChild(head);
-    ev.metrics.forEach(function (m) {
+    ev.details.forEach(function (m) {
+      if (m.group !== group) {
+        group = m.group;
+        var section = node("tr", "evalgroup"), title = node("th", "", group);
+        title.colSpan = 2;
+        section.appendChild(title);
+        table.appendChild(section);
+      }
       var row = node("tr");
-      row.appendChild(node("td", "", m.label));
-      splits.forEach(function (s) {
-        var cell = node("td", "num"), v = ev.splits[s[0]].values[m.key];
-        if (v) {
-          cell.appendChild(document.createTextNode(figure(m.kind, v.value)));
-          if (v.ci && v.ci[0] !== v.ci[1]) { cell.appendChild(node("small", "", interval(m.kind, v.ci))); }
-        } else { cell.textContent = "–"; }
-        row.appendChild(cell);
-      });
+      var label = node("td", "metric");
+      label.appendChild(document.createTextNode(m.label));
+      label.appendChild(node("small", "", m.source + " · " + m.sample_label));
+      row.appendChild(label);
+      var cell = node("td", "num");
+      if (m.parts) { cell.appendChild(metricParts(m)); } else { cell.appendChild(document.createTextNode(metricValue(m))); }
+      row.appendChild(cell);
       table.appendChild(row);
     });
     return table;
@@ -542,30 +692,23 @@
   function showDialog(d) { if (d.showModal) { if (!d.open) { d.showModal(); } } else { d.setAttribute("open", ""); } }
   function hideDialog(d) { if (d.close) { d.close(); } else { d.removeAttribute("open"); } }
 
-  function sentenceOf(ev) {
-    var t = ev.splits.test, v = t.values;
-    if (!v.hit || !v.faithfulness || !v.refusal_justified) { return ""; }
-    return "Sur le test gelé (" + plural(t.n, "question", "questions") + ") : la bonne lettre est retrouvée dans " + figure("pct", v.hit.value) +
-      " des cas, les réponses sont fidèles aux lettres à " + figure("pct", v.faithfulness.value) + ", et " + figure("pct", v.refusal_justified.value) +
-      " des refus sont justifiés.";
-  }
-
   function openQuality() {
     var ev = data.evaluation;
     if (!evalBody.firstChild) {
-      var lead = sentenceOf(ev);
-      if (lead) { evalBody.appendChild(node("p", "sumline", lead)); }
-      evalBody.appendChild(qualityTable(ev));
-      if (ev.injection && ev.injection.rows.length) {
-        evalBody.appendChild(node("h3", "", "Résistance aux détournements"));
-        ev.injection.rows.forEach(function (r) { evalBody.appendChild(node("p", "", r.label + " : " + r.defended + " sur " + r.n)); });
-        evalBody.appendChild(node("p", "sub", plural(ev.injection.cases, "cas adverse", "cas adverses") + ", " + plural(ev.injection.passes, "passe", "passes") + " ; verdict déterministe, sans juge."));
-      }
-      evalBody.appendChild(node("p", "sub", "Entre crochets : fourchette plausible à 95 % ; elle s'élargit quand les questions sont peu nombreuses. Juge " + ev.judge + ", modèle distinct du générateur."));
+      evalBody.appendChild(qualityHighlights(ev));
+      evalBody.appendChild(node("p", "sub", "Pipeline CRAG (Corrective RAG) : chaque passage est évalué avant la réponse, une reformulation au plus, sinon refus de réponse."));
+      evalBody.appendChild(node("p", "sub", "Évaluation du RAG et évaluation Foundry : même juge " + ev.judge +
+        ", critères distincts ; résultats complémentaires, pas deux preuves indépendantes."));
+      var details = node("details", "eval-details"), summary = node("summary", "", "Voir le détail des mesures");
+      details.appendChild(summary);
+      details.appendChild(qualityTable(ev));
+      details.appendChild(node("p", "sub", "Le générateur est " + ev.generator +
+        ". Les évaluateurs Foundry notent sur 5 (seuil : 3/5). Le coût couvre le générateur et les embeddings, hors juge d'évaluation et coût fixe d'AI Search."));
+      evalBody.appendChild(details);
     }
-    var total = ev.splits.test.n + ev.splits.dev.n;
-    $("evalmeta").textContent = "Mesures du " + ev.splits.test.date.split("-").reverse().join("/") + " · " + plural(total, "question", "questions") + " : " +
-      ev.splits.test.n + " gelées pour le test, " + ev.splits.dev.n + " pour le réglage";
+    var start = ev.period.from.split("-").reverse().join("/"), end = ev.period.to.split("-").reverse().join("/");
+    $("evalmeta").textContent = (start === end ? "Mesuré le " + end : "Mesures du " + start + " au " + end) +
+      " · " + plural(ev.questions, "question évaluée", "questions évaluées");
     showDialog(evalDlg);
   }
 
@@ -590,7 +733,79 @@
   }
 
   function plainAnswer(value) {
-    return String(value).replace(/\*\*/g, "").trim() + "\n\nSource : lettres de suite d'inspection de l'ASNR · réponse non réglementaire";
+    return plainItem(String(value).replace(/\*\*/g, "")).trim() + "\n\nSource : lettres de suite d'inspection de l'ASNR · réponse non réglementaire";
+  }
+
+  /* ---- opinion: the latest thumb per live answer, keyed by a random ID, without storing conversation text ---- */
+
+  var THUMB = "M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z";
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var REFUSALS = ["Je n'ai pas trouvé d'élément", "Je réponds uniquement aux questions"];
+  var RATINGS = [{ rating: "up", label: "Réponse utile" }, { rating: "down", label: "Réponse à améliorer" }];
+
+  function feedbackKind(value) {
+    var text = String(value).trim();
+    return REFUSALS.some(function (r) { return text.indexOf(r) === 0; }) ? "refusal" : "answer";
+  }
+
+  function thumbButton(r) {
+    var b = node("button", r.rating === "down" ? "thumb flip" : "thumb"), svg = document.createElementNS(SVG_NS, "svg"), path = document.createElementNS(SVG_NS, "path");
+    b.type = "button";
+    b.title = r.label;
+    b.setAttribute("aria-label", r.label);
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    path.setAttribute("d", THUMB);
+    svg.appendChild(path);
+    b.appendChild(svg);
+    return b;
+  }
+
+  function feedbackId() {
+    var bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    return Array.prototype.map.call(bytes, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+
+  function vote(rating, kind, id, chosen, buttons, note, state) {
+    if (state.pending || state.rating === rating) { return; }
+    state.pending = true;
+    buttons.forEach(function (b) { b.disabled = true; });
+    note.textContent = "";
+    call("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rating: rating, kind: kind, feedback_id: id }) }, SOURCE_TIMEOUT_MS)
+      .then(function (r) {
+        if (r.body.status === "ok") {
+          state.rating = rating;
+          buttons.forEach(function (b) { b.disabled = false; b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
+          chosen.classList.add("on");
+          chosen.setAttribute("aria-pressed", "true");
+          state.pending = false;
+          return;
+        }
+        state.pending = false;
+        buttons.forEach(function (b) { b.disabled = false; });
+        note.textContent = r.body.message || "Avis non envoyé, réessayez";
+      })
+      .catch(function () {
+        state.pending = false;
+        buttons.forEach(function (b) { b.disabled = false; });
+        note.textContent = "Avis non envoyé, réessayez";
+      });
+  }
+
+  function feedbackBar(value) {
+    var kind = feedbackKind(value), id = feedbackId(), state = { rating: null, pending: false };
+    var bar = node("span", "fb"), note = node("span", "fbnote"), buttons = [];
+    RATINGS.forEach(function (r) {
+      var b = thumbButton(r);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () { vote(r.rating, kind, id, b, buttons, note, state); });
+      buttons.push(b);
+      bar.appendChild(b);
+    });
+    bar.appendChild(note);
+    return bar;
   }
 
   function copyButton(value) {
@@ -608,8 +823,8 @@
     render(msg.text, value, ctx);
     if (ctx.list.length) { msg.bubble.appendChild(sourcesRow(ctx)); readableSources(ctx); }
     var tools = node("div", "meta tools");
+    if (API && !recordedSources) { tools.appendChild(feedbackBar(value)); }
     if (navigator.clipboard && window.isSecureContext) { tools.appendChild(copyButton(value)); }
-    if (recordedSources) { tools.appendChild(node("span", "", "Question et réponse déjà enregistrées")); }
     if (tools.childNodes.length) { msg.bubble.appendChild(tools); }
   }
 
@@ -634,8 +849,8 @@
     box.disabled = !live;
     send.disabled = !live || busy;
     box.maxLength = info.max_chars || 400;
-    box.placeholder = live ? "Posez votre question…" : "Direct indisponible : essayez un exemple";
-    if (!live) { quota.textContent = info.message || "Direct indisponible : essayez un exemple."; }
+    box.placeholder = live ? "Posez votre question." : "Essayez un exemple ci-dessus";
+      if (!live) { quota.textContent = info.message || "Essayez un exemple ci-dessus."; }
     else if (asked) { showQuota(info); } else { quota.textContent = ""; }
   }
 
@@ -652,7 +867,7 @@
 
   function refreshStatus() {
     call("/api/status", {}, SOURCE_TIMEOUT_MS).then(function (r) { setLive(r.body); })
-      .catch(function () { setLive({ status: "unavailable", message: "L'assistant ne répond pas pour le moment : essayez un exemple." }); });
+      .catch(function () { setLive({ status: "unavailable", message: "L'assistant ne répond pas pour le moment : Essayez un exemple ci-dessus." }); });
   }
 
   function ask(question) {
@@ -674,7 +889,7 @@
         if (r.code === 429 || r.code === 503) { refreshStatus(); }
       })
       .catch(function () {
-        fail(reply, "L'assistant ne répond pas pour le moment. Réessayez dans un instant ou essayez un exemple.");
+        fail(reply, "L'assistant ne répond pas pour le moment. Réessayez dans un instant ou Essayez un exemple ci-dessus.");
         box.value = question;
       })
       .finally(function () { busy = false; send.disabled = !live; toBottom(); box.focus(); });
@@ -713,7 +928,7 @@
   $("aboutclose").addEventListener("click", function () { hideDialog(aboutDlg); });
   aboutDlg.addEventListener("click", function (event) { if (event.target === aboutDlg) { hideDialog(aboutDlg); } });
   $("aboutbtn").addEventListener("click", function () { showDialog(aboutDlg); });
-  if (data.evaluation && data.evaluation.splits) {
+  if (data.evaluation && data.evaluation.highlights && data.evaluation.highlights.length) {
     $("qualitybtn").hidden = false;
     document.querySelector(".foot .sep").hidden = false;
     $("qualitybtn").addEventListener("click", openQuality);
@@ -730,7 +945,7 @@
   if (API) {
     refreshStatus();
   } else {
-    setLive({ status: "unavailable", message: "Les questions en direct ne sont pas ouvertes : essayez un exemple." });
+    setLive({ status: "unavailable", message: "Les questions en direct ne sont pas ouvertes : Essayez un exemple ci-dessus." });
   }
 })();
   </script>

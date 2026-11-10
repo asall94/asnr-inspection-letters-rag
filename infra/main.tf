@@ -5,7 +5,7 @@ locals {
   search_name  = "search-asnr-rag-${var.env}"
   tags         = { project = "asnr-rag", env = var.env }
 
-  # dev : niveau Gratuit ; prod (éphémère, le temps d'une démonstration) : Basic.
+  # dev : niveau Gratuit ; prod (éphémère, pour un déploiement ponctuel de la solution) : Basic.
   search_sku   = var.env == "prod" ? "basic" : "free"
   semantic_sku = var.env == "prod" ? "standard" : "free"
 

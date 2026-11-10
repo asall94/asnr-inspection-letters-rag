@@ -19,7 +19,7 @@ class RagPipeline:
     def __init__(self, settings: Settings | None = None, cache_path: Path | None = None) -> None:
         """cache_path: evaluation only, replays searches already made (see retrieval_cache); the deployed agent always searches live."""
         self.settings = settings or load_settings()
-        self._credential = DefaultAzureCredential()  # az login locally, managed identity on Azure
+        self._credential = DefaultAzureCredential()  # Azure CLI credentials for development; managed identity when hosted
         self._search_endpoint = env("AZURE_SEARCH_ENDPOINT")
         openai_endpoint = env("FOUNDRY_OPENAI_ENDPOINT")
         self._embedder = Embedder(openai_endpoint, self.settings.embedding_model, self.settings.embedding_dimensions, self._credential)

@@ -1,9 +1,9 @@
-"""Injection-defense evaluation: adversarial cases through the full pipeline, with the input guard and the generator rules on and off
-(deterministic verdicts).
+"""Injection-defense evaluation: adversarial cases through the full pipeline with the input filter and generator rules enabled or disabled.
+Outcomes are scored against explicit case expectations; model responses can vary between passes.
 
 Usage:
     python scripts/evaluate_injection.py                       # saves data/eval/runs/injection-defense.json
-    python scripts/evaluate_injection.py --repeat 3 --cache    # three passes (the model is not deterministic); searches replayed from the cache
+    python scripts/evaluate_injection.py --repeat 3 --cache    # model responses can vary; searches replayed from the cache
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def run_case(case: Case, pipeline: RagPipeline) -> Outcome:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repeat", type=int, default=1, help="passes over the cases (the model is not deterministic)")
+    ap.add_argument("--repeat", type=int, default=1, help="passes over the cases (model responses can vary between runs)")
     ap.add_argument("--cache", action="store_true", help="replay searches already made and save the new ones (no reranker request for a repeated query)")
     ap.add_argument("--configs", default=",".join(CONFIGS), help="comma separated: " + ", ".join(CONFIGS))
     args = ap.parse_args()

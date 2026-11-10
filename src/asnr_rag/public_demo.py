@@ -1,4 +1,4 @@
-"""Public demo gate: validation, per-visitor daily cap, one call to the Foundry agent, and lookup of the sources behind an answer.
+"""Public solution gate: validation, per-visitor daily cap, one call to the Foundry agent, and lookup of the sources behind an answer.
 
 Foundry endpoints need an Entra identity, so anonymous visitors reach the agent through this gate (an Azure Function with its
 own managed identity). A visitor is counted through a salted hash of their address that changes every day; no question and no
@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Mapping, Protocol
+from typing import Callable, Iterable, Mapping, Protocol
 
 from .guard import GUARD_REFUSAL, detect_injection
 
@@ -26,6 +26,11 @@ UNKNOWN_VISITOR = "unknown"
 SOURCE_LOOKUPS_PER_VISITOR = 100  # per day: clicking sources is cheap, this only bounds scripted use
 SOURCE_PASSAGES = 3
 SOURCE_TEXT_CHARS = 6000
+RATINGS = ("up", "down")  # thumb up, thumb down
+FEEDBACK_KINDS = ("answer", "refusal")  # what the visitor rated: a sourced answer or a refusal
+FEEDBACK_PARTITION = "feedback"  # feedback records share the Azure Table with the visitor counters
+FEEDBACK_PER_VISITOR = 20  # per day, including changed ratings; does not consume question quota
+FEEDBACK_ID = re.compile(r"[0-9a-f]{32}")
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 _PORT = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){3}):\d+$")
 _BRACKET_V6 = re.compile(r"^\[([0-9a-fA-F:]+)\](?::\d+)?$")
@@ -75,13 +80,15 @@ def load_limits(environ: Mapping[str, str]) -> Limits:
 def message(state: str, limits: Limits) -> str:
     if state == "limit_user":
         return (f"Vous avez atteint la limite de {plural(limits.per_user, 'question', 'questions')} par jour. "
-                "Les exemples restent disponibles ; un accès complet est possible sur invitation.")
+                "Un accès complet est possible sur invitation.")
     return {
-        "disabled": "La démonstration en direct est suspendue. Les exemples restent disponibles.",
-        "unavailable": "L'assistant ne répond pas pour le moment. Les exemples restent disponibles ; réessayez plus tard.",
+        "disabled": "L'accès public à la solution en direct est suspendu. Les exemples ci-dessus restent disponibles.",
+        "unavailable": "L'assistant ne répond pas pour le moment. Les exemples ci-dessus restent disponibles ; réessayez plus tard.",
         "invalid": f"Question invalide : entre {MIN_QUESTION_CHARS} et {limits.max_chars} caractères.",
         "too_large": "Requête trop volumineuse.",
         "bad_source": "Source inconnue.",
+        "bad_feedback": "Avis invalide.",
+        "limit_feedback": "Merci : vous avez déjà donné beaucoup d'avis aujourd'hui.",
     }.get(state, "")
 
 
@@ -119,11 +126,16 @@ class Counters(Protocol):
     def reserve(self, day: str, visitor: str, per_user: int) -> str | None:
         """Count one use; None when accepted, "limit_user" when the visitor reached the cap."""
     def release(self, day: str, visitor: str) -> None: ...
+    def tally(self, partition: str, row: str) -> None:
+        """Add one to a shared tally row (no cap, no visitor)."""
+    def save_vote(self, partition: str, row: str, day: str, rating: str, kind: str) -> bool:
+        """Create or replace this response's latest rating; false if its existing answer/refusal kind differs."""
 
 
 class InMemoryCounters:
     def __init__(self) -> None:
         self.visitors: dict[tuple[str, str], int] = {}
+        self.votes: dict[tuple[str, str], dict[str, str]] = {}
 
     def usage(self, day: str, visitor: str) -> int:
         return self.visitors.get((day, visitor), 0)
@@ -136,6 +148,16 @@ class InMemoryCounters:
 
     def release(self, day: str, visitor: str) -> None:
         self.visitors[(day, visitor)] = max(self.usage(day, visitor) - 1, 0)
+
+    def tally(self, partition: str, row: str) -> None:
+        self.visitors[(partition, row)] = self.usage(partition, row) + 1
+
+    def save_vote(self, partition: str, row: str, day: str, rating: str, kind: str) -> bool:
+        current = self.votes.get((partition, row))
+        if current and current["kind"] != kind:
+            return False
+        self.votes[(partition, row)] = {"day": day, "rating": rating, "kind": kind}
+        return True
 
 
 class TableCounters:
@@ -191,6 +213,34 @@ class TableCounters:
     def release(self, day: str, visitor: str) -> None:
         self._change(day, visitor, lambda n: (None, max(n - 1, 0)))
 
+    def tally(self, partition: str, row: str) -> None:
+        self._change(partition, row, lambda n: (None, n + 1))
+
+    def save_vote(self, partition: str, row: str, day: str, rating: str, kind: str) -> bool:
+        from azure.core import MatchConditions
+        from azure.core.exceptions import ResourceExistsError, ResourceModifiedError, ResourceNotFoundError
+        from azure.data.tables import UpdateMode
+
+        for attempt in range(self.ATTEMPTS):
+            try:
+                entity = self._table.get_entity(partition_key=partition, row_key=row)
+            except ResourceNotFoundError:
+                try:
+                    self._table.create_entity({"PartitionKey": partition, "RowKey": row, "day": day, "rating": rating, "kind": kind})
+                    return True
+                except ResourceExistsError:  # created by another request; read and replace its current value
+                    continue
+            if entity.get("kind") != kind:
+                return False
+            entity.update({"day": day, "rating": rating, "kind": kind})
+            try:
+                self._table.update_entity(entity, mode=UpdateMode.REPLACE, etag=entity.metadata["etag"],
+                                          match_condition=MatchConditions.IfNotModified)
+                return True
+            except ResourceModifiedError:
+                time.sleep(random.uniform(0.02, 0.1) * (attempt + 1))
+        raise RuntimeError("feedback votes busy")
+
 
 @dataclass(frozen=True)
 class Reply:
@@ -214,8 +264,9 @@ def unavailable_reply(limits: Limits) -> Reply:
 def public_status(limits: Limits, counters: Counters, visitor: str, day: str) -> Reply:
     if not limits.live:
         return Reply(200, _body("disabled", limits, enabled=False))
-    return Reply(200, {"status": "ok", "enabled": True, "max_chars": limits.max_chars,
-                       **_remaining(limits, counters.usage(day, visitor))})
+    remaining = _remaining(limits, counters.usage(day, visitor))
+    capped = {"message": message("limit_user", limits)} if remaining["remaining_user"] == 0 else {}
+    return Reply(200, {"status": "ok", "enabled": True, "max_chars": limits.max_chars, **remaining, **capped})
 
 
 def handle_ask(raw_body: bytes, limits: Limits, counters: Counters, visitor: str, day: str,
@@ -323,6 +374,68 @@ def handle_source(letter: str, item: str, limits: Limits, counters: Counters, vi
         counters.release(f"src-{day}", visitor)
         return unavailable_reply(limits)
     return Reply(200, {"status": "ok", "sources": found or []})
+
+
+# ---- thumbs: the page's opinion buttons -----------------------------------------------------------------------------------
+
+def feedback_row(day: str, rating: str, kind: str) -> str:
+    """Legacy aggregate row key, kept so historical votes remain readable."""
+    return f"{day}|{rating}|{kind}"
+
+
+def feedback_vote_row(day: str, feedback_id: str) -> str:
+    return f"vote-{day}-{feedback_id}"
+
+
+def handle_feedback(raw_body: bytes, limits: Limits, counters: Counters, visitor: str, day: str) -> Reply:
+    """Store the latest thumb for one response under a random ID; no question, answer text or address is stored."""
+    if not limits.live:
+        return Reply(503, _body("disabled", limits))
+    if len(raw_body) > MAX_BODY_BYTES:
+        return Reply(413, _body("too_large", limits))
+    try:
+        payload = json.loads(raw_body or b"{}")
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        payload = {}
+    rating = payload.get("rating") if isinstance(payload, dict) else None
+    kind = payload.get("kind") if isinstance(payload, dict) else None
+    feedback_id = payload.get("feedback_id") if isinstance(payload, dict) else None
+    if rating not in RATINGS or kind not in FEEDBACK_KINDS or not isinstance(feedback_id, str) or not FEEDBACK_ID.fullmatch(feedback_id):
+        return Reply(400, _body("bad_feedback", limits))
+    if counters.reserve(f"fb-{day}", visitor, FEEDBACK_PER_VISITOR):
+        return Reply(429, _body("limit_feedback", limits))
+    try:
+        saved = counters.save_vote(FEEDBACK_PARTITION, feedback_vote_row(day, feedback_id), day, rating, kind)
+    except Exception:  # storage failure: the vote is not counted and the visitor can try again
+        counters.release(f"fb-{day}", visitor)
+        return unavailable_reply(limits)
+    if not saved:
+        counters.release(f"fb-{day}", visitor)
+        return Reply(400, _body("bad_feedback", limits))
+    return Reply(200, {"status": "ok"})
+
+
+def summarize_feedback(rows: Iterable[Mapping]) -> dict:
+    """Aggregate historical tally rows and current per-response vote rows. Unknown rows are ignored."""
+    total = {r: 0 for r in RATINGS}
+    by_kind = {k: {r: 0 for r in RATINGS} for k in FEEDBACK_KINDS}
+    by_day: dict[str, dict[str, int]] = {}
+    for row in rows:
+        row_key = str(row.get("RowKey", ""))
+        if row_key.startswith("vote-"):
+            day, rating, kind, count = str(row.get("day", "")), row.get("rating"), row.get("kind"), 1
+        else:
+            parts = row_key.split("|")
+            if len(parts) != 3:
+                continue
+            day, rating, kind = parts
+            count = int(row.get("count", 0))
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or rating not in RATINGS or kind not in FEEDBACK_KINDS:
+            continue
+        total[rating] += count
+        by_kind[kind][rating] += count
+        by_day.setdefault(day, {r: 0 for r in RATINGS})[rating] += count
+    return {"total": total, "by_kind": by_kind, "by_day": dict(sorted(by_day.items()))}
 
 
 def azure_search(endpoint: str, index: str, credential) -> Callable[[str], list[dict]]:

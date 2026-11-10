@@ -75,7 +75,7 @@ def test_interface_uses_business_vocabulary_and_four_example_cards(template):
     assert "Lettres de suite d'inspection · EDF · 2023-2026" in template
     script = inline_script(template)
     assert "Plus d'exemples" not in template
-    for label in ("Retrouver une exigence", "Comparer des fournisseurs", "Réponse sur preuve uniquement", "Sécurité"):
+    for label in ("Retrouver une exigence", "Comparer des fournisseurs", "Traçabilité", "Sécurité"):
         assert label in script
     assert ".card:hover .full" in template and ".card:focus-visible .full" in template  # full question on hover and keyboard focus
     assert "Accès complet sur invitation" in template and "Accès Foundry" not in template
@@ -89,14 +89,15 @@ def test_sources_read_as_site_date_item_and_keep_the_exact_reference_in_the_tool
 
 def test_cited_demande_is_highlighted_and_the_answer_can_be_copied(template):
     script = inline_script(template)
-    assert 'node("div", "hl")' in script and "function citedStart(" in script and ".raw .hl {" in template
+    assert 'node("mark", "hl")' in script and "function citedStart(" in script and "mark.hl {" in template
     assert "navigator.clipboard.writeText(plainAnswer(value))" in script and 'node("button", "copy", "Copier la réponse")' in script
+    assert "Passage cité en surbrillance" in script
 
 
 def test_passage_readability_fixes_glued_words_bullets_and_footnotes(template):
     script = inline_script(template)
     assert "function tidy(" in script and "GLUED" in script  # glued-word repair, display-only
-    assert "function passageBody(" in script and "BULLET_MARK" in script  # bullets become a real list
+    assert "function splitUnits(" in script and "UNIT_START" in script  # bullets and dashes become a real list
     assert "function footnoteSpan(" in script and "notes propres de la lettre" in script  # internal cross-references explained, not left dangling
 
 
@@ -129,8 +130,9 @@ def run_helpers(template: str, expression: str):
     """Evaluate `expression` with the page's own highlight helpers, in Node (no browser)."""
     script = inline_script(template)
     stop = re.search(r"\n\s*var HL_STOP = .*?\};", script).group(0)
-    helpers = [js_function(script, n) for n in ("citedStart", "hlFold", "hlStems", "sentenceAround", "bestSentence")]
-    code = "\n".join([stop, *helpers, f"console.log(JSON.stringify({expression}));"])
+    units = re.search(r"\n\s*var UNIT_START = .*?/g;", script).group(0)
+    names = ("citedStart", "hlFold", "hlStems", "sentenceAround", "trimmed", "splitUnits", "passageSegments", "evidenceSpans")
+    code = "\n".join([stop, units, *(js_function(script, n) for n in names), f"console.log(JSON.stringify({expression}));"])
     done = subprocess.run(["node", "-e", code], capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
@@ -148,29 +150,87 @@ def test_the_whole_inline_script_parses(template):
 
 
 @needs_node
-def test_unnumbered_passage_highlights_the_one_sentence_the_answer_cites(template):
-    passage = ("Contexte général sans rapport. Les inspecteurs ont demandé à vos représentants de présenter les actions engagées "
+def test_source_dialog_scrolls_to_the_first_highlight(template):
+    script = inline_script(template)
+    assert "revealHighlight(dlgBody);" in js_function(script, "fillSource")
+    assert "dlgBody.scrollTop = 0;" in js_function(script, "openSource")
+    code = "\n".join([
+        "var mark = { getBoundingClientRect: function () { return { top: 500 }; } };",
+        "var body = { scrollTop: 0, clientHeight: 400, getBoundingClientRect: function () { return { top: 100 }; },",
+        "querySelector: function (selector) { return selector === 'mark.hl' ? mark : null; } };",
+        "revealHighlight(body);",
+        "var empty = { scrollTop: 12, querySelector: function () { return null; } };",
+        "revealHighlight(empty);",
+        "console.log(JSON.stringify({ top: body.scrollTop, empty: empty.scrollTop }));",
+        js_function(script, "revealHighlight"),
+    ])
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == {"top": 320, "empty": 12}
+
+
+def spans_of(template: str, passage: str, claims: list[str]) -> list[str]:
+    ranges = run_helpers(template, f"evidenceSpans({json.dumps(passage)}, {json.dumps(claims)})")
+    return [passage[a:b] for a, b in ranges]
+
+
+def claim_of(template: str, text: str, token: str) -> str:
+    return run_helpers(template, f"sentenceAround({json.dumps(text)}, {text.index(token)}, {len(token)})")
+
+
+@needs_node
+def test_unnumbered_passage_highlights_the_sentence_the_answer_cites(template):
+    passage = ("Contexte général sans rapport avec le sujet. Les inspecteurs ont demandé à vos représentants de présenter les actions engagées "
                "sur la surveillance des fournisseurs. Autre sujet traité ailleurs.")
-    claim = "L'ASNR demande à EDF de présenter les actions engagées et le renforcement de la surveillance [X, section p. 8 (bloc 3)]."
-    span = run_helpers(template, f"bestSentence({json.dumps(passage)}, [sentenceAround({json.dumps(claim)}, '[X, section p. 8 (bloc 3)]')])")
-    assert span is not None and "présenter les actions engagées" in passage[span[0]:span[1]]
-    assert "Contexte" not in passage[span[0]:span[1]] and "Autre sujet" not in passage[span[0]:span[1]]
+    claim = "L'ASNR demande à EDF de présenter les actions engagées et le renforcement de la surveillance"
+    [found] = spans_of(template, passage, [claim])
+    assert found.startswith("Les inspecteurs") and found.endswith("fournisseurs.")
 
 
 @needs_node
 def test_no_highlight_without_three_shared_words(template):
     passage = "Les inspecteurs ont constaté une fuite d'huile sur le circuit auxiliaire."
-    claim = "Les lettres ne précisent aucun délai [X, section p. 8 (bloc 3)]."
-    assert run_helpers(template, f"bestSentence({json.dumps(passage)}, [sentenceAround({json.dumps(claim)}, '[X, section p. 8 (bloc 3)]')])") is None
+    assert spans_of(template, passage, ["Les lettres précisent un délai ou aucun"]) == []
+    assert spans_of(template, passage, []) == []
 
 
 @needs_node
-def test_sentence_around_a_citation_drops_the_tokens_and_keeps_its_own_sentence(template):
-    text = "Première phrase. Demande dont la portée est vaste [A, II.1] et une autre. Dernière phrase [B, II.2]."
-    last = run_helpers(template, f"sentenceAround({json.dumps(text)}, '[B, II.2]')")
-    assert "Dernière phrase" in last and "Première" not in last and "[" not in last
-    first = run_helpers(template, f"sentenceAround({json.dumps(text)}, '[A, II.1]')")
-    assert "Demande dont la portée est vaste" in first and "et une autre" in first and "Dernière" not in first and "[" not in first
+def test_nothing_is_highlighted_when_the_highlight_would_cover_the_whole_passage(template):
+    passage = "Les inspecteurs ont demandé de présenter les actions engagées sur la surveillance des fournisseurs."
+    assert spans_of(template, passage, ["EDF doit présenter les actions engagées sur la surveillance des fournisseurs"]) == []
+
+
+@needs_node
+def test_citation_after_the_full_stop_claims_the_sentence_that_has_just_closed(template):
+    text = "Première phrase. Demande dont la portée est vaste [A, II.1] et une autre. Dernière phrase. [B, II.2]"
+    assert claim_of(template, text, "[B, II.2]") == "Dernière phrase."  # the generator's real format: token after the full stop
+    middle = claim_of(template, text, "[A, II.1]")
+    assert middle == "Demande dont la portée est vaste et une autre." and "[" not in middle
+
+
+@needs_node
+def test_adjacent_citations_share_the_same_claim_and_a_numbered_item_is_not_a_sentence_end(template):
+    text = "Un. Phrase deux est longue. [A, I.1] [B, I.2]"
+    assert claim_of(template, text, "[B, I.2]") == claim_of(template, text, "[A, I.1]") == "Phrase deux est longue."
+    inside = "Selon la demande II.2 EDF doit agir [A, II.2]."
+    assert claim_of(template, inside, "[A, II.2]").startswith("Selon la demande II.2 EDF doit agir")
+
+
+@needs_node
+def test_dashes_and_bullet_signs_open_list_items(template):
+    text = "Vous transmettrez : - Du renforcement de la surveillance ; - Du traitement des écarts ; - Autre point."
+    units = run_helpers(template, f"splitUnits({json.dumps(text)}).map(function (u) {{ return [u.item, {json.dumps(text)}.slice(u.start, u.end)]; }})")
+    assert units == [[False, "Vous transmettrez :"], [True, "Du renforcement de la surveillance ;"], [True, "Du traitement des écarts ;"],
+                     [True, "Autre point."]]
+    bullets = "Intro • Un • Deux"
+    assert run_helpers(template, f"splitUnits({json.dumps(bullets)}).map(function (u) {{ return u.item; }})") == [False, True, True]
+
+
+@needs_node
+def test_segments_follow_sentences_and_semicolons_but_not_abbreviations(template):
+    assert run_helpers(template, "passageSegments('Premier ; second. Troisième').map(function (r) { return 'Premier ; second. Troisième'.slice(r[0], r[1]); })") == [
+        "Premier ;", "second.", "Troisième"]
+    assert len(run_helpers(template, "passageSegments('Voir p. 8 du document.')")) == 1
 
 
 @needs_node
@@ -199,11 +259,52 @@ def test_suggested_cards_are_white_with_a_light_blue_border_and_dark_blue_text(t
     assert "background: var(--card)" in rule and "border: 1px solid var(--cardline)" in rule and "color: var(--chipfg)" in rule
 
 
-def test_passages_show_the_bloc_and_claims_come_from_the_cited_sentence(template):
+def test_the_bloc_number_serves_the_lookup_only_and_never_reaches_the_screen(template):
     script = inline_script(template)
-    assert '(p.block ? " · bloc " + p.block : "")' in script  # Section · page 8 · bloc 12: two passages of a page stay apart
-    assert "(src.claims = src.claims || []).push(sentenceAround(text, token))" in script
-    assert "passageText(p, src.claims)" in script
+    assert '" · bloc "' not in script and "p.block" not in script
+    assert "function plainItem(" in script and script.count("plainItem(") >= 5  # label, tooltip, pop-up, copied text
+    assert "(src.claims = src.claims || []).push(sentenceAround(text, at, token.length))" in script
+    assert "passageText(p, src.claims)" in script and "function distinguish(" in script  # equal labels are told apart
+
+
+def test_live_answers_carry_switchable_thumbs_without_a_success_message(template):
+    script = inline_script(template)
+    assert "API && !recordedSources" in script  # recorded examples are not rated
+    assert '"/api/feedback"' in script and "feedback_id: id" in script
+    assert "state.rating === rating" in script and 'classList.remove("on")' in script and 'setAttribute("aria-pressed"' in script
+    assert "function feedbackId()" in script and "Merci pour votre avis" not in script
+    assert "Réponse utile" in script and "Réponse à améliorer" in script
+    assert "Je n'ai pas trouvé d'élément" in script and "Je réponds uniquement aux questions" in script
+    assert ".thumb.on" in template and ".flip svg" in template
+    assert "createElementNS" in script and "innerHTML" not in script
+
+
+@needs_node
+def test_feedback_buttons_switch_the_selected_thumb_without_a_success_message(template):
+    script = inline_script(template)
+    vote = js_function(script, "vote")
+    code = "\n".join([
+        "var SOURCE_TIMEOUT_MS = 20000, calls = [];",
+        "function call(path, options) { calls.push(JSON.parse(options.body)); return Promise.resolve({ body: { status: 'ok' } }); }",
+        "function button() { var classes = {}, attrs = {}; return { disabled: false,",
+        "classList: { add: function (x) { classes[x] = true; }, remove: function (x) { delete classes[x]; }, contains: function (x) { return !!classes[x]; } },",
+        "setAttribute: function (k, v) { attrs[k] = v; }, view: function () { return { on: !!classes.on, pressed: attrs['aria-pressed'], disabled: this.disabled }; } }; }",
+        "var up = button(), down = button(), buttons = [up, down], note = { textContent: '' }, state = { rating: null, pending: false };",
+        "function send(rating, chosen) { return new Promise(function (resolve) { vote(rating, 'answer', 'a'.repeat(32), chosen, buttons, note, state); setImmediate(resolve); }); }",
+        "(async function () { await send('up', up); await send('down', down); await send('down', down);",
+        "console.log(JSON.stringify({ calls: calls, up: up.view(), down: down.view(), state: state, note: note.textContent })); })();",
+        vote,
+    ])
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    result = json.loads(done.stdout)
+    assert result["calls"] == [
+        {"rating": "up", "kind": "answer", "feedback_id": "a" * 32},
+        {"rating": "down", "kind": "answer", "feedback_id": "a" * 32},
+    ]
+    assert result["up"] == {"on": False, "pressed": "false", "disabled": False}
+    assert result["down"] == {"on": True, "pressed": "true", "disabled": False}
+    assert result["state"]["rating"] == "down" and result["note"] == ""
 
 
 def test_legal_mentions_live_in_an_about_dialog(template):
@@ -220,14 +321,22 @@ def test_about_and_quality_are_two_equal_footer_buttons_opening_their_own_dialog
     script = inline_script(template)
     foot = re.search(r'<nav class="foot".*?</nav>', template, re.S).group(0)
     assert 'id="qualitybtn"' in foot and 'id="aboutbtn"' in foot and "<details" not in template  # two siblings, no nesting
+    assert ">Évaluation du RAG</button>" in foot and ">Évaluation du RAG</h2>" in template
     assert '<dialog id="aboutdlg"' in template and "mentions-legales" in template and "non affiliée à l'ASNR ni à EDF" in template
     assert 'showDialog(aboutDlg)' in script and "function hideDialog(" in script
 
 
-def test_quality_panel_opens_with_a_plain_sentence_and_explains_the_brackets(template):
+def test_quality_panel_shows_key_figures_and_discloses_the_details(site, template):
     script = inline_script(template)
-    assert "function sentenceOf(" in script and 'node("p", "sumline", lead)' in script
-    assert "fourchette plausible à 95 %" in script and "gelées pour le test" in script  # sample sizes stated, brackets explained
+    assert "function qualityHighlights(" in script and "ev.highlights.forEach" in script
+    assert 'node("details", "eval-details")' in script and 'node("summary", "", "Voir le détail des mesures")' in script
+    assert 'node("p", "sub", "Évaluation du RAG et évaluation Foundry : même juge "' in script
+    assert "Pipeline CRAG (Corrective RAG)" in script
+    assert "pas deux preuves indépendantes" in script
+    evaluation = site.load_json(site.EVALUATION)
+    rr = next(metric for metric in evaluation["details"] if metric["key"] == "rr")
+    assert "note" not in rr and "Fourchette" not in script and "function interval(" not in script
+    assert "0,001 $" in script and "ev.details.forEach" in script and "m.term" in script
 
 
 def test_both_dialog_bodies_scroll_and_show_it(template):
@@ -255,23 +364,56 @@ def test_header_facts_come_from_the_manifest_and_fall_back_to_the_static_wording
     assert "plural(c.letters, \"lettre\", \"lettres\")" in inline_script(template)
 
 
-def test_acronyms_are_wrapped_from_the_glossary_with_the_letter_and_page(template):
+def test_acronym_tooltip_shows_only_the_meaning(template):
     script = inline_script(template)
     assert 'node("abbr", "gl"' in script and "function withGlossary(" in script and "abbr.gl:hover::after" in template
     assert "abbr.gl:focus::after" in template  # the definition shows on keyboard focus too
-    assert "^[A-Z]{2,8}$" in script and '" · lettre " + entry.source.letter' in script  # only well-formed acronyms enter the pattern
+    assert "^[A-Z]{2,8}$" in script and 'el.setAttribute("data-def", entry.definition)' in script
+    assert 'el.setAttribute("aria-label", entry.definition)' in script
+    assert 'entry.acronym + " : " + entry.definition' not in script and "entry.source.letter" not in script
+
+
+@needs_node
+def test_acronym_tooltip_and_accessible_name_equal_the_definition(template):
+    script = inline_script(template)
+    code = "\n".join([
+        "var document = { createElement: function (tag) { return { tagName: tag, setAttribute: function (name, value) { this[name] = value; } }; } };",
+        js_function(script, "node"),
+        js_function(script, "acronym"),
+        "var el = acronym({ acronym: 'ASNR', definition: 'Autorité de sûreté nucléaire et de radioprotection',",
+        "source: { letter: 'CODEP-DCN-2025-040902', page: 1 } });",
+        "console.log(JSON.stringify({ text: el.textContent, tooltip: el['data-def'], label: el['aria-label'] }));",
+    ])
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == {
+        "text": "ASNR",
+        "tooltip": "Autorité de sûreté nucléaire et de radioprotection",
+        "label": "Autorité de sûreté nucléaire et de radioprotection",
+    }
 
 
 def test_quality_panel_is_a_dialog_filled_from_the_evaluation_data(template):
     script = inline_script(template)
     assert '<dialog id="evaldlg"' in template and 'id="qualitybtn"' in template and "function openQuality(" in script
-    assert "data.evaluation.splits" in script and "node(\"table\", \"evaltable\")" in script
+    assert "ev.details.forEach" in script and "node(\"table\", \"evaltable\")" in script
+    assert 'node("colgroup")' in script and 'node("col", "eval-metric-col")' in script
+    assert ".eval-metric-col { width: 56%; }" in template and ".eval-result-col { width: 44%; }" in template
+    assert ".eval-part strong { white-space: nowrap; }" in template and ".eval-part { grid-template-columns: minmax(0, 1fr); gap: .05rem; }" in template
+    assert "ev.splits" not in script and "Test gelé" not in script and "Réglage" not in script
+    assert 'node("th", "", "Indicateur")' in script and 'node("th", "", "Résultat")' in script
+    assert 'm.source + " · " + m.sample_label' in script and "Foundry" in script
+    assert "ev.questions" in script and "ev.period.from" in script and "evaluation.highlights.length" in script
 
 
 def test_page_data_gathers_examples_header_glossary_and_quality(site):
     data = site.page_data()
     assert set(data) >= {"examples", "corpus", "glossary", "evaluation"}
-    assert len(data["glossary"]["entries"]) >= 100 and data["evaluation"]["splits"]["test"]["n"] > 0
+    assert len(data["glossary"]["entries"]) >= 100 and data["evaluation"]["questions"] > 0
+    assert {m["key"] for m in data["evaluation"]["highlights"]} == {
+        "hit", "faithfulness", "groundedness", "injection_defended", "cost_usd_per_q", "p50_s",
+    }
+    assert {m["key"] for m in data["evaluation"]["details"]} >= {"hit", "faithfulness", "foundry", "citations"}
 
 
 def test_every_published_acronym_survives_the_page_pattern(site, template):
@@ -342,7 +484,7 @@ def test_rendered_page_uses_unix_newlines_so_the_hash_matches_the_served_bytes(s
 def test_recorded_examples_file_is_valid_when_present(site):
     data = site.load_demo_data()
     examples = data.get("examples", [])
-    assert not examples or sorted(i["kind"] for i in examples) == ["comparison", "lookup", "refusal", "robustness"]
+    assert not examples or sorted(i["kind"] for i in examples) == ["comparison", "lookup", "robustness", "traceability"]
     for item in examples:
         assert item["question"] and item["answer"] and not re.search(r"\w\(s\)", item["answer"] + item["question"])
         for source in item.get("sources", []):

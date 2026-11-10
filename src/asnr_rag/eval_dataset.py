@@ -74,7 +74,7 @@ def _key(group: list[Question], seed: int) -> str:
 
 
 def assign_splits(questions: list[Question], dev_size: int = DEV_SIZE, seed: int = SPLIT_SEED) -> dict[str, str]:
-    """Stratified by type, deterministic (hash based, independent of the Python version), related questions together."""
+    """Stratified by type; hash-based splits are reproducible across Python versions and keep related questions together."""
     total = Counter(q.type for q in questions)
     target = {"dev": {t: round(n * dev_size / len(questions)) for t, n in total.items()}}
     target["test"] = {t: total[t] - target["dev"][t] for t in total}

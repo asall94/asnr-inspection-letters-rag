@@ -295,7 +295,7 @@ def _blocked(question: str, reason: str, detail: str) -> Answer:
 
 
 def _screened(question: str, retriever, chat: Chat, s: Settings) -> Answer:
-    """Layer 1: deterministic screen before any search or LLM call. Layer 2: the model guardrail of Foundry."""
+    """Layer 1: rule-based input filter before any search or LLM call. Layer 2: the model guardrail of Foundry."""
     if s.guard_enabled and (pattern := detect_injection(question)):
         _log.warning("prompt injection screened", extra={"pattern": pattern, "preview": question[:80]})
         return _blocked(question, "injection", pattern)

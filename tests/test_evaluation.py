@@ -56,7 +56,7 @@ def test_cost_uses_the_prices_of_settings():
     assert abs(cost_usd(1_000_000, 1_000_000, 1_000_000, s) - expected) < 1e-9
 
 
-def test_bootstrap_is_deterministic_and_brackets_the_mean():
+def test_bootstrap_is_reproducible_and_brackets_the_mean():
     values = [1.0] * 8 + [0.0] * 2
     lo, hi = bootstrap_ci(values)
     assert (lo, hi) == bootstrap_ci(values) and lo <= 0.8 <= hi

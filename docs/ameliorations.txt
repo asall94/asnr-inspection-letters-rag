@@ -25,4 +25,4 @@ AMÉLIORATIONS : avant -> après (mesures sur le jeu d'évaluation, juge gpt-6-s
 
 5. Glossaire tiré des lettres (ADR-0010)
    Avant : acronymes (AIP, EIP, CFS, DQI, FIS, FEF…) affichés sans explication.
-   Après : 191 acronymes expliqués au survol avec la définition écrite dans les lettres, la lettre et la page ; 62 définis par au moins 2 lettres, 13 aux sens concurrents laissés hors du glossaire ; chaque entrée vérifiée mot pour mot dans les PDF par un test.
+   Après : 191 acronymes développés au survol directement en leur signification, sans préfixe ni référence bibliographique ; définitions écrites dans les lettres, 62 définies par au moins 2 lettres, 13 aux sens concurrents laissées hors du glossaire ; chaque entrée vérifiée mot pour mot dans les PDF par un test.

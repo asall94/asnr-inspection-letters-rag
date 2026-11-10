@@ -37,7 +37,7 @@ def test_split_is_stratified_and_keeps_related_questions_together():
     assert Counter(split.values()) == {"dev": 12, "test": 8}
     for type_, dev in (("lookup", 6), ("comparison", 3), ("no_answer", 3)):
         assert sum(split[x.id] == "dev" for x in qs if x.type == type_) == dev
-    assert assign_splits(qs, dev_size=12) == split  # deterministic
+    assert assign_splits(qs, dev_size=12) == split  # same input gives the same split
 
 
 def test_check_reports_problems():

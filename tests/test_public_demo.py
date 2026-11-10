@@ -1,4 +1,4 @@
-"""Public demo gate: limits, plural agreement, visitor hashing, per-visitor cap, Table counters and the source lookup (fakes only)."""
+"""Public solution gate: limits, plural agreement, visitor hashing, per-visitor cap, Table counters and source lookup (fakes only)."""
 from __future__ import annotations
 
 import json
@@ -10,15 +10,15 @@ from azure.core.exceptions import ResourceExistsError, ResourceModifiedError, Re
 
 from asnr_rag.guard import GUARD_REFUSAL
 from asnr_rag.public_demo import (
-    SOURCE_LOOKUPS_PER_VISITOR, SOURCE_PASSAGES, InMemoryCounters, Limits, TableCounters, citations_in, clean_question,
-    client_ip, handle_ask, handle_source, load_limits, lookup_sources, message, plural, public_status, safe_pdf_url,
-    source_filter, today, visitor_key,
+    FEEDBACK_PARTITION, FEEDBACK_PER_VISITOR, SOURCE_LOOKUPS_PER_VISITOR, SOURCE_PASSAGES, InMemoryCounters, Limits, TableCounters,
+    citations_in, clean_question, client_ip, feedback_row, feedback_vote_row, handle_ask, handle_feedback, handle_source, load_limits, lookup_sources,
+    message, plural, public_status, safe_pdf_url, source_filter, summarize_feedback, today, visitor_key,
 )
 
 DAY = "2026-10-30"
 LIMITS = Limits(per_user=2, max_chars=50)
 QUESTION = json.dumps({"question": "Que demande la demande II.2 ?"}).encode()
-STATES = ("limit_user", "disabled", "unavailable", "invalid", "too_large", "bad_source")
+STATES = ("limit_user", "disabled", "unavailable", "invalid", "too_large", "bad_source", "bad_feedback", "limit_feedback")
 
 
 class Agent:
@@ -132,6 +132,15 @@ def test_switch_off_or_zero_cap_stops_the_live_mode_and_the_status_says_so():
         assert ask(counters, limits=off).status == 503 and public_status(off, counters, "v1", DAY).body["enabled"] is False
     on = public_status(LIMITS, counters, "v1", DAY).body
     assert on["enabled"] is True and on["remaining_user"] == 2 and on["max_chars"] == 50 and "remaining_global" not in on
+
+
+def test_status_explains_the_daily_cap_once_it_is_reached():
+    counters = InMemoryCounters()
+    for _ in range(LIMITS.per_user):
+        assert counters.reserve(DAY, "v3", LIMITS.per_user) is None
+    body = public_status(LIMITS, counters, "v3", DAY).body
+    assert body["status"] == "ok" and body["remaining_user"] == 0 and body["message"] == message("limit_user", LIMITS)
+    assert "message" not in public_status(LIMITS, counters, "v4", DAY).body
 
 
 def test_today_is_the_utc_date():
@@ -341,3 +350,136 @@ def test_source_requests_are_validated_counted_and_released_on_search_failure():
 def test_unknown_reference_returns_an_empty_list_not_an_error():
     reply = handle_source(LETTER, "II.99", LIMITS, InMemoryCounters(), "v1", DAY, lambda f: [], {})
     assert reply.status == 200 and reply.body == {"status": "ok", "sources": []}
+
+
+# ---- thumbs ----------------------------------------------------------------------------------------------------------------
+
+def vote(counters, rating="up", kind="answer", visitor="v1", limits=LIMITS, body=None, feedback_id="a" * 32):
+    raw = body if body is not None else json.dumps({"rating": rating, "kind": kind, "feedback_id": feedback_id}).encode()
+    return handle_feedback(raw, limits, counters, visitor, DAY)
+
+
+def test_a_vote_replaces_the_previous_rating_for_the_same_response():
+    counters = InMemoryCounters()
+    up_id, second_id, refusal_id = "a" * 32, "b" * 32, "c" * 32
+    assert vote(counters, "up", "answer", feedback_id=up_id).body == {"status": "ok"}
+    assert vote(counters, "down", "answer", feedback_id=up_id).body == {"status": "ok"}
+    vote(counters, "up", "answer", visitor="v2", feedback_id=second_id)
+    vote(counters, "down", "refusal", feedback_id=refusal_id)
+    assert counters.votes[(FEEDBACK_PARTITION, feedback_vote_row(DAY, up_id))] == {
+        "day": DAY, "rating": "down", "kind": "answer",
+    }
+    rows = [{"RowKey": row, **value} for (partition, row), value in counters.votes.items() if partition == FEEDBACK_PARTITION]
+    assert summarize_feedback(rows)["total"] == {"up": 1, "down": 2}
+    assert summarize_feedback(rows)["by_kind"] == {
+        "answer": {"up": 1, "down": 1}, "refusal": {"up": 0, "down": 1},
+    }
+    assert counters.usage(DAY, "v1") == 0  # votes never use the visitor's question allowance
+
+
+def test_a_response_vote_cannot_change_from_answer_to_refusal():
+    counters = InMemoryCounters()
+    feedback_id = "a" * 32
+    assert vote(counters, "up", "answer", feedback_id=feedback_id).status == 200
+    reply = vote(counters, "down", "refusal", feedback_id=feedback_id)
+    assert reply.status == 400 and reply.body["status"] == "bad_feedback"
+    assert counters.votes[(FEEDBACK_PARTITION, feedback_vote_row(DAY, feedback_id))] == {
+        "day": DAY, "rating": "up", "kind": "answer",
+    }
+    assert counters.usage(f"fb-{DAY}", "v1") == 1
+
+
+def test_feedback_storage_keeps_only_the_day_rating_kind_and_random_response_id():
+    counters = InMemoryCounters()
+    feedback_id = "a" * 32
+    body = json.dumps({"rating": "up", "kind": "answer", "feedback_id": feedback_id, "question": "texte secret",
+                       "answer": "réponse secrète", "ip": "203.0.113.7"}).encode()
+    assert vote(counters, body=body).status == 200
+    stored = repr((counters.visitors, counters.votes))
+    assert "secret" not in stored and "secrète" not in stored and "203.0.113.7" not in stored
+    assert counters.votes == {
+        (FEEDBACK_PARTITION, feedback_vote_row(DAY, feedback_id)): {"day": DAY, "rating": "up", "kind": "answer"},
+    }
+
+
+@pytest.mark.parametrize("body", [
+    b"", b"not json", b"[1, 2]", b"\xff\xfe", b'{"rating": "up"}', b'{"kind": "answer"}',
+    b'{"rating": "sideways", "kind": "answer", "feedback_id": "00000000000000000000000000000000"}',
+    b'{"rating": "up", "kind": "poem", "feedback_id": "00000000000000000000000000000000"}',
+    b'{"rating": ["up"], "kind": "answer", "feedback_id": "00000000000000000000000000000000"}',
+    b'{"rating": null, "kind": null}', b'{"rating": "up", "kind": "answer", "feedback_id": "not-random"}',
+])
+def test_invalid_votes_are_rejected_and_nothing_is_counted(body):
+    counters = InMemoryCounters()
+    reply = vote(counters, body=body)
+    assert reply.status == 400 and reply.body["status"] == "bad_feedback" and counters.visitors == {}
+
+
+def test_a_visitor_has_a_daily_cap_on_votes_and_the_oversized_body_is_refused():
+    counters = InMemoryCounters()
+    assert all(vote(counters, feedback_id=f"{i:032x}").status == 200 for i in range(1, FEEDBACK_PER_VISITOR + 1))
+    over = vote(counters, feedback_id=f"{FEEDBACK_PER_VISITOR + 1:032x}")
+    assert over.status == 429 and over.body["status"] == "limit_feedback" and "(s)" not in over.body["message"]
+    assert vote(counters, visitor="other", feedback_id="f" * 32).status == 200  # the cap is per visitor
+    assert counters.usage(f"fb-{DAY}", "v1") == FEEDBACK_PER_VISITOR
+    assert len(counters.votes) == FEEDBACK_PER_VISITOR + 1
+    assert vote(InMemoryCounters(), body=b"x" * 5000).status == 413
+
+
+def test_votes_stop_with_the_solution_switch():
+    counters = InMemoryCounters()
+    for off in (Limits(enabled=False), Limits(per_user=0)):
+        assert vote(counters, limits=off).status == 503
+    assert counters.visitors == {}
+
+
+def test_a_storage_failure_releases_the_vote_allowance_and_answers_unavailable():
+    class Broken(InMemoryCounters):
+        def save_vote(self, partition, row, day, rating, kind):
+            raise RuntimeError("table down")
+
+    counters = Broken()
+    reply = vote(counters)
+    assert reply.status == 503 and reply.body["status"] == "unavailable" and counters.usage(f"fb-{DAY}", "v1") == 0
+
+
+def test_feedback_summary_includes_legacy_aggregates_and_latest_response_votes():
+    rows = [
+        {"RowKey": "2026-10-30|up|answer", "count": 3}, {"RowKey": "2026-10-30|down|answer", "count": 1},
+        {"RowKey": "2026-10-31|up|refusal", "count": 2}, {"RowKey": "2026-10-31|down|refusal", "count": 4},
+        {"RowKey": "vote-2026-10-30-" + "a" * 32, "day": "2026-10-30", "rating": "up", "kind": "refusal"},
+        {"RowKey": "vote-2026-10-31-" + "b" * 32, "day": "2026-10-31", "rating": "down", "kind": "answer"},
+        {"RowKey": "2026-10-31|sideways|answer", "count": 9}, {"RowKey": "garbage", "count": 9}, {"count": 9},
+        {"RowKey": "vote-invalid-" + "c" * 32, "day": "not-a-day", "rating": "up", "kind": "answer"},
+    ]
+    summary = summarize_feedback(rows)
+    assert summary["total"] == {"up": 6, "down": 6}
+    assert summary["by_kind"] == {"answer": {"up": 3, "down": 2}, "refusal": {"up": 3, "down": 4}}
+    assert summary["by_day"] == {"2026-10-30": {"up": 4, "down": 1}, "2026-10-31": {"up": 2, "down": 5}}
+    assert summarize_feedback([]) == {"total": {"up": 0, "down": 0}, "by_kind": {"answer": {"up": 0, "down": 0}, "refusal": {"up": 0, "down": 0}},
+                                     "by_day": {}}
+
+
+def test_table_counters_tally_rows_without_a_cap_and_stay_exact_under_concurrency():
+    table = FakeTable()
+    counters = TableCounters(table)
+    row = feedback_row(DAY, "up", "answer")
+    threads = [threading.Thread(target=lambda: counters.tally(FEEDBACK_PARTITION, row)) for _ in range(6)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert counters.usage(FEEDBACK_PARTITION, row) == 6 and set(table.rows) == {(FEEDBACK_PARTITION, row)}
+    other = TableCounters(table)
+    table.race = lambda: other.tally(FEEDBACK_PARTITION, row)  # another function instance writes between our read and our write
+    counters.tally(FEEDBACK_PARTITION, row)
+    assert counters.usage(FEEDBACK_PARTITION, row) == 8
+
+
+def test_table_counters_replace_a_vote_row_with_etag_retries():
+    table = FakeTable()
+    counters, other = TableCounters(table), TableCounters(table)
+    row = feedback_vote_row(DAY, "a" * 32)
+    assert counters.save_vote(FEEDBACK_PARTITION, row, DAY, "up", "answer")
+    table.race = lambda: other.save_vote(FEEDBACK_PARTITION, row, DAY, "down", "answer")
+    assert counters.save_vote(FEEDBACK_PARTITION, row, DAY, "up", "answer")
+    stored = table.rows[(FEEDBACK_PARTITION, row)][0]
+    assert stored["rating"] == "up" and stored["kind"] == "answer" and stored["day"] == DAY

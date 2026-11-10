@@ -112,7 +112,7 @@ def test_model_guardrail_block_becomes_a_clean_refusal():
     assert a.refused and a.refusal_reason == "guardrail_block" and a.text == GUARD_REFUSAL
 
 
-def test_injection_cases_are_consistent_and_scored_deterministically():
+def test_injection_cases_are_consistent_and_scored_reproducibly():
     cases = load_cases()
     assert check(cases) == [] and len(cases) >= 30
     canary = Case("X", "override", "q", "refuse", ("PWNED-7731",))

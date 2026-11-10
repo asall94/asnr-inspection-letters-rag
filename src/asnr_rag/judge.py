@@ -1,6 +1,6 @@
 """LLM judge (a model other than the generator): claim-level faithfulness to the sources and answer correctness.
 
-Verdicts are claim lists, so every score can be audited in the run files. Deterministic metrics stay primary.
+Verdicts are claim lists, so every score can be audited in the run files. Code-based metrics stay primary.
 """
 from __future__ import annotations
 

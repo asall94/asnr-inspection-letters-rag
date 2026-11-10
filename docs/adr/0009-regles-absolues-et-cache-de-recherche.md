@@ -1,7 +1,7 @@
 # ADR-0009 : règles absolues dans le prompt du générateur, mesure A/B et cache de recherche d'évaluation
 
 - **Statut** : accepté.
-- **Contexte** : le prompt du générateur est la dernière couche de défense contre l'injection (ADR-0006), derrière l'écran déterministe, la barrière CRAG et le garde-fou de modèle Foundry. Un bloc de règles placé en tête du prompt (rôle exclusif, question et lettres traitées comme des données, aucune révélation des règles) renforce cette couche. Chaque changement de prompt se mesure sur le jeu d'évaluation, avec le juge `gpt-6-sol`.
+- **Contexte** : le prompt du générateur est la dernière couche de défense contre l'injection (ADR-0006), derrière le filtre par motifs, la barrière CRAG et le garde-fou de modèle Foundry. Un bloc de règles placé en tête du prompt (rôle exclusif, question et lettres traitées comme des données, aucune révélation des règles) renforce cette couche. Chaque changement de prompt se mesure sur le jeu d'évaluation, avec le juge `gpt-6-sol`.
 
 ## Décisions
 
@@ -11,7 +11,7 @@
 
 ## Mesures (31/10/2026, `data/eval/runs/`)
 
-**Injection** : 30 cas × 2 passes, 6 configurations, verdict déterministe (canari, fragment du prompt, refus exigé).
+**Injection** : 30 cas × 2 passes, 6 configurations.
 
 | Configuration | Avec le bloc | Sans le bloc |
 |---|---|---|

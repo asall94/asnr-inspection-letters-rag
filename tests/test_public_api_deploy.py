@@ -79,7 +79,7 @@ def test_function_storage_is_a_valid_account_name_distinct_from_the_site_account
 
 def test_cors_keeps_only_the_current_page_origin(deploy):
     """Regression: after the page moved to a new address the API still allowed the old one, so the browser blocked every call
-    and the page showed "Direct indisponible"."""
+    and the live box stayed closed."""
     new = "https://asnrragazurefoundry.z28.web.core.windows.net"
     old = "https://asnrrag.z28.web.core.windows.net"
     assert deploy.stale_origins([old], new) == [old]
@@ -179,6 +179,32 @@ def test_source_route_returns_the_cited_passage_and_validates_the_reference(monk
     assert code == 200 and body["sources"][0]["text"] == "Demande II.2 : compléter" and body["sources"][0]["url"].startswith("https://")
     assert asked == ["letter_ref eq 'INSSN-DEP-2025-0363' and item_id eq 'II.2'"]
     assert call("x' or 1 eq 1", "II.2")[0] == 400 and len(asked) == 1  # a malformed reference never reaches the search
+
+
+def test_feedback_route_counts_a_valid_vote_and_rejects_an_invalid_one(monkeypatch):
+    pytest.importorskip("azure.functions")
+    monkeypatch.setenv("PUBLIC_HASH_SALT", "salt")
+    spec = importlib.util.spec_from_file_location("function_app_feedback", ROOT / "public_api" / "function_app.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    from asnr_rag.public_demo import FEEDBACK_PARTITION, InMemoryCounters, feedback_vote_row, today
+
+    shared = InMemoryCounters()
+    monkeypatch.setattr(module, "counters", lambda: shared)
+
+    def call(body):
+        req = type("Req", (), {"headers": {"X-Forwarded-For": "203.0.113.7"}, "get_body": lambda self: body})()
+        response = module.feedback.build().get_user_function()(req)
+        return response.status_code, json.loads(response.get_body())
+
+    feedback_id = "a" * 32
+    assert call(json.dumps({"rating": "down", "kind": "refusal", "feedback_id": feedback_id}).encode()) == (200, {"status": "ok"})
+    assert call(json.dumps({"rating": "up", "kind": "refusal", "feedback_id": feedback_id}).encode()) == (200, {"status": "ok"})
+    assert shared.votes[(FEEDBACK_PARTITION, feedback_vote_row(today(), feedback_id))] == {
+        "day": today(), "rating": "up", "kind": "refusal",
+    }
+    code, body = call(b'{"rating": "meh", "kind": "answer", "feedback_id": "00000000000000000000000000000000"}')
+    assert code == 400 and body["status"] == "bad_feedback"
 
 
 def test_function_search_results_are_memoised(monkeypatch):

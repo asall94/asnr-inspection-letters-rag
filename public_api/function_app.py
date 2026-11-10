@@ -3,6 +3,7 @@
 POST /api/ask      {"question": "..."}      -> answer from the hosted agent, within the per-visitor daily cap
 GET  /api/status                            -> what remains for this visitor (the page uses it to open or close the live box)
 GET  /api/source?letter=...&item=...        -> the cited passages themselves (never the whole letter), for the page's pop-up
+POST /api/feedback {"rating", "kind", "feedback_id"} -> saves this response's latest thumb (no question or answer text)
 """
 import json
 import logging
@@ -14,8 +15,8 @@ from pathlib import Path
 import azure.functions as func
 
 from asnr_rag.public_demo import (
-    TableCounters, azure_search, client_ip, handle_ask, handle_source, load_limits, public_status, today, unavailable_reply,
-    visitor_key,
+    TableCounters, azure_search, client_ip, handle_ask, handle_feedback, handle_source, load_limits, public_status, today,
+    unavailable_reply, visitor_key,
 )
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
@@ -110,6 +111,17 @@ def status(req: func.HttpRequest) -> func.HttpResponse:
         reply = public_status(limits, counters(), _visitor(req, day), day)
     except Exception:
         logging.exception("status failed")
+        reply = unavailable_reply(limits)
+    return _respond(reply)
+
+
+@app.route(route="feedback", methods=["POST"])
+def feedback(req: func.HttpRequest) -> func.HttpResponse:
+    limits, day = load_limits(os.environ), today()
+    try:
+        reply = handle_feedback(req.get_body(), limits, counters(), _visitor(req, day), day)
+    except Exception:
+        logging.exception("feedback failed")
         reply = unavailable_reply(limits)
     return _respond(reply)
 

@@ -6,7 +6,7 @@
 ## Méthode
 
 - Variantes : `keyword`, `vector`, `hybrid`, `hybrid_rerank` (recherche seule) ; `rag` (génération sans CRAG) ; `crag` (pipeline complet). Commande : `scripts/evaluate.py` ; résultats complets dans `data/eval/runs/` (commit, réglages, détail par question).
-- Métriques déterministes : Hit@8, MRR, rappel, rappel et précision des citations (comparaison exacte des couples lettre/demande), refus justifiés, faux refus, latence p50/p95, tokens, coût (tarifs Azure Retail Prices, France Central, Standard global). Métriques du juge : fidélité aux sources et correction (ADR-0005). Intervalle de confiance : bootstrap 95 %.
+- Métriques calculées par le code : Hit@8, MRR, rappel, rappel et précision des citations (comparaison exacte des couples lettre/demande), refus justifiés, faux refus, latence p50/p95, tokens, coût (tarifs Azure Retail Prices, France Central, Standard global). Métriques du juge : fidélité aux sources et correction (ADR-0005). Intervalle de confiance : bootstrap 95 %.
 - Réglages (prompts de l'évaluateur et du générateur, seuil du reranker, délais) sur le split **dev** (30 questions). Le split **test** (20 questions) est mesuré sur le code figé de chaque version : V1 (commit `eb34f14`, tableaux ci-dessous) et V2 avec décomposition des comparaisons (ADR-0007). Aucun réglage n'est fait sur le test.
 
 ## Recherche seule, dev (30 questions)

@@ -4,6 +4,10 @@ data/processed/
 __pycache__/
 .pytest_cache/
 .deepeval/
+.github/
 .env
 .azure/
 *.pdf
+.ps_history
+docs/explication.txt
+docs/modop.txt

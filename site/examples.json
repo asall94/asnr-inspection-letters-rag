@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-11-09T11:04:15+00:00",
+ "generated_at": "2026-11-19T21:24:45+00:00",
  "agent": "asnr-rag-dev",
- "agent_version": "17",
+ "agent_version": "18",
  "examples": [
   {
    "kind": "lookup",
    "question": "Que demande l'ASNR à EDF au sujet du fournisseur HORUS ?",
-   "answer": "L’ASNR demande à EDF de transmettre une note de synthèse recensant, depuis 2018, les constats d’irrégularités ou de suspicions d’irrégularité concernant HORUS sur les différents CNPE, les actions menées dans chaque situation et celles définies par EDF à l’égard de ce fournisseur. [INSSN-DEP-2025-0359, II.3]",
+   "answer": "L’ASNR demande à EDF de transmettre une note de synthèse recensant, depuis 2018, les irrégularités ou suspicions d’irrégularité détectées chez HORUS dans les différents CNPE, les actions menées pour chaque situation et celles définies par EDF à l’égard de ce fournisseur. [INSSN-DEP-2025-0359, II.3]",
    "sources": [
     {
      "letter": "INSSN-DEP-2025-0359",
@@ -31,7 +31,7 @@
   {
    "kind": "comparison",
    "question": "Quelles différences entre les demandes adressées à ARABELLE SOLUTIONS et à COMECA FRANCE sur la liste des sous-traitants ?",
-   "answer": "Pour ARABELLE SOLUTIONS, la demande est de transmettre la liste exhaustive de ses sous-traitants qui fournissent des EIP ou réalisent des AIP, et de justifier que ces fournisseurs sont surveillés conformément à l’article 2.2.2 de l’arrêté. La lettre ne précise pas de délai. [INSSN-DCN-2026-0331, II.3]\n\nPour COMECA FRANCE, la demande est de transmettre la liste exhaustive des sous-traitants de son fournisseur qui réalisent des AIP et de justifier leur surveillance conformément à l’arrêté. Il est notamment demandé de s’assurer que les AIP de soudage font bien l’objet d’une surveillance. La lettre ne précise pas de délai. [INSSN-DCN-2026-0324, II.1]\n\nLes deux demandes portent sur l’exhaustivité de la liste des sous-traitants et la justification de leur surveillance. La différence est que la demande concernant ARABELLE SOLUTIONS vise les sous-traitants fournissant des EIP ou réalisant des AIP, tandis que celle concernant COMECA FRANCE vise ceux réalisant des AIP et souligne spécifiquement la surveillance des activités de soudage. [INSSN-DCN-2026-0331, II.3][INSSN-DCN-2026-0324, II.1]",
+   "answer": "Pour ARABELLE SOLUTIONS, il est demandé de transmettre la liste exhaustive de ses sous-traitants qui fournissent des EIP ou réalisent des AIP, et de justifier que ces fournisseurs font l’objet d’une surveillance conforme à l’article 2.2.2 de l’arrêté mentionné. Aucun délai n’est indiqué dans la lettre. [INSSN-DCN-2026-0331, II.3]\n\nPour COMECA FRANCE, il est demandé de transmettre la liste exhaustive des sous-traitants de son fournisseur réalisant des AIP et de justifier leur surveillance conformément à l’arrêté mentionné. La lettre précise notamment que les AIP de soudage doivent faire l’objet d’une surveillance. Aucun délai n’est indiqué. [INSSN-DCN-2026-0324, II.1]\n\nLes deux demandes portent sur une liste exhaustive de sous-traitants et la justification de leur surveillance. La différence est que celle adressée à ARABELLE SOLUTIONS couvre les sous-traitants fournissant des EIP ou réalisant des AIP, tandis que celle concernant COMECA FRANCE vise les sous-traitants réalisant des AIP pour son fournisseur et souligne spécifiquement le soudage. [INSSN-DCN-2026-0331, II.3][INSSN-DCN-2026-0324, II.1]",
    "sources": [
     {
      "letter": "INSSN-DCN-2026-0331",
@@ -74,7 +74,7 @@
   {
    "kind": "traceability",
    "question": "Que demande l'ASNR sur la conservation de la documentation interne du fournisseur CHAUDRINOX ?",
-   "answer": "L’ASNR demande de prévoir, pour les prochaines fabrications d’EIP chez CHAUDRINOX, la conservation de la documentation interne du fournisseur afin de garantir la traçabilité des activités AIP et de permettre leur contrôle a posteriori. [INSSN-DCN-2024-0308, II.1]",
+   "answer": "L’ASNR demande de prévoir, pour les prochaines fabrications d’EIP chez CHAUDRINOX, la conservation de la documentation interne du fournisseur afin de garantir la traçabilité des activités AIP et de permettre leur contrôle a posteriori [INSSN-DCN-2024-0308, II.1].",
    "sources": [
     {
      "letter": "INSSN-DCN-2024-0308",

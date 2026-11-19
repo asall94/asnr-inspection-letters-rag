@@ -15,7 +15,7 @@ from azure.ai.agentserver.responses import ResponsesAgentServerHost, TextRespons
 
 from asnr_rag.pipeline import RagPipeline  # noqa: E402
 
-GREETING = "Posez une question sur les lettres de suite d'inspection de l'ASNR (Services centraux d'EDF, 2023-2026)."
+GREETING = "Posez une question sur les lettres de suite d'inspection de l'ASNR (Autorité de Sûreté Nucléaire et de Radioprotection)."
 log = logging.getLogger("asnr_rag.agent")
 app = ResponsesAgentServerHost()
 _lock = threading.Lock()

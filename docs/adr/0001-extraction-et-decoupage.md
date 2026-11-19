@@ -1,7 +1,7 @@
 # ADR-0001 : extraction PDF et découpage par demande
 
 - **Statut** : accepté
-- **Contexte** : 125 lettres de suite (Services centraux d'EDF, 2024-2026), 780 pages, texte natif, aucun scan.
+- **Contexte** : 125 lettres de suite (Services centraux d'EDF, 2023-2026), 780 pages, texte natif, aucun scan.
 
 ## Décisions
 

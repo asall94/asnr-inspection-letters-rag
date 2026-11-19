@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__CSP_HASH__'; style-src 'unsafe-inline'; connect-src __CONNECT_SRC__; base-uri 'none'; form-action 'none'">
-  <title>Assistant ASNR</title>
+  <title>Nuclear Regulatory Agent</title>
   <style>
     :root { --bg:#fff; --fg:#1b1b1b; --muted:#475467; --line:#e4e7ec; --bot:#f2f4f7; --user:#0f6cbd; --accent:#0b4f8a;
             --chip:#e3eefa; --chipfg:#0b4f8a; --cardline:#b8d3eb; --card:#fff; --err:#d92d20; }
@@ -24,7 +24,6 @@
     .bar .sub { grid-column: 1 / -1; }
     h1 { margin: 0; font-size: 1.02rem; font-weight: 650; }
     .sub { color: var(--muted); font-size: .78rem; }
-    .access { font-size: .8rem; white-space: nowrap; }
     main { flex: 1; overflow-y: auto; }
     #thread { max-width: 46rem; margin: 0 auto; padding: 1.2rem 1rem .6rem; display: flex; flex-direction: column; gap: .9rem; }
     .msg { display: flex; }
@@ -163,15 +162,14 @@
 <body>
   <header>
     <div class="bar">
-      <h1>Assistant ASNR</h1>
-      <a class="access" href="__FOUNDRY_URL__" title="Agent complet dans Azure AI Foundry, avec un compte invité">Accès complet sur invitation</a>
+      <h1>Nuclear Regulatory Agent</h1>
       <div id="corpus" class="sub">Lettres de suite d'inspection · EDF · 2023-2026</div>
     </div>
   </header>
 
   <main id="main">
     <div id="thread" role="log" aria-live="polite" aria-label="Conversation">
-      <div class="msg bot"><div class="bubble"><div class="text"><p>Posez une question sur les lettres de suite d'inspection ASNR-EDF : réponse sourcée, ou refus sans preuve.</p></div></div></div>
+      <div class="msg bot"><div class="bubble"><div class="text"><p>Posez une question sur les lettres de suite d'inspection ASNR (Autorité de Sûreté Nucléaire et de Radioprotection).</p></div></div></div>
       <div id="suggest" aria-label="Exemples de questions"></div>
     </div>
   </main>

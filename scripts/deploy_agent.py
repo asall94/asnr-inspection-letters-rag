@@ -120,7 +120,8 @@ def main() -> None:
         ),
         code=("agent-code.zip", package, "application/zip"),
         code_zip_sha256=sha,
-        description="RAG sur les lettres de suite d'inspection de l'ASNR : recherche hybride, reranker, CRAG, citations exactes.",
+        description="Nuclear Regulatory Agent : agent d'intelligence réglementaire sur les lettres de suite d'inspection de l'ASNR, "
+                    "avec recherche hybride, CRAG et citations exactes.",
     )
     print(f"version {created.version} created; waiting for 'active'")
 

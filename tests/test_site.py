@@ -14,7 +14,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SUBSCRIPTION = "00000000-0000-0000-0000-000000000000"  # placeholder: the real identifier stays out of the repository
-FOUNDRY = "https://ai.azure.com/nextgen/r/abc,rg-x,,acct,proj/build/agents/asnr-rag-dev/build?tid=11111111-2222&x=\"y\""
 API = "https://func-asnr-rag-dev.azurewebsites.net"
 
 
@@ -36,7 +35,7 @@ def inline_script(page: str) -> str:
 
 
 def test_template_has_no_hardcoded_target_and_one_slot_per_value(site, template):
-    assert template.count(site.PLACEHOLDER) == 1 and "ai.azure.com" not in template and "azurewebsites" not in template
+    assert "ai.azure.com" not in template and "azurewebsites" not in template
     for slot in ("__CSP_HASH__", "__CONNECT_SRC__", "__API_URL_JSON__", "__EXAMPLES_JSON__"):
         assert template.count(slot) == 1, slot
 
@@ -72,13 +71,15 @@ def test_the_interface_never_writes_optional_plurals_and_counts_dynamically(temp
 
 
 def test_interface_uses_business_vocabulary_and_four_example_cards(template):
+    assert "<title>Nuclear Regulatory Agent</title>" in template
+    assert "<h1>Nuclear Regulatory Agent</h1>" in template
     assert "Lettres de suite d'inspection · EDF · 2023-2026" in template
     script = inline_script(template)
     assert "Plus d'exemples" not in template
     for label in ("Retrouver une exigence", "Comparer des fournisseurs", "Traçabilité", "Sécurité"):
         assert label in script
     assert ".card:hover .full" in template and ".card:focus-visible .full" in template  # full question on hover and keyboard focus
-    assert "Accès complet sur invitation" in template and "Accès Foundry" not in template
+    assert "Accès complet" not in template
 
 
 def test_sources_read_as_site_date_item_and_keep_the_exact_reference_in_the_tooltip(template):
@@ -419,20 +420,19 @@ def test_page_data_gathers_examples_header_glossary_and_quality(site):
 def test_every_published_acronym_survives_the_page_pattern(site, template):
     entries = site.load_json(site.GLOSSARY)["entries"]
     assert all(re.fullmatch(r"[A-Z]{2,8}", e["acronym"]) and e["definition"] and e["source"]["letter"] for e in entries)
-    page = site.render(template, FOUNDRY, API, {"examples": [], "glossary": {"entries": entries}})
+    page = site.render(template, API, {"examples": [], "glossary": {"entries": entries}})
     assert page.count('"acronym"') == len(entries) and "</script><script" not in page
 
 
-def test_render_injects_the_escaped_invitation_link_and_the_api(site, template):
-    page = site.render(template, FOUNDRY, API, {"examples": []})
-    assert "&amp;x=&quot;y&quot;" in page and page.count("tid=11111111-2222") == 1
+def test_render_injects_the_api_and_leaves_no_slot_unfilled(site, template):
+    page = site.render(template, API, {"examples": []})
     assert 'var API = "https://func-asnr-rag-dev.azurewebsites.net";' in page
     assert f"connect-src {API};" in page
-    assert not any(slot in page for slot in ("__CSP_HASH__", "__CONNECT_SRC__", "__API_URL_JSON__", "__EXAMPLES_JSON__", site.PLACEHOLDER))
+    assert not any(slot in page for slot in ("__CSP_HASH__", "__CONNECT_SRC__", "__API_URL_JSON__", "__EXAMPLES_JSON__"))
 
 
 def test_csp_allows_exactly_the_inline_script(site, template):
-    page = site.render(template, FOUNDRY, API, {"examples": []})
+    page = site.render(template, API, {"examples": []})
     digest = base64.b64encode(hashlib.sha256(inline_script(page).encode()).digest()).decode()
     assert f"script-src 'sha256-{digest}'" in page and "default-src 'none'" in page and "unsafe-eval" not in page
     assert "unsafe-inline" not in re.search(r"script-src [^;]*;", page).group(0)
@@ -440,29 +440,22 @@ def test_csp_allows_exactly_the_inline_script(site, template):
 
 def test_examples_cannot_break_out_of_their_data_block(site, template):
     evil = {"examples": [{"question": "q", "answer": "</script><script>alert(1)</script> <!-- __CSP_HASH__"}]}
-    page = site.render(template, FOUNDRY, API, evil)
+    page = site.render(template, API, evil)
     block = re.search(r'<script id="examples-data" type="application/json">(.*?)</script>', page, re.S).group(1)
     assert "<" not in block and json.loads(block) == evil
     assert page.count("<script") == 2  # the data block and the inline script only
 
 
 def test_without_api_the_page_shows_examples_only(site, template):
-    page = site.render(template, FOUNDRY)
+    page = site.render(template)
     assert "connect-src 'none'" in page and 'var API = "";' in page
-
-
-@pytest.mark.parametrize("url", ["http://ai.azure.com/x", "https://evil.example/ai.azure.com", "https://ai.azure.com.evil.example/",
-                                 "javascript:alert(1)", ""])
-def test_render_rejects_other_invitation_targets(site, url):
-    with pytest.raises(ValueError):
-        site.render("x", url)
 
 
 @pytest.mark.parametrize("api", ["http://f.azurewebsites.net", "https://evil.example", "https://f.azurewebsites.net.evil.example",
                                  "https://f.azurewebsites.net/api?x=1", "https://f.azurewebsites.net/path"])
 def test_render_rejects_other_api_targets(site, template, api):
     with pytest.raises(ValueError):
-        site.render(template, FOUNDRY, api)
+        site.render(template, api)
 
 
 def test_api_origin_drops_a_trailing_slash(site):
@@ -477,7 +470,7 @@ def test_readable_name_comes_first_and_the_hashed_name_is_the_fallback(site):
 
 
 def test_rendered_page_uses_unix_newlines_so_the_hash_matches_the_served_bytes(site, template):
-    page = site.render(template, FOUNDRY, API, {"examples": [{"kind": "lookup", "question": "q", "answer": "a\nb"}]})
+    page = site.render(template, API, {"examples": [{"kind": "lookup", "question": "q", "answer": "a\nb"}]})
     assert "\r" not in page
 
 

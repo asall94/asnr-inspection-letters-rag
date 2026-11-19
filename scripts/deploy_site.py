@@ -1,7 +1,6 @@
-"""Public page: renders site/index.html (chat box, recorded examples, invitation link) and publishes it as an Azure Blob static website.
+"""Public page: renders site/index.html (chat box, recorded examples) and publishes it as an Azure Blob static website.
 
-Six values are injected at publication time (a static page cannot read environment variables); the first stays out of the repository:
-- FOUNDRY_PLAYGROUND_URL from .env: the invitation link to the agent in Foundry (project identifiers, tenant);
+Values injected at publication time (a static page cannot read environment variables):
 - the address of the public API (Function App tagged purpose=public-api), when it exists: without it the page shows the examples only;
 - site/examples.json: recorded answers (scripts/build_demo_examples.py);
 - the header facts (number of letters, years, last inspection), read from data/corpus.csv;
@@ -18,7 +17,6 @@ import argparse
 import base64
 import csv
 import hashlib
-import html
 import json
 import re
 import subprocess
@@ -38,8 +36,6 @@ EXAMPLES = ROOT / "site" / "examples.json"
 GLOSSARY = ROOT / "site" / "glossary.json"
 EVALUATION = ROOT / "site" / "evaluation.json"
 MANIFEST = ROOT / "data" / "corpus.csv"
-PLACEHOLDER = "__FOUNDRY_URL__"
-PORTAL_HOST = "ai.azure.com"
 API_SUFFIX = ".azurewebsites.net"
 PREFERRED_NAME = "asnrragazurefoundry"  # https://asnrragazurefoundry.<zone>.web.core.windows.net ; a hashed name is the fallback when it is taken
 OLD_NAMES = ["asnrrag"]  # retired account names: torn down once the preferred name is confirmed live
@@ -58,14 +54,10 @@ def api_origin(api_url: str) -> str:
     return f"https://{parsed.hostname}"
 
 
-def render(template: str, foundry_url: str, api_url: str = "", demo_data: dict | None = None) -> str:
-    """Inject the three values; the Content-Security-Policy allows exactly the inline script (SHA-256) and the API origin."""
-    parsed = urlparse(foundry_url)
-    if parsed.scheme != "https" or parsed.hostname != PORTAL_HOST:
-        raise ValueError(f"FOUNDRY_PLAYGROUND_URL must be an https://{PORTAL_HOST}/ address")
+def render(template: str, api_url: str = "", demo_data: dict | None = None) -> str:
+    """Inject the API and the data; the Content-Security-Policy allows exactly the inline script (SHA-256) and the API origin."""
     origin = api_origin(api_url)
-    page = (template.replace(PLACEHOLDER, html.escape(foundry_url, quote=True))
-            .replace("__CONNECT_SRC__", origin or "'none'")
+    page = (template.replace("__CONNECT_SRC__", origin or "'none'")
             .replace("__API_URL_JSON__", json.dumps(origin)))
     script = _SCRIPT.search(page).group(1)
     digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
@@ -186,7 +178,7 @@ def main() -> None:
 
     name = ensure_site_account(rg)
     api = public_api_url(rg)
-    page = render(TEMPLATE.read_text(encoding="utf-8"), env("FOUNDRY_PLAYGROUND_URL"), api, page_data())
+    page = render(TEMPLATE.read_text(encoding="utf-8"), api, page_data())
     publish_page(name, page)
     print("page:", site_origin(rg, name) + "/", "| live API:", api or "none (examples only)")
 

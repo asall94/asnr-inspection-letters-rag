@@ -222,3 +222,64 @@ def test_function_search_results_are_memoised(monkeypatch):
     for i in range(module.SOURCE_CACHE_SIZE + 5):
         module.search_sources(f"g{i}")
     assert len(module._sources) == module.SOURCE_CACHE_SIZE
+
+
+@pytest.fixture(scope="module")
+def invite():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    spec = importlib.util.spec_from_file_location("invite_user_by_mail", ROOT / "scripts" / "invite_user_by_mail.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_project_scope_is_the_foundry_project_of_the_environment(invite, monkeypatch):
+    monkeypatch.setattr(invite, "az", lambda *args: SUBSCRIPTION)
+    assert invite.project_scope("dev") == (
+        f"/subscriptions/{SUBSCRIPTION}/resourceGroups/rg-asnr-rag-dev/providers/Microsoft.CognitiveServices/"
+        "accounts/foundry-asnr-rag-dev/projects/asnr-rag-dev")
+
+
+def test_existing_invited_user_is_not_granted_the_role_twice(invite, monkeypatch):
+    calls = []
+
+    def fake_az(*args):
+        calls.append(args)
+        return "/role/assignment/id" if "list" in args else ""
+
+    monkeypatch.setattr(invite, "az", fake_az)
+    assert invite.grant("guest-id", "scope") == "rôle Foundry User déjà attribué"
+    assert not any("create" in args for args in calls)
+
+
+def test_invitation_lands_the_guest_on_the_playground_without_a_duplicate_link_in_the_message(invite):
+    playground = "https://ai.azure.com/nextgen/r/abc,rg-x,,acct,proj/build/agents/asnr-rag-dev/build?tid=11111111-2222"
+    body = invite.invitation_body("recruteur@gmail.com", playground)
+    assert body["inviteRedirectUrl"] == playground and body["sendInvitationMessage"] is True
+    message = body["invitedUserMessageInfo"]["customizedMessageBody"]
+    assert "Nuclear Regulatory Agent" in message
+    assert "Acceptez l'invitation" in message and "accéder à la solution" in message
+    assert playground not in message
+
+
+def test_azure_cli_output_decodes_the_active_windows_code_page(invite, monkeypatch):
+    monkeypatch.setattr(invite.locale, "getpreferredencoding", lambda do_setlocale=False: "cp1252")
+    assert invite._decode_cli_output(b"Invit\xe9", "stdout") == "Invité"
+
+
+def test_azure_cli_runner_captures_bytes_before_decoding(invite, monkeypatch):
+    monkeypatch.setattr(invite.locale, "getpreferredencoding", lambda do_setlocale=False: "cp1252")
+    options = {}
+
+    def run(command, **kwargs):
+        options.update(kwargs)
+        return invite.subprocess.CompletedProcess(command, 0, stdout=b"Sortie\xe9", stderr=b"")
+
+    monkeypatch.setattr(invite.subprocess, "run", run)
+    assert invite.az("account", "show") == "Sortieé"
+    assert options["capture_output"] and "text" not in options and "encoding" not in options
+
+
+def test_azure_cli_decoding_errors_are_reported_with_context(invite):
+    with pytest.raises(RuntimeError, match="Azure CLI did not capture stdout"):
+        invite._decode_cli_output(None, "stdout")

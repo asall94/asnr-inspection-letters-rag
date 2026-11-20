@@ -258,7 +258,7 @@ def test_invitation_lands_the_guest_on_the_playground_without_a_duplicate_link_i
     assert body["inviteRedirectUrl"] == playground and body["sendInvitationMessage"] is True
     message = body["invitedUserMessageInfo"]["customizedMessageBody"]
     assert "Nuclear Regulatory Agent" in message
-    assert "Acceptez l'invitation" in message and "accéder à la solution" in message
+    assert "Acceptez l'invitation" in message and "pour utiliser la solution" in message
     assert playground not in message
 
 

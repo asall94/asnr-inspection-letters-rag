@@ -70,6 +70,12 @@ def test_the_interface_never_writes_optional_plurals_and_counts_dynamically(temp
     assert 'plural(info.remaining_user, "question", "questions")' in inline_script(template)
 
 
+def test_the_live_box_stays_open_when_the_api_reports_no_cap(template):
+    script = inline_script(template)
+    assert '(info.remaining_user === null || info.remaining_user > 0)' in script  # null = no daily cap
+    assert 'typeof info.remaining_user === "number"' in script  # no "Il vous reste" line without a cap
+
+
 def test_interface_uses_business_vocabulary_and_four_example_cards(template):
     assert "<title>Nuclear Regulatory Agent</title>" in template
     assert "<h1>Nuclear Regulatory Agent</h1>" in template

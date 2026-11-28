@@ -101,10 +101,10 @@ def settings_file(settings: dict[str, str]) -> str:
 
 
 def public_limits_settings() -> dict[str, str]:
-    """PUBLIC_* values from .env, normalised through the same parser as the function (an invalid value keeps its default)."""
+    """PUBLIC_* values from .env, normalised through the same parser as the function. No PUBLIC_MAX_QUESTIONS_PER_USER = no cap."""
     limits = load_limits(os.environ)
-    return {"PUBLIC_MAX_QUESTIONS_PER_USER": str(limits.per_user), "PUBLIC_MAX_QUESTION_CHARS": str(limits.max_chars),
-            "PUBLIC_DEMO_ENABLED": str(limits.enabled).lower()}
+    cap = {} if limits.per_user is None else {"PUBLIC_MAX_QUESTIONS_PER_USER": str(limits.per_user)}
+    return {**cap, "PUBLIC_MAX_QUESTION_CHARS": str(limits.max_chars), "PUBLIC_DEMO_ENABLED": str(limits.enabled).lower()}
 
 
 def apply_settings(rg: str, app: str, settings: dict[str, str]) -> None:
@@ -113,6 +113,13 @@ def apply_settings(rg: str, app: str, settings: dict[str, str]) -> None:
         az("functionapp", "config", "appsettings", "set", "-g", rg, "-n", app, "--settings", f"@{path}", "-o", "none")
     finally:
         os.unlink(path)
+
+
+def drop_unset_cap(rg: str, app: str) -> None:
+    """A cap removed from .env must also leave the function app, otherwise the previous value stays in force."""
+    if "PUBLIC_MAX_QUESTIONS_PER_USER" not in public_limits_settings():
+        az("functionapp", "config", "appsettings", "delete", "-g", rg, "-n", app, "--setting-names",
+           "PUBLIC_MAX_QUESTIONS_PER_USER", "-o", "none", check=False)
 
 
 def existing_app(rg: str) -> str:
@@ -233,6 +240,7 @@ def main() -> None:
         if not app:
             sys.exit("no function app yet: run the script without --settings-only")
         apply_settings(rg, app, public_limits_settings())
+        drop_unset_cap(rg, app)
         print("settings applied:", public_limits_settings())
         return
 
@@ -274,6 +282,7 @@ def main() -> None:
     # global daily cap
     az("functionapp", "config", "appsettings", "delete", "-g", rg, "-n", app, "--setting-names", "AzureWebJobsStorage",
        "PUBLIC_MAX_QUESTIONS_PER_DAY", "-o", "none", check=False)
+    drop_unset_cap(rg, app)
 
     origin = site_origin(rg, site)
     allowed = [o for o in az("functionapp", "cors", "show", "-g", rg, "-n", app, "--query", "allowedOrigins", check=False).split() if o]

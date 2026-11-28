@@ -36,12 +36,13 @@ def ask(counters, visitor="v1", body=QUESTION, limits=LIMITS, agent=None):
     return handle_ask(body, limits, counters, visitor, DAY, agent or Agent())
 
 
-def test_limits_come_from_settings_and_invalid_values_keep_defaults():
-    assert load_limits({}) == Limits(5, 400, True)
+def test_limits_come_from_settings_and_a_missing_cap_means_no_cap():
+    assert load_limits({}) == Limits() and Limits().per_user is None and Limits().live
+    assert load_limits({"PUBLIC_MAX_QUESTIONS_PER_USER": "  "}).per_user is None  # empty counts as absent
     assert load_limits({"PUBLIC_MAX_QUESTIONS_PER_USER": "7", "PUBLIC_MAX_QUESTION_CHARS": "200",
                         "PUBLIC_DEMO_ENABLED": "False"}) == Limits(7, 200, False)
-    assert load_limits({"PUBLIC_MAX_QUESTIONS_PER_USER": "abc", "PUBLIC_MAX_QUESTION_CHARS": "-4"}) == Limits()
-    assert load_limits({"PUBLIC_MAX_QUESTIONS_PER_USER": "0"}).live is False  # 0 closes the live box
+    assert load_limits({"PUBLIC_MAX_QUESTIONS_PER_USER": "abc"}).per_user is None  # not a number: no cap
+    assert load_limits({"PUBLIC_MAX_QUESTIONS_PER_USER": "0"}).live is False  # a cap of 0 allows no question
     assert load_limits({"PUBLIC_MAX_QUESTIONS_PER_DAY": "15"}) == Limits()  # the former global cap is gone
 
 
@@ -94,6 +95,17 @@ def test_each_visitor_has_a_daily_cap_and_visitors_are_independent():
     over = ask(counters, "a")
     assert over.body["status"] == "limit_user" and "2 questions" in over.body["message"] and over.body["remaining_user"] == 0
     assert all(ask(counters, f"visitor-{i}").status == 200 for i in range(40))  # no ceiling on the number of visitors
+
+
+def test_without_a_cap_every_question_is_answered_and_nothing_is_counted():
+    limits, counters, agent = load_limits({}), InMemoryCounters(), Agent()
+    replies = [ask(counters, limits=limits, agent=agent) for _ in range(25)]
+    assert {reply.status for reply in replies} == {200} and len(agent.calls) == 25
+    assert replies[-1].body["remaining_user"] is None and replies[-1].body["max_per_user"] is None
+    assert counters.visitors == {}
+    assert ask(counters, limits=limits, agent=Agent(error=RuntimeError("down"))).status == 503 and counters.visitors == {}
+    status = public_status(limits, counters, "v1", DAY).body
+    assert status["enabled"] is True and status["remaining_user"] is None and "message" not in status
 
 
 def test_counters_start_again_each_day():

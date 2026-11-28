@@ -95,15 +95,27 @@ def test_smoke_test_checks_that_the_page_origin_is_allowed(deploy):
 
 
 def test_limits_come_from_env_through_the_functions_own_parser(deploy, monkeypatch):
+    from asnr_rag.public_demo import Limits
+
     for name in ("PUBLIC_MAX_QUESTIONS_PER_USER", "PUBLIC_MAX_QUESTION_CHARS", "PUBLIC_DEMO_ENABLED"):
         monkeypatch.delenv(name, raising=False)
-    assert deploy.public_limits_settings() == {"PUBLIC_MAX_QUESTIONS_PER_USER": "5", "PUBLIC_MAX_QUESTION_CHARS": "400",
-                                               "PUBLIC_DEMO_ENABLED": "true"}
+    assert deploy.public_limits_settings() == {"PUBLIC_MAX_QUESTION_CHARS": str(Limits().max_chars), "PUBLIC_DEMO_ENABLED": "true"}  # no cap
     monkeypatch.setenv("PUBLIC_MAX_QUESTIONS_PER_USER", "7")
     monkeypatch.setenv("PUBLIC_MAX_QUESTION_CHARS", "oops")
     monkeypatch.setenv("PUBLIC_DEMO_ENABLED", "false")
-    assert deploy.public_limits_settings() == {"PUBLIC_MAX_QUESTIONS_PER_USER": "7", "PUBLIC_MAX_QUESTION_CHARS": "400",  # invalid: default
-                                               "PUBLIC_DEMO_ENABLED": "false"}
+    assert deploy.public_limits_settings() == {"PUBLIC_MAX_QUESTIONS_PER_USER": "7", "PUBLIC_MAX_QUESTION_CHARS": str(Limits().max_chars),
+                                               "PUBLIC_DEMO_ENABLED": "false"}  # invalid length: default
+
+
+def test_a_cap_removed_from_env_is_removed_from_the_function_app(deploy, monkeypatch):
+    calls = []
+    monkeypatch.setattr(deploy, "az", lambda *args, **kw: calls.append(args) or "")
+    monkeypatch.setenv("PUBLIC_MAX_QUESTIONS_PER_USER", "7")
+    deploy.drop_unset_cap("rg", "app")
+    assert calls == []
+    monkeypatch.delenv("PUBLIC_MAX_QUESTIONS_PER_USER")
+    deploy.drop_unset_cap("rg", "app")
+    assert len(calls) == 1 and "delete" in calls[0] and "PUBLIC_MAX_QUESTIONS_PER_USER" in calls[0]
 
 
 def test_settings_file_keeps_values_with_semicolons_and_equals(deploy):
@@ -117,10 +129,12 @@ def test_settings_file_keeps_values_with_semicolons_and_equals(deploy):
 
 
 def test_env_example_documents_the_adjustable_limits():
+    from asnr_rag.public_demo import Limits
+
     text = (ROOT / ".env.example").read_text(encoding="utf-8")
-    for name in ("PUBLIC_MAX_QUESTIONS_PER_USER", "PUBLIC_MAX_QUESTION_CHARS", "PUBLIC_DEMO_ENABLED"):
-        assert f"\n{name}=" in text
-    assert "\nPUBLIC_MAX_QUESTIONS_PER_USER=5\n" in text and "PUBLIC_MAX_QUESTIONS_PER_DAY" not in text
+    values = dict(line.split("=", 1) for line in text.splitlines() if line and not line.startswith("#") and "=" in line)
+    assert "PUBLIC_MAX_QUESTIONS_PER_USER" in values and "PUBLIC_MAX_QUESTIONS_PER_DAY" not in text
+    assert int(values["PUBLIC_MAX_QUESTION_CHARS"]) == Limits().max_chars  # the example and the code default agree
 
 
 def test_function_builds_its_clients_without_deadlock_and_answers_through_the_gate(monkeypatch):

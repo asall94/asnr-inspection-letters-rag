@@ -843,7 +843,7 @@
   }
 
   function setLive(info) {
-    live = info.status === "ok" && !!info.enabled && info.remaining_user > 0;
+    live = info.status === "ok" && !!info.enabled && (info.remaining_user === null || info.remaining_user > 0);
     box.disabled = !live;
     send.disabled = !live || busy;
     box.maxLength = info.max_chars || 400;

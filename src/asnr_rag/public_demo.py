@@ -50,13 +50,13 @@ def plural(n: int, one: str, many: str) -> str:
 
 @dataclass(frozen=True)
 class Limits:
-    per_user: int = 5
+    per_user: int | None = None  # questions per visitor and day; None = no cap
     max_chars: int = 400
     enabled: bool = True
 
     @property
     def live(self) -> bool:
-        return self.enabled and self.per_user > 0
+        return self.enabled and (self.per_user is None or self.per_user > 0)
 
 
 def _positive_int(raw: str | None, default: int) -> int:
@@ -67,11 +67,20 @@ def _positive_int(raw: str | None, default: int) -> int:
     return value if value >= 0 else default
 
 
+def _per_user(raw: str | None) -> int | None:
+    """A non-negative integer is the cap; anything else (absent, empty, invalid) means no cap."""
+    try:
+        value = int(str(raw).strip())
+    except ValueError:
+        return None
+    return value if value >= 0 else None
+
+
 def load_limits(environ: Mapping[str, str]) -> Limits:
-    """Limits from PUBLIC_* settings; a missing or invalid value keeps its default."""
+    """Limits from PUBLIC_* settings. PUBLIC_MAX_QUESTIONS_PER_USER absent = no cap; the other values keep their default when invalid."""
     base = Limits()
     return Limits(
-        per_user=_positive_int(environ.get("PUBLIC_MAX_QUESTIONS_PER_USER"), base.per_user),
+        per_user=_per_user(environ.get("PUBLIC_MAX_QUESTIONS_PER_USER")),
         max_chars=max(_positive_int(environ.get("PUBLIC_MAX_QUESTION_CHARS"), base.max_chars), MIN_QUESTION_CHARS),
         enabled=str(environ.get("PUBLIC_DEMO_ENABLED", "true")).strip().lower() not in ("false", "0", "no", "off"),
     )
@@ -79,7 +88,7 @@ def load_limits(environ: Mapping[str, str]) -> Limits:
 
 def message(state: str, limits: Limits) -> str:
     if state == "limit_user":
-        return (f"Vous avez atteint la limite de {plural(limits.per_user, 'question', 'questions')} par jour. "
+        return (f"Vous avez atteint la limite de {plural(limits.per_user or 0, 'question', 'questions')} par jour. "
                 "Un accès complet est possible sur invitation.")
     return {
         "disabled": "L'accès public à la solution en direct est suspendu. Les exemples ci-dessus restent disponibles.",
@@ -253,8 +262,10 @@ def _body(state: str, limits: Limits, **extra) -> dict:
     return {"status": state, **({"message": text} if text else {}), **extra}
 
 
-def _remaining(limits: Limits, used: int) -> dict:
-    return {"remaining_user": max(limits.per_user - used, 0), "max_per_user": limits.per_user}
+def _remaining(limits: Limits, counters: Counters, day: str, visitor: str) -> dict:
+    if limits.per_user is None:  # no cap: nothing to count or read
+        return {"remaining_user": None, "max_per_user": None}
+    return {"remaining_user": max(limits.per_user - counters.usage(day, visitor), 0), "max_per_user": limits.per_user}
 
 
 def unavailable_reply(limits: Limits) -> Reply:
@@ -264,7 +275,7 @@ def unavailable_reply(limits: Limits) -> Reply:
 def public_status(limits: Limits, counters: Counters, visitor: str, day: str) -> Reply:
     if not limits.live:
         return Reply(200, _body("disabled", limits, enabled=False))
-    remaining = _remaining(limits, counters.usage(day, visitor))
+    remaining = _remaining(limits, counters, day, visitor)
     capped = {"message": message("limit_user", limits)} if remaining["remaining_user"] == 0 else {}
     return Reply(200, {"status": "ok", "enabled": True, "max_chars": limits.max_chars, **remaining, **capped})
 
@@ -284,16 +295,18 @@ def handle_ask(raw_body: bytes, limits: Limits, counters: Counters, visitor: str
     if question is None:
         return Reply(400, _body("invalid", limits))
     if detect_injection(question):  # costs no quota, no search and no model call
-        return Reply(200, {"status": "ok", "answer": GUARD_REFUSAL, **_remaining(limits, counters.usage(day, visitor))})
-    refusal = counters.reserve(day, visitor, limits.per_user)
+        return Reply(200, {"status": "ok", "answer": GUARD_REFUSAL, **_remaining(limits, counters, day, visitor)})
+    capped = limits.per_user is not None
+    refusal = counters.reserve(day, visitor, limits.per_user) if capped else None
     if refusal:
-        return Reply(429, _body(refusal, limits, **_remaining(limits, counters.usage(day, visitor))))
+        return Reply(429, _body(refusal, limits, **_remaining(limits, counters, day, visitor)))
     try:
         answer = ask_agent(question)
     except Exception:  # agent cold start failure, quota exhausted upstream, timeout: the visitor keeps the question
-        counters.release(day, visitor)
-        return Reply(503, _body("unavailable", limits, **_remaining(limits, counters.usage(day, visitor))))
-    return Reply(200, {"status": "ok", "answer": answer, **_remaining(limits, counters.usage(day, visitor))})
+        if capped:
+            counters.release(day, visitor)
+        return Reply(503, _body("unavailable", limits, **_remaining(limits, counters, day, visitor)))
+    return Reply(200, {"status": "ok", "answer": answer, **_remaining(limits, counters, day, visitor)})
 
 
 # ---- sources behind an answer -------------------------------------------------------------------------------------------

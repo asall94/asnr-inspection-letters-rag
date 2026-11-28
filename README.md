@@ -57,7 +57,7 @@ project.get_openai_client(agent_name="asnr-rag-dev").responses.create(input="Que
 
 ## Solution publique sans invitation
 
-**https://asnrragazurefoundry.z28.web.core.windows.net/** : accès sans compte, limité à 5 questions par visiteur et par jour. La page propose 4 exemples, des réponses sourcées avec passages consultables, un glossaire, l'évaluation du RAG et la copie des réponses. Une Azure Function transmet les questions à l'agent Foundry avec son identité managée ([ADR-0008](docs/adr/0008-acces-public-plafonne.md)).
+**https://asnrragazurefoundry.z28.web.core.windows.net/** : accès sans compte, avec un quota quotidien par visiteur (`PUBLIC_MAX_QUESTIONS_PER_USER`). La page propose 4 exemples, des réponses sourcées avec passages consultables, un glossaire, l'évaluation du RAG et la copie des réponses. Une Azure Function transmet les questions à l'agent Foundry avec son identité managée ([ADR-0008](docs/adr/0008-acces-public-plafonne.md)).
 
 ```powershell
 python scripts\build_demo_examples.py   # enregistre les réponses d'exemple depuis l'agent déployé

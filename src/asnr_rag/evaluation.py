@@ -131,10 +131,9 @@ def evaluate_question(q: Question, pipeline, generate: bool) -> QuestionResult:
         r.error = repr(exc)[:200]
         return r
     r.top_score = retrieved[0].score if retrieved else 0.0
-    window = max(s.top_k, len(retrieved))  # a decomposed comparison retrieves per part: its window is the merged list
-    r.retrieved = [_ref(h) for h in retrieved[:window]]
+    r.retrieved = [_ref(h) for h in retrieved]
     if q.type != "no_answer":
-        for key, value in retrieval_scores(retrieved, q.expected, window).items():
+        for key, value in retrieval_scores(retrieved, q.expected, s.top_k).items():
             setattr(r, key, value)
     r.semantic_requests = pipeline.semantic_requests - sem0
     r.cost_usd = cost_usd(r.llm_in, r.llm_out, r.embed_tokens, s)

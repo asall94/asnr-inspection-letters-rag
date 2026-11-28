@@ -3,14 +3,18 @@ from __future__ import annotations
 
 import dataclasses
 
+import pytest
+
 from asnr_rag.config import load_settings
-from asnr_rag.crag import Citation
+from asnr_rag.crag import Answer, Citation
+from asnr_rag.eval_dataset import Question
 from asnr_rag.evaluation import (
     QuestionResult,
     bootstrap_ci,
     calibration,
     citation_scores,
     cost_usd,
+    evaluate_question,
     labelled_items,
     matches,
     retrieval_scores,
@@ -42,6 +46,33 @@ def test_retrieval_scores_rank_recall_and_letter_level():
     cut = retrieval_scores(hits, (("L1", "II.1"),), k=2)  # the expected chunk is below the cut-off
     assert cut["hit"] is False and cut["rr"] == 0.0 and cut["letter_hit"] is True
     assert retrieval_scores([], (("L1", "II.1"),), k=8)["letter_hit"] is False
+
+
+@pytest.mark.parametrize(("k", "rank"), [(8, 8), (8, 9), (3, 4)])
+def test_decomposed_comparison_metrics_use_top_k_and_keep_the_full_ranking(k, rank):
+    hits = [hit(f"L{i}") for i in range(1, 13)]
+    expected = (f"L{rank}", "II.1")
+    question = Question("C1", "comparison", "Compare the letters.", (expected,), "reference")
+
+    class Pipeline:
+        settings = dataclasses.replace(load_settings(), top_k=k)
+        semantic_requests = 0
+
+        def ask(self, text: str) -> Answer:
+            return Answer(
+                question=text, text="answer", citations=[Citation(*expected)], refused=False,
+                refusal_reason="", query_used=text, rewrote=False, hits=hits, retrieved=hits,
+                parts=["first letter", "second letter", "third letter"],
+            )
+
+    result = evaluate_question(question, Pipeline(), generate=True)
+    found = rank <= k
+    assert result.error == ""
+    assert result.hit is found and result.letter_hit is found
+    assert result.rr == result.letter_rr == (1 / rank if found else 0.0)
+    assert result.recall == float(found)
+    assert result.retrieved == [f"L{i} II.1" for i in range(1, 13)]
+    assert result.cite_recall == 1.0
 
 
 def test_citation_scores():
